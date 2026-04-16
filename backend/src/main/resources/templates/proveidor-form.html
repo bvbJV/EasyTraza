@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ca">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${accio} + ' Proveïdor – EasyTraza'">Proveïdor – EasyTraza</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f9fafb;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* ── Sidebar (igual que list.html) ── */
+        .sidebar {
+            width: 224px;
+            min-height: 100vh;
+            background: #78350f;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0; left: 0;
+        }
+        .sidebar-logo {
+            display: flex; align-items: center; gap: 12px;
+            padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+        .sidebar-logo img {
+            width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        .sidebar-logo span { font-size: 1.1rem; font-weight: 700; }
+        .sidebar nav { flex: 1; padding: 16px 8px; overflow-y: auto; }
+        .sidebar nav a {
+            display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+            border-radius: 8px; color: rgba(255,255,255,0.85);
+            text-decoration: none; font-size: 0.85rem; transition: background 0.15s;
+            margin-bottom: 2px;
+        }
+        .sidebar nav a:hover { background: rgba(255,255,255,0.1); }
+        .sidebar nav a.active { background: rgba(255,255,255,0.2); font-weight: 600; }
+        .sidebar nav a svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.85; }
+        .sidebar-footer {
+            padding: 16px; border-top: 1px solid rgba(255,255,255,0.15);
+            font-size: 0.8rem; display: flex; align-items: center; gap: 8px;
+        }
+        .avatar {
+            width: 30px; height: 30px; border-radius: 50%; background: #92400e;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.65rem; font-weight: 700; flex-shrink: 0;
+        }
+
+        /* ── Main ── */
+        .main { margin-left: 224px; padding: 32px 24px; flex: 1; }
+
+        .page-header { margin-bottom: 24px; }
+        .breadcrumb {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 0.8rem; color: #9ca3af; margin-bottom: 6px;
+        }
+        .breadcrumb a { color: #6b7280; text-decoration: none; }
+        .breadcrumb a:hover { text-decoration: underline; }
+        .page-header h1 { font-size: 1.4rem; color: #111827; }
+
+        /* ── Card formulari ── */
+        .card {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            padding: 28px;
+            max-width: 560px;
+        }
+
+        .form-group { margin-bottom: 20px; }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        label .required { color: #ef4444; margin-left: 2px; }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #111827;
+            background: #fff;
+            transition: border-color 0.15s, box-shadow 0.15s;
+            font-family: inherit;
+        }
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #b45309;
+            box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.12);
+        }
+        input.is-invalid, textarea.is-invalid {
+            border-color: #ef4444;
+        }
+        input.is-invalid:focus, textarea.is-invalid:focus {
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+        }
+
+        textarea { resize: vertical; min-height: 80px; }
+
+        .error-msg {
+            font-size: 0.78rem;
+            color: #dc2626;
+            margin-top: 4px;
+            display: flex; align-items: center; gap: 4px;
+        }
+
+        .form-hint {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+
+        /* ── Alerta global ── */
+        .alert-error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            margin-bottom: 20px;
+            display: flex; align-items: center; gap: 10px;
+        }
+
+        /* ── Botons ── */
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid #f3f4f6;
+        }
+
+        .btn-primary {
+            padding: 10px 24px;
+            background: #78350f;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .btn-primary:hover { background: #92400e; }
+
+        .btn-secondary {
+            padding: 10px 20px;
+            background: #fff;
+            color: #374151;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex; align-items: center;
+            transition: background 0.15s;
+        }
+        .btn-secondary:hover { background: #f9fafb; }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <img src="https://i.imgur.com/fVG4TXu.png" alt="EasyTraza logo"/>
+        <span>EasyTraza</span>
+    </div>
+    <nav>
+        <a th:href="@{/web/materies-primeres}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            Matèries primeres
+        </a>
+        <a th:href="@{/web/proveidors}" class="active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+                <circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+            </svg>
+            Proveïdors
+        </a>
+        <a th:href="@{/web/clients}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            Clients
+        </a>
+        <a th:href="@{/web/lots}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="7" width="20" height="14" rx="2"/>
+                <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+            </svg>
+            Lots proveïdors
+        </a>
+        <a th:href="@{/web/tracabilitat}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            Traçabilitat
+        </a>
+        <a th:href="@{/web/treballadors}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+            </svg>
+            Treballadors
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="avatar">RM</div>
+        <span>Rafa Morante</span>
+    </div>
+</aside>
+
+<!-- ═══════════════════ MAIN ═══════════════════ -->
+<main class="main">
+
+    <div class="page-header">
+        <div class="breadcrumb">
+            <a th:href="@{/web/proveidors}">Proveïdors</a>
+            <span>›</span>
+            <span th:text="${accio}">Crear</span>
+        </div>
+        <h1 th:text="${accio} + ' Proveïdor'">Proveïdor</h1>
+    </div>
+
+    <!-- Error general (p.ex. CIF duplicat) -->
+    <div class="alert-error" th:if="${missatgeError}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <span th:text="${missatgeError}"></span>
+    </div>
+
+    <div class="card">
+        <!--
+            Crear: POST /web/proveidors
+            Editar: POST /web/proveidors/{id}/editar
+        -->
+        <form th:action="${proveidor.id != null}
+                          ? @{/web/proveidors/{id}/editar(id=${proveidor.id})}
+                          : @{/web/proveidors}"
+              th:object="${proveidor}"
+              method="post">
+
+            <!-- Camp: CIF -->
+            <div class="form-group">
+                <label for="cif">
+                    CIF <span class="required">*</span>
+                </label>
+                <input type="text"
+                       id="cif"
+                       th:field="*{cif}"
+                       th:classappend="${#fields.hasErrors('cif')} ? 'is-invalid'"
+                       placeholder="p.ex. B12345678"
+                       maxlength="9"/>
+                <div class="error-msg" th:if="${#fields.hasErrors('cif')}">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <span th:errors="*{cif}"></span>
+                </div>
+                <p class="form-hint">Exactament 9 caràcters: 1 lletra + 8 dígits (p.ex. B12345678). Ha de ser únic al sistema.</p>
+            </div>
+
+            <!-- Camp: Nom -->
+            <div class="form-group">
+                <label for="nom">
+                    Nom <span class="required">*</span>
+                </label>
+                <input type="text"
+                       id="nom"
+                       th:field="*{nom}"
+                       th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid'"
+                       placeholder="p.ex. Molins Girona S.L."
+                       maxlength="150"/>
+                <div class="error-msg" th:if="${#fields.hasErrors('nom')}">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <span th:errors="*{nom}"></span>
+                </div>
+                <p class="form-hint">Màxim 150 caràcters.</p>
+            </div>
+
+            <!-- Camp: Adreça -->
+            <div class="form-group">
+                <label for="adreca">
+                    Adreça <span class="required">*</span>
+                </label>
+                <input type="text"
+                       id="adreca"
+                       th:field="*{adreca}"
+                       th:classappend="${#fields.hasErrors('adreca')} ? 'is-invalid'"
+                       placeholder="p.ex. Carrer Major, 15, 17001 Girona"
+                       maxlength="300"/>
+                <div class="error-msg" th:if="${#fields.hasErrors('adreca')}">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <span th:errors="*{adreca}"></span>
+                </div>
+                <p class="form-hint">Màxim 300 caràcters.</p>
+            </div>
+
+            <!-- Camp: Registre Sanitari -->
+            <div class="form-group">
+                <label for="registreSanitari">
+                    Registre Sanitari <span class="required">*</span>
+                </label>
+                <input type="text"
+                       id="registreSanitari"
+                       th:field="*{registreSanitari}"
+                       th:classappend="${#fields.hasErrors('registreSanitari')} ? 'is-invalid'"
+                       placeholder="p.ex. RGSA 17.012345/GI"
+                       maxlength="100"/>
+                <div class="error-msg" th:if="${#fields.hasErrors('registreSanitari')}">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <span th:errors="*{registreSanitari}"></span>
+                </div>
+                <p class="form-hint">Màxim 100 caràcters.</p>
+            </div>
+
+            <!-- Botons -->
+            <div class="form-actions">
+                <button type="submit" class="btn-primary"
+                        th:text="${accio == 'Crear'} ? 'Crear Proveïdor' : 'Desar Canvis'">
+                    Desar
+                </button>
+                <a th:href="@{/web/proveidors}" class="btn-secondary">
+                    Cancel·lar
+                </a>
+            </div>
+
+        </form>
+    </div>
+</main>
+
+</body>
+</html>
