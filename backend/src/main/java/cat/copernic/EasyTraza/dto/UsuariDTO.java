@@ -14,8 +14,9 @@ import jakarta.validation.constraints.Size;
  * Evita exposar directament l'entitat del model a la capa de presentació.
  * Inclou validacions per garantir la integritat de les dades.
  * <p>
- * Nota sobre la contrasenya: en creació és obligatòria (validat al controlador);
- * en edició, si es deixa en blanc, es conserva la contrasenya existent.
+ * Nota sobre la contrasenya: en creació és obligatòria i ha de tenir mínim 8 caràcters
+ * (validat manualment al controlador). En edició, si es deixa en blanc, es conserva
+ * la contrasenya existent; si s'informa, ha de tenir mínim 8 caràcters.
  */
 public class UsuariDTO {
 
@@ -44,12 +45,11 @@ public class UsuariDTO {
     private String email;
 
     /**
-     * Contrasenya en text pla (només es fa servir per entrada de dades).
-     * En creació, el controlador valida que no sigui buida.
-     * En edició, si es deixa en blanc es conserva la contrasenya actual.
-     * Mai s'envia al client: el model emmagatzema el hash BCrypt.
+     * Contrasenya en text pla (entrada de dades; el servei l'hasheja amb BCrypt).
+     * No porta @Size aquí: la validació de longitud mínima es fa manualment al
+     * controlador, de manera diferenciada entre creació (obligatòria) i edició
+     * (opcional; si s'omple ha de tenir mínim 8 caràcters).
      */
-    @Size(min = 8, message = "La contrasenya ha de tenir com a mínim 8 caràcters")
     private String contrasenya;
 
     /** Adreça de l'usuari. Obligatòria. */
@@ -57,8 +57,12 @@ public class UsuariDTO {
     @Size(max = 300, message = "L'adreça no pot superar els 300 caràcters")
     private String adreca;
 
-    /** URL o ruta de la foto/avatar de l'usuari. Camp opcional. */
-    @Size(max = 500, message = "La URL de l'avatar no pot superar els 500 caràcters")
+    /**
+     * Ruta relativa de la foto/avatar guardat al servidor.
+     * Exemple: {@code /uploads/avatars/abc123.jpg}.
+     * Camp opcional: pot ser null si l'usuari no ha pujat cap foto.
+     */
+    @Size(max = 500, message = "La ruta de l'avatar no pot superar els 500 caràcters")
     private String avatar;
 
     /** Indica si l'usuari té rol d'administrador. */
@@ -70,10 +74,25 @@ public class UsuariDTO {
      */
     private boolean autenticacioActiva;
 
+    /** Constructor per defecte. autenticacioActiva comença activada per als nous usuaris. */
     public UsuariDTO() {
         this.autenticacioActiva = true;
     }
 
+    /**
+     * Constructor complet.
+     *
+     * @param id                 identificador
+     * @param nif                NIF
+     * @param nom                nom
+     * @param cognoms            cognoms
+     * @param email              correu
+     * @param contrasenya        contrasenya (null en lectura)
+     * @param adreca             adreça
+     * @param avatar             ruta de l'avatar
+     * @param esAdmin            té rol d'administrador
+     * @param autenticacioActiva autenticació habilitada
+     */
     public UsuariDTO(Long id, String nif, String nom, String cognoms, String email,
                      String contrasenya, String adreca, String avatar,
                      boolean esAdmin, boolean autenticacioActiva) {

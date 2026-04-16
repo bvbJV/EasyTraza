@@ -64,7 +64,6 @@
             box-shadow: 0 1px 3px rgba(0,0,0,0.06); padding: 28px; max-width: 600px;
         }
 
-        /* Secció dins del formulari */
         .form-section {
             margin-bottom: 28px; padding-bottom: 24px;
             border-bottom: 1px solid #f3f4f6;
@@ -75,7 +74,6 @@
             text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 16px;
         }
 
-        /* Dos camps en fila */
         .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 
         .form-group { margin-bottom: 18px; }
@@ -88,7 +86,7 @@
         }
         label .required { color: #ef4444; margin-left: 2px; }
 
-        input[type="text"], input[type="email"], input[type="password"], input[type="url"] {
+        input[type="text"], input[type="email"], input[type="password"] {
             width: 100%; padding: 10px 14px; border: 1px solid #d1d5db;
             border-radius: 8px; font-size: 0.9rem; color: #111827;
             background: #fff; transition: border-color 0.15s, box-shadow 0.15s;
@@ -107,20 +105,54 @@
         }
         .form-hint { font-size: 0.75rem; color: #9ca3af; margin-top: 4px; }
 
-        /* Toggle checkbox estilitzat */
+        /* ── Avatar upload ── */
+        .avatar-upload-area {
+            display: flex; align-items: center; gap: 16px;
+        }
+        .avatar-preview {
+            width: 72px; height: 72px; border-radius: 50%; object-fit: cover;
+            background: #f3f4f6; border: 2px solid #e5e7eb; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden;
+        }
+        .avatar-preview img {
+            width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
+        }
+        .avatar-preview-initials {
+            width: 100%; height: 100%; background: #92400e; color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; font-weight: 700; border-radius: 50%;
+        }
+        .avatar-upload-controls { flex: 1; }
+        .btn-upload-avatar {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 8px 14px; background: #f3f4f6; color: #374151;
+            border: 1px solid #d1d5db; border-radius: 8px;
+            font-size: 0.8rem; font-weight: 600; cursor: pointer;
+            transition: background 0.15s;
+        }
+        .btn-upload-avatar:hover { background: #e5e7eb; }
+        /* Amaguem l'input natiu de fitxer */
+        #avatarFile { display: none; }
+
+        /* ── Toggle checkbox estilitzat ── */
         .toggle-group {
             display: flex; align-items: center; justify-content: space-between;
             padding: 12px 14px; border: 1px solid #e5e7eb; border-radius: 8px;
-            background: #f9fafb; margin-bottom: 12px;
+            background: #f9fafb; margin-bottom: 12px; cursor: pointer;
         }
         .toggle-group:last-child { margin-bottom: 0; }
         .toggle-label-text { font-size: 0.875rem; color: #374151; }
         .toggle-label-sub  { font-size: 0.75rem; color: #9ca3af; margin-top: 2px; }
 
-        .toggle {
-            position: relative; display: inline-block; width: 44px; height: 24px;
+        .toggle-switch {
+            position: relative; display: inline-block;
+            width: 44px; height: 24px; flex-shrink: 0;
         }
-        .toggle input { opacity: 0; width: 0; height: 0; }
+        /* L'input de checkbox real: invisible però accessible */
+        .toggle-switch input {
+            position: absolute; opacity: 0; width: 0; height: 0;
+        }
         .toggle-slider {
             position: absolute; cursor: pointer; inset: 0;
             background: #d1d5db; border-radius: 24px;
@@ -129,10 +161,14 @@
         .toggle-slider::before {
             content: ""; position: absolute; height: 18px; width: 18px;
             left: 3px; bottom: 3px; background: #fff; border-radius: 50%;
-            transition: transform 0.2s;
+            transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
         }
-        .toggle input:checked + .toggle-slider { background: #78350f; }
-        .toggle input:checked + .toggle-slider::before { transform: translateX(20px); }
+        .toggle-switch input:checked + .toggle-slider { background: #78350f; }
+        .toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+        /* Focus visible per accessibilitat */
+        .toggle-switch input:focus-visible + .toggle-slider {
+            outline: 2px solid #b45309; outline-offset: 2px;
+        }
 
         /* Alerta global */
         .alert-error {
@@ -243,11 +279,15 @@
     </div>
 
     <div class="card">
+        <!--
+            enctype="multipart/form-data" necessari per a la pujada de la foto d'avatar.
+        -->
         <form th:action="${usuari.id != null}
                           ? @{/web/usuaris/{id}/editar(id=${usuari.id})}
                           : @{/web/usuaris}"
               th:object="${usuari}"
-              method="post">
+              method="post"
+              enctype="multipart/form-data">
 
             <!-- ── Secció 1: Dades personals ── -->
             <div class="form-section">
@@ -289,42 +329,22 @@
                     </div>
                 </div>
 
-                <div class="form-row">
-                    <!-- NIF -->
-                    <div class="form-group">
-                        <label for="nif">NIF <span class="required">*</span></label>
-                        <input type="text" id="nif" th:field="*{nif}"
-                               th:classappend="${#fields.hasErrors('nif')} ? 'is-invalid'"
-                               placeholder="p.ex. 12345678A" maxlength="9"/>
-                        <div class="error-msg" th:if="${#fields.hasErrors('nif')}">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                                 stroke="currentColor" stroke-width="2">
-                                <circle cx="12" cy="12" r="10"/>
-                                <line x1="12" y1="8" x2="12" y2="12"/>
-                                <line x1="12" y1="16" x2="12.01" y2="16"/>
-                            </svg>
-                            <span th:errors="*{nif}"></span>
-                        </div>
-                        <p class="form-hint">8 dígits + 1 lletra (p.ex. 12345678A).</p>
+                <!-- NIF -->
+                <div class="form-group">
+                    <label for="nif">NIF <span class="required">*</span></label>
+                    <input type="text" id="nif" th:field="*{nif}"
+                           th:classappend="${#fields.hasErrors('nif')} ? 'is-invalid'"
+                           placeholder="p.ex. 12345678A" maxlength="9"/>
+                    <div class="error-msg" th:if="${#fields.hasErrors('nif')}">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                        <span th:errors="*{nif}"></span>
                     </div>
-
-                    <!-- Avatar URL -->
-                    <div class="form-group">
-                        <label for="avatar">URL Avatar</label>
-                        <input type="url" id="avatar" th:field="*{avatar}"
-                               th:classappend="${#fields.hasErrors('avatar')} ? 'is-invalid'"
-                               placeholder="https://..." maxlength="500"/>
-                        <div class="error-msg" th:if="${#fields.hasErrors('avatar')}">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                                 stroke="currentColor" stroke-width="2">
-                                <circle cx="12" cy="12" r="10"/>
-                                <line x1="12" y1="8" x2="12" y2="12"/>
-                                <line x1="12" y1="16" x2="12.01" y2="16"/>
-                            </svg>
-                            <span th:errors="*{avatar}"></span>
-                        </div>
-                        <p class="form-hint">Camp opcional.</p>
-                    </div>
+                    <p class="form-hint">8 dígits + 1 lletra (p.ex. 12345678A).</p>
                 </div>
 
                 <!-- Adreça -->
@@ -342,6 +362,58 @@
                             <line x1="12" y1="16" x2="12.01" y2="16"/>
                         </svg>
                         <span th:errors="*{adreca}"></span>
+                    </div>
+                </div>
+
+                <!-- Avatar: pujada de fitxer (no URL) -->
+                <div class="form-group">
+                    <label>Foto / Avatar</label>
+                    <div class="avatar-upload-area">
+                        <!-- Previsualització -->
+                        <div class="avatar-preview" id="avatarPreview">
+                            <img th:if="${usuari.avatar != null and !#strings.isEmpty(usuari.avatar)}"
+                                 th:src="${usuari.avatar}"
+                                 id="avatarPreviewImg" alt="Avatar actual"/>
+                            <div th:unless="${usuari.avatar != null and !#strings.isEmpty(usuari.avatar)}"
+                                 class="avatar-preview-initials" id="avatarInitials">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                                     stroke="#9ca3af" stroke-width="1.5">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="12" cy="7" r="4"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <!-- Botó personalitzat que dispara l'input de fitxer ocult -->
+                        <div class="avatar-upload-controls">
+                            <label for="avatarFile" class="btn-upload-avatar">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                     stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                                Seleccionar imatge
+                            </label>
+                            <!-- Input de fitxer real (ocult) -->
+                            <input type="file" id="avatarFile" name="avatarFile"
+                                   accept="image/*" onchange="previsualitzarAvatar(this)"/>
+                            <p class="form-hint" style="margin-top: 8px;">
+                                JPG, PNG, GIF o WEBP. Màx. 5 MB. Camp opcional.
+                                <span th:if="${usuari.avatar != null and !#strings.isEmpty(usuari.avatar)}">
+                                    Si no tries cap fitxer, es conserva la foto actual.
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                    <!-- Errors d'avatar (tipus de fitxer invàlid, etc.) -->
+                    <div class="error-msg" th:if="${#fields.hasErrors('avatar')}">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                        <span th:errors="*{avatar}"></span>
                     </div>
                 </div>
             </div>
@@ -376,7 +448,8 @@
                     </label>
                     <input type="password" id="contrasenya" th:field="*{contrasenya}"
                            th:classappend="${#fields.hasErrors('contrasenya')} ? 'is-invalid'"
-                           placeholder="Mínim 8 caràcters"/>
+                           placeholder="Mínim 8 caràcters"
+                           autocomplete="new-password"/>
                     <div class="error-msg" th:if="${#fields.hasErrors('contrasenya')}">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
                              stroke="currentColor" stroke-width="2">
@@ -388,8 +461,8 @@
                     </div>
                     <p class="form-hint"
                        th:text="${usuari.id != null}
-                           ? 'Deixa en blanc per conservar la contrasenya actual. Mínim 8 caràcters si s\'actualitza.'
-                           : 'Obligatòria en crear l\'usuari. Mínim 8 caràcters.'">
+                           ? 'Deixa en blanc per conservar la contrasenya actual. Si poses una nova, ha de tenir mínim 8 caràcters.'
+                           : 'Obligatòria en crear l\'usuari. Mínim 8 caràcters. S\'emmagatzema xifrada.'">
                     </p>
                 </div>
             </div>
@@ -398,33 +471,45 @@
             <div class="form-section">
                 <p class="form-section-title">Permisos i accés</p>
 
+                <!--
+                    CHECKBOXES: Per garantir que Spring MVC rep sempre un valor (fins i tot
+                    quan el toggle queda desactivat), afegim un camp ocult amb prefix "_"
+                    ABANS de cada checkbox. Quan el checkbox és desmarcat, el camp ocult
+                    envia "_esAdmin=on", i Spring MVC posa esAdmin=false.
+                    Quan és marcat, envia "_esAdmin=on" + "esAdmin=true" → esAdmin=true.
+                -->
+
                 <!-- Toggle: esAdmin -->
-                <div class="toggle-group">
+                <div class="toggle-group" onclick="document.getElementById('esAdmin').click()">
                     <div>
                         <div class="toggle-label-text">Rol d'administrador</div>
                         <div class="toggle-label-sub">
                             Accés complet al mòdul d'administració web
                         </div>
                     </div>
-                    <label class="toggle">
-                        <input type="checkbox" id="esAdmin" th:field="*{esAdmin}"/>
+                    <div class="toggle-switch">
+                        <input type="hidden" name="_esAdmin" value="on"/>
+                        <input type="checkbox" id="esAdmin" th:field="*{esAdmin}"
+                               onclick="event.stopPropagation()"/>
                         <span class="toggle-slider"></span>
-                    </label>
+                    </div>
                 </div>
 
                 <!-- Toggle: autenticacioActiva -->
-                <div class="toggle-group">
+                <div class="toggle-group" onclick="document.getElementById('autenticacioActiva').click()">
                     <div>
                         <div class="toggle-label-text">Autenticació activa</div>
                         <div class="toggle-label-sub">
                             Si es desactiva, l'usuari només pot identificar-se sense contrasenya (RF29)
                         </div>
                     </div>
-                    <label class="toggle">
+                    <div class="toggle-switch">
+                        <input type="hidden" name="_autenticacioActiva" value="on"/>
                         <input type="checkbox" id="autenticacioActiva"
-                               th:field="*{autenticacioActiva}"/>
+                               th:field="*{autenticacioActiva}"
+                               onclick="event.stopPropagation()"/>
                         <span class="toggle-slider"></span>
-                    </label>
+                    </div>
                 </div>
             </div>
 
@@ -443,5 +528,22 @@
     </div>
 </main>
 
+<script>
+    /**
+     * Mostra una previsualització local de la imatge seleccionada
+     * sense necessitat de pujar-la al servidor.
+     * @param {HTMLInputElement} input - l'element input[type=file]
+     */
+    function previsualitzarAvatar(input) {
+        if (!input.files || !input.files[0]) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const preview = document.getElementById('avatarPreview');
+            // Eliminar contingut anterior i mostrar la nova imatge
+            preview.innerHTML = '<img src="' + e.target.result + '" alt="Previsualització" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"/>';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+</script>
 </body>
 </html>

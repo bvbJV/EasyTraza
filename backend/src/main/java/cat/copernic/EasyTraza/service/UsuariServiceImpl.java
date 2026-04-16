@@ -10,6 +10,7 @@ import cat.copernic.EasyTraza.repository.UsuariRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -25,6 +26,7 @@ import java.util.stream.Collectors;
 public class UsuariServiceImpl implements UsuariService {
 
     private final UsuariRepository repository;
+    private final PasswordEncoder passwordEncoder;
 
     private static final Logger log = LoggerFactory.getLogger(UsuariServiceImpl.class);
 
@@ -34,8 +36,9 @@ public class UsuariServiceImpl implements UsuariService {
      * @param repository      el repositori d'usuaris
      * @param passwordEncoder el codificador BCrypt de contrasenyes (RN63)
      */
-    public UsuariServiceImpl(UsuariRepository repository) {
+    public UsuariServiceImpl(UsuariRepository repository, PasswordEncoder passwordEncoder) {
         this.repository = repository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     /**
@@ -69,7 +72,7 @@ public class UsuariServiceImpl implements UsuariService {
     }
 
     /**
-     * Crea un nou usuari al sistema hashejant la contrasenya amb BCrypt.
+     * Crea un nou usuari al sistema hashejant la contrasenya amb BCrypt (RN63).
      *
      * @param dto les dades del nou usuari (contrasenya en text pla)
      * @return el {@link UsuariDTO} de l'usuari creat (sense contrasenya)
@@ -89,14 +92,15 @@ public class UsuariServiceImpl implements UsuariService {
         }
 
         Usuari usuari = toEntity(dto);
-usuari.setContrasenya(dto.getContrasenya());
+        // Hash BCrypt de la contrasenya (RN63)
+        usuari.setContrasenya(passwordEncoder.encode(dto.getContrasenya()));
         return toDTO(repository.save(usuari));
     }
 
     /**
      * Actualitza les dades d'un usuari existent.
-     * Si la contrasenya del DTO ve buida, es conserva la contrasenya actual.
-     * Si ve informada, es torna a hashjar amb BCrypt.
+     * Si la contrasenya del DTO ve buida, es conserva la contrasenya actual hashejada.
+     * Si ve informada, es torna a hashjar amb BCrypt (RN63).
      *
      * @param id  l'identificador de l'usuari a actualitzar
      * @param dto les noves dades
@@ -129,10 +133,10 @@ usuari.setContrasenya(dto.getContrasenya());
         existing.setEsAdmin(dto.isEsAdmin());
         existing.setAutenticacioActiva(dto.isAutenticacioActiva());
 
-        // Només s'actualitza la contrasenya si s'ha informat una de nova
+        // Només s'actualitza la contrasenya si s'ha informat una de nova; es torna a hashjar
         if (StringUtils.hasText(dto.getContrasenya())) {
-            log.info("Actualitzant contrasenya de l'usuari id: {}", id);
-existing.setContrasenya(dto.getContrasenya());
+            log.info("Actualitzant contrasenya (BCrypt) de l'usuari id: {}", id);
+            existing.setContrasenya(passwordEncoder.encode(dto.getContrasenya()));
         }
 
         return toDTO(repository.save(existing));
@@ -187,7 +191,7 @@ existing.setContrasenya(dto.getContrasenya());
 
     /**
      * Converteix un {@link UsuariDTO} a entitat {@link Usuari}.
-     * La contrasenya NO es codifica aquí; cal fer-ho explícitament al servei.
+     * La contrasenya NO es codifica aquí; es fa explícitament al servei.
      *
      * @param dto el DTO
      * @return l'entitat
