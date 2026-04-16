@@ -1,0 +1,68 @@
+= Memoria EasyTraza
+:toc: left
+:toc-title: Índex
+:toclevels: 3
+:sectnums:
+
+
+=== SPRINT 1
+
+==== Captures de pantalla
+
+===== Planificació inicial (primer dia)
+image:imatges/BoardInicialP4S1.png[Board inicial Sprint 1, width=600]
+
+===== Planificació final (últim dia)
+image:imatges/BoardFinalS4P1.png[Board final Sprint 1, width=600]
+
+==== Daily Stand Up
+
+===== Divendres 10/04/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|-
+|Configuració del repositori a GitLab, creació dels Epics i Milestones.
+|Avui hauria d'haber fet mes coses
+|1H
+|===
+
+===== Dilluns 13/04/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|Crear el repository a gitlab, crear els milestones, labels i RF
+|Crear i configurar el projecte i la estructura amb springboot, crear les carpetes i la estructura necessaria al gitlab i començar amb el RF04
+|No em carregaba bé el projecte amb spring
+|2H
+|===
+
+===== Dimecres 15/04/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|Crear l'estructura del projecte amb springboot, acaba de gestionar el gitlab i començar amb el RF04
+|Acabar el RF04, crear l'estructura del projecte d'Andorid Studio i si es posible començar amb el següent RF
+|No vaig del tot bé i hauré de treballar molt demà
+|3H
+|===
+
+===== 20/02/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|Estructura Android i RF04
+|Acabar els RF03, RF08 i RF15
+|Problemes amb el tema seguretat
+|7H
+|===
+
+==== Retrospective Meeting
+
+[cols="3,3,3", options="header"]
+|===
+|Aspectes positius |Aspectes a millorar |Accions concretes
+|Al ser el primer sprint, puc veure i resoldre els errors de manera més ràpida i avançar de manera més ràpida
+|He dedicat molt poc temps els primers dias, m'haguès agradat haber pogut aproftar millor el temps
+|Dedicar més temps desde el primer dia de sprint
+|===
