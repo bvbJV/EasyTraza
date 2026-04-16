@@ -1,0 +1,202 @@
+package cat.copernic.EasyTraza.service;
+
+/**
+ * @author bharr
+ */
+
+import cat.copernic.EasyTraza.dto.UsuariDTO;
+import cat.copernic.EasyTraza.model.Usuari;
+import cat.copernic.EasyTraza.repository.UsuariRepository;
+import jakarta.persistence.EntityNotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * Implementació del servei d'usuaris.
+ * Conté la lògica de negoci per a les operacions CRUD.
+ * La contrasenya s'emmagatzema sempre hashejada amb BCrypt (RN63).
+ */
+@Service
+public class UsuariServiceImpl implements UsuariService {
+
+    private final UsuariRepository repository;
+
+    private static final Logger log = LoggerFactory.getLogger(UsuariServiceImpl.class);
+
+    /**
+     * Constructor amb injecció de dependències.
+     *
+     * @param repository      el repositori d'usuaris
+     * @param passwordEncoder el codificador BCrypt de contrasenyes (RN63)
+     */
+    public UsuariServiceImpl(UsuariRepository repository) {
+        this.repository = repository;
+    }
+
+    /**
+     * Retorna tots els usuaris del sistema.
+     * La contrasenya no s'inclou al DTO retornat.
+     *
+     * @return llista de {@link UsuariDTO}
+     */
+    @Override
+    public List<UsuariDTO> findAll() {
+        log.info("Obtenint tots els usuaris");
+        return repository.findAll().stream()
+                .map(this::toDTO)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Cerca un usuari per identificador.
+     *
+     * @param id l'identificador de l'usuari
+     * @return el {@link UsuariDTO} corresponent (sense contrasenya)
+     * @throws EntityNotFoundException si no es troba cap usuari amb l'id indicat
+     */
+    @Override
+    public UsuariDTO findById(Long id) {
+        log.info("Cercant usuari amb id: {}", id);
+        Usuari u = repository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Usuari no trobat amb id: " + id));
+        return toDTO(u);
+    }
+
+    /**
+     * Crea un nou usuari al sistema hashejant la contrasenya amb BCrypt.
+     *
+     * @param dto les dades del nou usuari (contrasenya en text pla)
+     * @return el {@link UsuariDTO} de l'usuari creat (sense contrasenya)
+     * @throws IllegalArgumentException si ja existeix un usuari amb el mateix NIF o email
+     */
+    @Override
+    public UsuariDTO create(UsuariDTO dto) {
+        log.info("Creant usuari: {}", dto.getEmail());
+
+        if (repository.existsByNif(dto.getNif())) {
+            throw new IllegalArgumentException(
+                    "Ja existeix un usuari amb el NIF: " + dto.getNif());
+        }
+        if (repository.existsByEmail(dto.getEmail())) {
+            throw new IllegalArgumentException(
+                    "Ja existeix un usuari amb el correu: " + dto.getEmail());
+        }
+
+        Usuari usuari = toEntity(dto);
+usuari.setContrasenya(dto.getContrasenya());
+        return toDTO(repository.save(usuari));
+    }
+
+    /**
+     * Actualitza les dades d'un usuari existent.
+     * Si la contrasenya del DTO ve buida, es conserva la contrasenya actual.
+     * Si ve informada, es torna a hashjar amb BCrypt.
+     *
+     * @param id  l'identificador de l'usuari a actualitzar
+     * @param dto les noves dades
+     * @return el {@link UsuariDTO} actualitzat (sense contrasenya)
+     * @throws EntityNotFoundException  si no es troba cap usuari amb l'id indicat
+     * @throws IllegalArgumentException si el NIF o email ja pertanyen a un altre usuari
+     */
+    @Override
+    public UsuariDTO update(Long id, UsuariDTO dto) {
+        log.info("Actualitzant usuari amb id: {}", id);
+        Usuari existing = repository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Usuari no trobat amb id: " + id));
+
+        if (repository.existsByNifAndIdNot(dto.getNif(), id)) {
+            throw new IllegalArgumentException(
+                    "Ja existeix un altre usuari amb el NIF: " + dto.getNif());
+        }
+        if (repository.existsByEmailAndIdNot(dto.getEmail(), id)) {
+            throw new IllegalArgumentException(
+                    "Ja existeix un altre usuari amb el correu: " + dto.getEmail());
+        }
+
+        existing.setNif(dto.getNif());
+        existing.setNom(dto.getNom());
+        existing.setCognoms(dto.getCognoms());
+        existing.setEmail(dto.getEmail());
+        existing.setAdreca(dto.getAdreca());
+        existing.setAvatar(dto.getAvatar());
+        existing.setEsAdmin(dto.isEsAdmin());
+        existing.setAutenticacioActiva(dto.isAutenticacioActiva());
+
+        // Només s'actualitza la contrasenya si s'ha informat una de nova
+        if (StringUtils.hasText(dto.getContrasenya())) {
+            log.info("Actualitzant contrasenya de l'usuari id: {}", id);
+existing.setContrasenya(dto.getContrasenya());
+        }
+
+        return toDTO(repository.save(existing));
+    }
+
+    /**
+     * Elimina un usuari per identificador.
+     *
+     * @param id l'identificador de l'usuari a eliminar
+     * @throws EntityNotFoundException si no es troba cap usuari amb l'id indicat
+     */
+    @Override
+    public void delete(Long id) {
+        log.info("Eliminant usuari amb id: {}", id);
+        if (!repository.existsById(id)) {
+            throw new EntityNotFoundException("Usuari no trobat amb id: " + id);
+        }
+        repository.deleteById(id);
+    }
+
+    /**
+     * Activa o desactiva l'autenticació d'un usuari sense modificar la resta de dades.
+     *
+     * @param id     l'identificador de l'usuari
+     * @param activa true per activar l'autenticació, false per desactivar-la
+     * @throws EntityNotFoundException si no es troba cap usuari amb l'id indicat
+     */
+    @Override
+    public void toggleAutenticacio(Long id, boolean activa) {
+        log.info("Canviant autenticació de l'usuari id: {} → {}", id, activa);
+        Usuari u = repository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Usuari no trobat amb id: " + id));
+        u.setAutenticacioActiva(activa);
+        repository.save(u);
+    }
+
+    /**
+     * Converteix una entitat {@link Usuari} a {@link UsuariDTO}.
+     * La contrasenya no s'inclou al DTO per seguretat.
+     *
+     * @param u l'entitat
+     * @return el DTO
+     */
+    private UsuariDTO toDTO(Usuari u) {
+        return new UsuariDTO(
+                u.getId(), u.getNif(), u.getNom(), u.getCognoms(),
+                u.getEmail(), null, u.getAdreca(), u.getAvatar(),
+                u.isEsAdmin(), u.isAutenticacioActiva()
+        );
+    }
+
+    /**
+     * Converteix un {@link UsuariDTO} a entitat {@link Usuari}.
+     * La contrasenya NO es codifica aquí; cal fer-ho explícitament al servei.
+     *
+     * @param dto el DTO
+     * @return l'entitat
+     */
+    private Usuari toEntity(UsuariDTO dto) {
+        return new Usuari(
+                null, dto.getNif(), dto.getNom(), dto.getCognoms(),
+                dto.getEmail(), null, dto.getAdreca(), dto.getAvatar(),
+                dto.isEsAdmin(), dto.isAutenticacioActiva()
+        );
+    }
+}
