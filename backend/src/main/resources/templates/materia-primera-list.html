@@ -229,6 +229,20 @@
         }
         .empty-state p { font-size: 0.9rem; margin-top: 8px; }
 
+        /* ── Filtre ── */
+        .filter-bar {
+            display: flex; align-items: center; gap: 8px;
+            margin-bottom: 16px;
+        }
+        .filter-bar input {
+            flex: 1; max-width: 320px;
+            padding: 8px 12px; border: 1px solid #e5e7eb;
+            border-radius: 8px; font-size: 0.875rem;
+            outline: none; transition: border-color 0.15s;
+        }
+        .filter-bar input:focus { border-color: #78350f; }
+        .filter-bar label { font-size: 0.85rem; color: #6b7280; white-space: nowrap; }
+
         /* ── Modal confirmació ── */
         .modal-overlay {
             display: none;
@@ -288,7 +302,7 @@
             </svg>
             Matèries primeres
         </a>
-        <a th:href="@{/web/proveïdors}">
+        <a th:href="@{/web/proveidors}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
                 <circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
@@ -310,13 +324,13 @@
             </svg>
             Lots proveïdors
         </a>
-        <a th:href="@{/web/traçabilitat}">
+        <a th:href="@{/web/tracabilitat}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
             Traçabilitat
         </a>
-        <a th:href="@{/web/treballadors}">
+        <a th:href="@{/web/usuaris}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
                 <circle cx="12" cy="7" r="4"/>
@@ -366,6 +380,12 @@
             <line x1="12" y1="16" x2="12.01" y2="16"/>
         </svg>
         <span th:text="${missatgeError}"></span>
+    </div>
+
+    <!-- Filtre Nom -->
+    <div class="filter-bar">
+        <label for="filtreNom">Filtre nom:</label>
+        <input type="text" id="filtreNom" placeholder="Cerca per nom…" oninput="filtrarTaula()"/>
     </div>
 
     <!-- Taula -->
@@ -431,6 +451,19 @@
 </div>
 
 <script>
+    function filtrarTaula() {
+    const cerca = document.getElementById('filtreNom').value.trim().toLowerCase();
+
+    // Índex columna Nom = 1
+    document.querySelectorAll('tbody tr').forEach(function(tr) {
+        // Ignorar fila de "empty-state"
+        if (tr.querySelector('.empty-state')) return;
+
+        const nom = (tr.cells[1] ? tr.cells[1].textContent : '').toLowerCase();
+        tr.style.display = nom.includes(cerca) ? '' : 'none';
+    });
+}
+
     function obreModal(btn) {
         const id  = btn.getAttribute('data-id');
         const nom = btn.getAttribute('data-nom');
