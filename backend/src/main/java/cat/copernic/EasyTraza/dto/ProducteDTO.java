@@ -20,8 +20,7 @@ public class ProducteDTO {
 @Size(max = 100, message = "El nom no pot superar els 100 caràcters")
 private String nom;
 
-    /** Descripció del producte. No pot estar buida ni superar 500 caràcters. */
-    @NotBlank(message = "La descripció és obligatòria")
+    /** Descripció del producte. No pot superar 500 caràcters. */
     @Size(max = 500, message = "La descripció no pot superar els 500 caràcters")
     private String descripcio;
 
