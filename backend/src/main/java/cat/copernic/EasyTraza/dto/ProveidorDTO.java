@@ -4,6 +4,7 @@ package cat.copernic.EasyTraza.dto;
  * @author bharr
  */
 
+import cat.copernic.EasyTraza.validation.ValidCIF;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -19,7 +20,7 @@ public class ProveidorDTO {
 
     /** CIF del proveïdor. Ha de començar per lletra i tenir exactament 9 caràcters. És únic. */
     @NotBlank(message = "El CIF és obligatori")
-    @Pattern(regexp = "^[A-Za-z]\\d{8}$", message = "El CIF ha de començar per una lletra seguida de 8 dígits (p.ex. B12345678)")
+    @ValidCIF(message = "CIF no vàlid")  // cuando lo necesites
     private String cif;
 
     /** Nom del proveïdor. No pot estar buit ni superar 150 caràcters. */

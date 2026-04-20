@@ -133,7 +133,6 @@ public class UsuariServiceImpl implements UsuariService {
         existing.setEsAdmin(dto.isEsAdmin());
         existing.setAutenticacioActiva(dto.isAutenticacioActiva());
 
-        // Només s'actualitza la contrasenya si s'ha informat una de nova; es torna a hashjar
         if (StringUtils.hasText(dto.getContrasenya())) {
             log.info("Actualitzant contrasenya (BCrypt) de l'usuari id: {}", id);
             existing.setContrasenya(passwordEncoder.encode(dto.getContrasenya()));

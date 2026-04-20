@@ -278,7 +278,7 @@
                        id="cif"
                        th:field="*{cif}"
                        th:classappend="${#fields.hasErrors('cif')} ? 'is-invalid'"
-                       placeholder="p.ex. B12345678"
+                       placeholder="p.ex. B12345678 o A1234567J"
                        maxlength="9"/>
                 <div class="error-msg" th:if="${#fields.hasErrors('cif')}">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
@@ -289,7 +289,8 @@
                     </svg>
                     <span th:errors="*{cif}"></span>
                 </div>
-                <p class="form-hint">Exactament 9 caràcters: 1 lletra + 8 dígits (p.ex. B12345678). Ha de ser únic al sistema.</p>
+                <p class="form-hint">Exactament 9 caràcters: 1 lletra + 7 dígits + 1 dígit o lletra (p.ex. B12345671 o A1234567J).
+    Ha de ser únic al sistema.</p>
             </div>
 
             <!-- Camp: Nom -->

@@ -4,6 +4,7 @@ package cat.copernic.EasyTraza.dto;
  * @author bharr
  */
 
+import cat.copernic.EasyTraza.validation.ValidNIF;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -24,8 +25,7 @@ public class UsuariDTO {
 
     /** NIF de l'usuari. Format: 8 dígits seguits d'1 lletra (p.ex. 12345678A). */
     @NotBlank(message = "El NIF és obligatori")
-    @Pattern(regexp = "^\\d{8}[A-Za-z]$",
-             message = "El NIF ha de tenir 8 dígits seguits d'1 lletra (p.ex. 12345678A)")
+    @ValidNIF(message = "NIF no vàlid")
     private String nif;
 
     /** Nom de l'usuari. Obligatori. */
