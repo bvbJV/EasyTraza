@@ -51,10 +51,6 @@ public class MateriaPrimeraServiceImpl implements MateriaPrimeraService {
     @Override
     public MateriaPrimeraDTO create(MateriaPrimeraDTO dto) {
         log.info("Creant matèria primera: {}", dto.getNom());
-        if (repository.existsByNom(dto.getNom())) {
-            throw new IllegalArgumentException(
-                    "Ja existeix una matèria primera amb el nom: " + dto.getNom());
-        }
         MateriaPrimera saved = repository.save(toEntity(dto));
         return toDTO(saved);
     }
