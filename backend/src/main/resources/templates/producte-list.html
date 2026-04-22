@@ -453,7 +453,7 @@
     <!-- Filtre -->
     <div class="filter-bar">
         <label for="filtreDesc">Filtre nom</label>
-        <input type="text" id="filtreDesc" placeholder="Cerca per descripció…" oninput="filtrarTaula()"/>
+        <input type="text" id="filtreDesc" placeholder="Cerca per nom…" oninput="filtrarTaula()"/>
     </div>
 
     <!-- Taula -->
@@ -484,7 +484,7 @@
             <tr th:each="producte : ${productes}">
                 <td><span class="badge-id" th:text="${producte.id}"></span></td>
                 <td><strong th:text="${producte.nom}"></strong></td>
-                <td class="td-desc"><strong th:text="${producte.descripcio}"></strong></td>
+                <td class="td-desc" th:text="${producte.descripcio != null ? producte.descripcio : '—'}"></td>
                 <td>
                     <div class="actions">
                         <a th:href="@{/web/productes/{id}/editar(id=${producte.id})}"

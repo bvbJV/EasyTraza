@@ -380,9 +380,7 @@
 
                     <!-- Camp: Descripció -->
                     <div class="form-group">
-                        <label for="descripcio">
-                            Descripció <span class="required">*</span>
-                        </label>
+                        <label for="descripcio">Descripció</label>
                         <textarea id="descripcio"
                                   th:field="*{descripcio}"
                                   th:classappend="${#fields.hasErrors('descripcio')} ? 'is-invalid'"
@@ -397,7 +395,7 @@
                             </svg>
                             <span th:errors="*{descripcio}"></span>
                         </div>
-                        <p class="form-hint">Màxim 500 caràcters. Descripció única del producte.</p>
+                        <p class="form-hint">Màxim 500 caràcters. Camp opcional.</p>
                     </div>
 
                     <!-- Botons -->
