@@ -70,6 +70,26 @@ fun ConfiguracioScreen(
                 Text("Desar configuració")
             }
 
+            // Dins el Column, després del Button "Desar configuració":
+
+            Button(
+                onClick = viewModel::testConnection,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Provar connexió")
+            }
+
+            val connectionStatus by viewModel.connectionStatus.collectAsState()
+            connectionStatus?.let { status ->
+                Text(
+                    text = status,
+                    color = if (status.startsWith("✓"))
+                        MaterialTheme.colorScheme.primary
+                    else
+                        MaterialTheme.colorScheme.error
+                )
+            }
+
             if (saved) {
                 Text(
                     text = "✓ IP desada correctament",

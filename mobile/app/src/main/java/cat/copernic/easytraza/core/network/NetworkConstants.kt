@@ -8,5 +8,5 @@ object NetworkConstants {
     const val DEFAULT_PORT = 8080
     const val BASE_PATH = "/api/"
 
-    fun buildBaseUrl(ip: String): String = "https://$ip:$DEFAULT_PORT$BASE_PATH"
+    fun buildBaseUrl(ip: String): String = "http://$ip:$DEFAULT_PORT$BASE_PATH"
 }
