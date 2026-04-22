@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cat.copernic.easytraza.ip.data.repository.SettingsRepository
 import cat.copernic.easytraza.core.network.NetworkConstants
+import cat.copernic.easytraza.core.network.PingApiService
+import cat.copernic.easytraza.core.network.RetrofitClient
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,6 +25,10 @@ class ConfiguracioViewModel(
 
     private val _saved = MutableStateFlow(false)
     val saved: StateFlow<Boolean> = _saved.asStateFlow()
+
+    private val _connectionStatus = MutableStateFlow<String?>(null)
+    val connectionStatus: StateFlow<String?> = _connectionStatus.asStateFlow()
+
 
     init {
         viewModelScope.launch {
@@ -48,4 +54,24 @@ class ConfiguracioViewModel(
             }
         }
     }
+
+    fun testConnection() {
+        viewModelScope.launch {
+            _connectionStatus.value = "Provant..."
+            try {
+                val retrofit = RetrofitClient.getInstance(settingsRepository)
+                val api = retrofit.create(PingApiService::class.java)
+                val response = api.ping()
+                _connectionStatus.value = if (response.isSuccessful) {
+                    "✓ Connexió OK (${response.body()?.get("app")})"
+                } else {
+                    "✗ Error HTTP ${response.code()}"
+                }
+            } catch (e: Exception) {
+                _connectionStatus.value = "✗ No s'ha pogut connectar: ${e.message}"
+            }
+        }
+    }
+
+
 }
