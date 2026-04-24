@@ -66,3 +66,67 @@ image:imatges/BoardFinalS4P1.png[Board final Sprint 1, width=600]
 |He dedicat molt poc temps els primers dias, m'haguès agradat haber pogut aproftar millor el temps
 |Dedicar més temps desde el primer dia de sprint
 |===
+
+
+
+=== SPRINT 2
+
+==== Captures de pantalla
+
+===== Planificació inicial (primer dia)
+image:imatges/BoardInicialP4S2.png[Board inicial Sprint 1, width=600]
+
+===== Planificació final (últim dia)
+image:imatges/BoardFinalP4S2.png[Board final Sprint 1, width=600]
+
+==== Daily Stand Up
+
+===== Divendres 17/04/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|-
+|Fer validacions de NIF per a usuari i de NIF o CIF per a proveidor i arreglar el problema del CRUD de matèries primeres
+|He passat molt temps en que les validacions siguin correctes i que informin correctament de cada excepció
+|5H
+|===
+
+===== Dilluns 20/04/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|Valdiacions d'usuari i proviedor i arreglar CRUD matèries primeres
+|He fet el RF15 i he afegit una manera de comprobar que funcioni bé
+|-
+|5H
+|===
+
+===== Dimecres 22/04/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|RF15 de configuració de IP
+|Fer el CRUD de producte final
+|-
+|2H
+|===
+
+===== Dijous 23/04/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|CRUD producte final
+|Començar el CRUD d'albara proveidor i intentar afegir l'opció d'OCR
+|No em queda del tot clar de que manera s'ha de afegir el OCR
+|2H
+|===
+
+==== Retrospective Meeting
+
+[cols="3,3,3", options="header"]
+|===
+|Aspectes positius |Aspectes a millorar |Accions concretes
+|He pogut arreglar els errors que tenia de RFs anteriors, així no he de arrossegar RFs del sprint 1 al sprint 3
+|Potser podria haber avançat més amb el tema mobile i OCR
+|Dedicar més temps a fer la part mobile i OCR
+|===
