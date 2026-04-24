@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ca">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Albarans Proveïdor – EasyTraza</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f9fafb;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 224px;
+            min-height: 100vh;
+            background: #78350f;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0; left: 0;
+        }
+        .sidebar-logo {
+            display: flex; align-items: center; gap: 12px;
+            padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+        .sidebar-logo img {
+            width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        .sidebar-logo span { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.5px; }
+        .sidebar nav { flex: 1; padding: 16px 8px; overflow-y: auto; }
+        .sidebar nav a {
+            display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+            border-radius: 8px; color: rgba(255,255,255,0.85); text-decoration: none;
+            font-size: 0.85rem; transition: background 0.15s; margin-bottom: 2px;
+        }
+        .sidebar nav a:hover { background: rgba(255,255,255,0.1); }
+        .sidebar nav a.active { background: rgba(255,255,255,0.2); font-weight: 600; }
+        .sidebar nav a svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.85; }
+        .sidebar-footer {
+            padding: 16px; border-top: 1px solid rgba(255,255,255,0.15);
+            font-size: 0.8rem; display: flex; align-items: center; gap: 8px;
+        }
+        .avatar {
+            width: 30px; height: 30px; border-radius: 50%; background: #92400e;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.65rem; font-weight: 700; flex-shrink: 0;
+        }
+
+        /* ── Main ── */
+        .main { margin-left: 224px; padding: 32px 24px; flex: 1; }
+
+        .page-header {
+            display: flex; align-items: flex-start;
+            justify-content: space-between; margin-bottom: 24px;
+        }
+        .page-header h1 { font-size: 1.5rem; color: #111827; }
+        .page-header p  { font-size: 0.875rem; color: #6b7280; margin-top: 2px; }
+
+        .btn-primary {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: #78350f; color: #fff; padding: 10px 20px;
+            border: none; border-radius: 10px; font-size: 0.875rem;
+            font-weight: 500; cursor: pointer; text-decoration: none;
+            transition: background 0.15s;
+        }
+        .btn-primary:hover { background: #92400e; }
+
+        /* ── Alertes ── */
+        .alert {
+            padding: 12px 16px; border-radius: 10px; font-size: 0.875rem;
+            margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+        }
+        .alert-ok    { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+        .alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+
+        /* ── Filtre ── */
+        .filter-bar {
+            display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
+        }
+        .filter-bar input, .filter-bar select {
+            padding: 8px 12px; border: 1px solid #e5e7eb;
+            border-radius: 8px; font-size: 0.875rem; outline: none;
+            transition: border-color 0.15s; background: #fff;
+        }
+        .filter-bar input { flex: 1; max-width: 280px; }
+        .filter-bar select { min-width: 180px; }
+        .filter-bar input:focus, .filter-bar select:focus { border-color: #78350f; }
+        .filter-bar label { font-size: 0.85rem; color: #6b7280; white-space: nowrap; }
+
+        /* ── Taula ── */
+        .card {
+            background: #fff; border: 1px solid #e5e7eb;
+            border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); overflow: hidden;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        thead tr { border-bottom: 1px solid #e5e7eb; }
+        thead th {
+            padding: 12px 16px; text-align: left; font-size: 0.65rem;
+            font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.07em; color: #9ca3af;
+        }
+        tbody tr { border-bottom: 1px solid #f3f4f6; transition: background 0.12s; }
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: #fafafa; }
+        tbody td { padding: 14px 16px; font-size: 0.9rem; color: #374151; }
+
+        .badge-id {
+            display: inline-block; background: #fef3c7; color: #92400e;
+            border-radius: 6px; padding: 2px 8px; font-size: 0.75rem; font-weight: 600;
+        }
+        .badge-linies {
+            display: inline-block; background: #eff6ff; color: #1d4ed8;
+            border-radius: 6px; padding: 2px 8px; font-size: 0.75rem; font-weight: 600;
+        }
+        .td-secondary {
+            color: #6b7280; font-size: 0.85rem;
+            max-width: 200px; white-space: nowrap;
+            overflow: hidden; text-overflow: ellipsis;
+        }
+
+        .actions { display: flex; gap: 8px; }
+        .btn-edit, .btn-delete, .btn-detail {
+            padding: 6px 14px; border-radius: 8px; font-size: 0.78rem;
+            font-weight: 500; cursor: pointer; border: none;
+            text-decoration: none; transition: background 0.12s;
+        }
+        .btn-detail { background: #f0fdf4; color: #166534; }
+        .btn-detail:hover { background: #dcfce7; }
+        .btn-edit   { background: #eff6ff; color: #1d4ed8; }
+        .btn-edit:hover { background: #dbeafe; }
+        .btn-delete { background: #fef2f2; color: #dc2626; }
+        .btn-delete:hover { background: #fee2e2; }
+
+        .empty-state { padding: 48px; text-align: center; color: #9ca3af; }
+        .empty-state p { font-size: 0.9rem; margin-top: 8px; }
+
+        /* ── Modal confirmació ── */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.4); z-index: 50;
+            align-items: center; justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal {
+            background: #fff; border-radius: 14px; padding: 28px;
+            width: 380px; box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        .modal h3 { font-size: 1.05rem; color: #111827; margin-bottom: 8px; }
+        .modal p  { font-size: 0.875rem; color: #6b7280; margin-bottom: 20px; }
+        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+        .btn-cancel {
+            padding: 8px 18px; border-radius: 8px; border: 1px solid #e5e7eb;
+            background: #fff; color: #374151; font-size: 0.85rem; cursor: pointer;
+        }
+        .btn-confirm-delete {
+            padding: 8px 18px; border-radius: 8px; border: none;
+            background: #dc2626; color: #fff; font-size: 0.85rem; cursor: pointer;
+        }
+        .btn-confirm-delete:hover { background: #b91c1c; }
+
+        /* ── Modal detall línies ── */
+        .modal-wide { width: 600px; max-width: 95vw; }
+        .linies-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        .linies-table th {
+            padding: 8px 12px; text-align: left; font-size: 0.7rem;
+            font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.06em; color: #9ca3af;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .linies-table td {
+            padding: 10px 12px; font-size: 0.85rem; color: #374151;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .linies-table tr:last-child td { border-bottom: none; }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <img src="https://i.imgur.com/fVG4TXu.png" alt="EasyTraza logo"/>
+        <span>EasyTraza</span>
+    </div>
+    <nav>
+        <a th:href="@{/web/materies-primeres}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            Matèries primeres
+        </a>
+        <a th:href="@{/web/proveidors}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="1" y="3" width="15" height="13"/>
+                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+                <circle cx="5.5" cy="18.5" r="2.5"/>
+                <circle cx="18.5" cy="18.5" r="2.5"/>
+            </svg>
+            Proveïdors
+        </a>
+        <a th:href="@{/web/albara-proveidor}" class="active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="8" y1="13" x2="16" y2="13"/>
+                <line x1="8" y1="17" x2="16" y2="17"/>
+            </svg>
+            Albara proveidor
+        </a>
+        <a th:href="@{/web/lots}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="7" width="20" height="14" rx="2"/>
+                <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+            </svg>
+            Lots proveïdors
+        </a>
+        <a th:href="@{/web/tracabilitat}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            Traçabilitat
+        </a>
+        <a th:href="@{/web/productes}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            </svg>
+            Productes
+        </a>
+        <a th:href="@{/web/clients}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            Clients
+        </a>
+        <a th:href="@{/web/albara-client}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="8" y1="13" x2="16" y2="13"/>
+                <line x1="8" y1="17" x2="16" y2="17"/>
+            </svg>
+            Albarà client
+        </a>
+        <a th:href="@{/web/lots-client}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="7" width="20" height="14" rx="2"/>
+                <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+            </svg>
+            Lots client
+        </a>
+        <a th:href="@{/web/ph-aigua}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2s4 5 4 9a4 4 0 0 1-8 0c0-4 4-9 4-9z"/>
+                <path d="M8 15c1 1 2.5 2 4 2s3-.5 4-2"/>
+            </svg>
+            ph aigua
+        </a>
+        <a th:href="@{/web/informe}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 3v18h18"/><path d="M7 14l3-3 4 4 5-7"/>
+            </svg>
+            Informe
+        </a>
+        <a th:href="@{/web/usuaris}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+            </svg>
+            Treballadors
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="avatar">RM</div>
+        <span>Rafa Morante</span>
+    </div>
+</aside>
+
+<!-- ═══════════════════ MAIN ═══════════════════ -->
+<main class="main">
+
+    <div class="page-header">
+        <div>
+            <h1>Albarans de Proveïdor</h1>
+            <p>Gestiona les recepcions de matèria primera</p>
+        </div>
+        <a th:href="@{/web/albara-proveidor/nou}" class="btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Nou albarà
+        </a>
+    </div>
+
+    <!-- Missatge d'èxit -->
+    <div class="alert alert-ok" th:if="${missatgeOk}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span th:text="${missatgeOk}"></span>
+    </div>
+
+    <!-- Missatge d'error -->
+    <div class="alert alert-error" th:if="${missatgeError}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <span th:text="${missatgeError}"></span>
+    </div>
+
+    <!-- Filtres -->
+    <div class="filter-bar">
+        <label for="filtreProveidor">Proveïdor:</label>
+        <input type="text" id="filtreProveidor" placeholder="Cerca per proveïdor…"
+               oninput="filtrarTaula()"/>
+        <label for="filtreData">Data:</label>
+        <input type="date" id="filtreData" oninput="filtrarTaula()"/>
+    </div>
+
+    <!-- Taula -->
+    <div class="card">
+        <table>
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Data recepció</th>
+                <th>Proveïdor</th>
+                <th>Línies</th>
+                <th>Accions</th>
+            </tr>
+            </thead>
+            <tbody id="taulaBody">
+            <!-- Estat buit -->
+            <tr th:if="${#lists.isEmpty(albarans)}">
+                <td colspan="5">
+                    <div class="empty-state">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
+                             stroke="#d1d5db" stroke-width="1.5">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                        </svg>
+                        <p>No hi ha albarans de proveïdor registrats.</p>
+                    </div>
+                </td>
+            </tr>
+            <!-- Registres -->
+            <tr th:each="a : ${albarans}"
+                th:data-proveidor="${a.proveidorNom}"
+                th:data-data="${a.dataRecepcio}">
+                <td><span class="badge-id" th:text="${a.id}"></span></td>
+                <td th:text="${#temporals.format(a.dataRecepcio, 'dd/MM/yyyy')}"></td>
+                <td><strong th:text="${a.proveidorNom}"></strong></td>
+                <td>
+                    <span class="badge-linies"
+                          th:text="${#lists.size(a.linies)} + ' lot(s)'"></span>
+                </td>
+                <td>
+                    <div class="actions">
+                        <!-- Botó detall (obre modal amb les línies) -->
+                        <button type="button" class="btn-detail"
+                                th:data-id="${a.id}"
+                                th:data-linies="${#strings.replace(
+                                    #strings.replace(
+                                        #strings.replace(
+                                            #strings.replace(
+                                                T(com.fasterxml.jackson.databind.ObjectMapper).new().writeValueAsString(a.linies),
+                                                '&quot;', '&quot;'),
+                                            '{','[{'),
+                                        ']',']'),
+                                    '','')}"
+                                onclick="obreDetall(this)">Detall</button>
+                        <a th:href="@{/web/albara-proveidor/{id}/editar(id=${a.id})}"
+                           class="btn-edit">Editar</a>
+                        <button type="button" class="btn-delete"
+                                th:data-id="${a.id}"
+                                onclick="obreModal(this)">Eliminar</button>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<!-- ═══ MODAL eliminació ═══ -->
+<div class="modal-overlay" id="modalConfirm">
+    <div class="modal">
+        <h3>Confirmar eliminació</h3>
+        <p>Estàs a punt d'eliminar l'albarà <strong id="modalId"></strong> i totes les seves línies.
+            Aquesta acció no es pot desfer.</p>
+        <div class="modal-actions">
+            <button class="btn-cancel" onclick="tancaModal('modalConfirm')">Cancel·lar</button>
+            <form id="formEliminar" method="post">
+                <button type="submit" class="btn-confirm-delete">Eliminar</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ MODAL detall línies ═══ -->
+<div class="modal-overlay" id="modalDetall">
+    <div class="modal modal-wide">
+        <h3>Línies de l'albarà <span id="detallId"></span></h3>
+        <div id="detallContingut"></div>
+        <div class="modal-actions" style="margin-top:16px">
+            <button class="btn-cancel" onclick="tancaModal('modalDetall')">Tancar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Dades JSON per al modal (Thymeleaf genera un array JS) -->
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const albaransData = /*[[${albarans}]]*/ [];
+    /*]]>*/
+
+    /* ── Filtre ── */
+    function filtrarTaula() {
+        const cercaProv = document.getElementById('filtreProveidor').value.trim().toLowerCase();
+        const cercaData = document.getElementById('filtreData').value;
+        document.querySelectorAll('#taulaBody tr').forEach(function(tr) {
+            if (tr.querySelector('.empty-state')) return;
+            const prov = (tr.getAttribute('data-proveidor') || '').toLowerCase();
+            const data = (tr.getAttribute('data-data') || '');
+            const okProv = !cercaProv || prov.includes(cercaProv);
+            const okData = !cercaData || data === cercaData;
+            tr.style.display = (okProv && okData) ? '' : 'none';
+        });
+    }
+
+    /* ── Modal eliminació ── */
+    function obreModal(btn) {
+        const id = btn.getAttribute('data-id');
+        document.getElementById('modalId').textContent = '#' + id;
+        document.getElementById('formEliminar').action = '/web/albara-proveidor/' + id + '/eliminar';
+        document.getElementById('modalConfirm').classList.add('open');
+    }
+
+    /* ── Modal detall ── */
+    function obreDetall(btn) {
+        const id = btn.getAttribute('data-id');
+        document.getElementById('detallId').textContent = '#' + id;
+
+        // Cerca l'albarà pel seu id a l'array de Thymeleaf
+        const albara = albaransData.find(function(a) { return String(a.id) === String(id); });
+        let html = '';
+        if (!albara || !albara.linies || albara.linies.length === 0) {
+            html = '<p style="color:#9ca3af;font-size:0.875rem">Sense línies registrades.</p>';
+        } else {
+            html  = '<table class="linies-table">';
+            html += '<thead><tr><th>Id Lot</th><th>Matèria Primera</th><th>Quantitat</th></tr></thead>';
+            html += '<tbody>';
+            albara.linies.forEach(function(l) {
+                html += '<tr>';
+                html += '<td><strong>' + escHtml(l.idLot) + '</strong></td>';
+                html += '<td>' + escHtml(l.materiaPrimeraNom) + '</td>';
+                html += '<td>' + l.quantitat + '</td>';
+                html += '</tr>';
+            });
+            html += '</tbody></table>';
+        }
+        document.getElementById('detallContingut').innerHTML = html;
+        document.getElementById('modalDetall').classList.add('open');
+    }
+
+    function tancaModal(id) {
+        document.getElementById(id).classList.remove('open');
+    }
+
+    function escHtml(s) {
+        if (s == null) return '—';
+        return String(s)
+            .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+            .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // Tancar modals clicant fora
+    ['modalConfirm','modalDetall'].forEach(function(id) {
+        document.getElementById(id).addEventListener('click', function(e) {
+            if (e.target === this) tancaModal(id);
+        });
+    });
+</script>
+</body>
+</html>
