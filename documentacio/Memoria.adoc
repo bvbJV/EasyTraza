@@ -74,10 +74,10 @@ image:imatges/BoardFinalS4P1.png[Board final Sprint 1, width=600]
 ==== Captures de pantalla
 
 ===== Planificació inicial (primer dia)
-image:imatges/BoardInicialP4S2.png[Board inicial Sprint 1, width=600]
+image:imatges/BIP4S2.png[Board inicial Sprint 1, width=600]
 
 ===== Planificació final (últim dia)
-image:imatges/BoardFinalP4S2.png[Board final Sprint 1, width=600]
+image:imatges/BFP4S2.png[Board final Sprint 1, width=600]
 
 ==== Daily Stand Up
 
@@ -118,7 +118,7 @@ image:imatges/BoardFinalP4S2.png[Board final Sprint 1, width=600]
 |CRUD producte final
 |Començar el CRUD d'albara proveidor i intentar afegir l'opció d'OCR
 |No em queda del tot clar de que manera s'ha de afegir el OCR
-|2H
+|6H
 |===
 
 ==== Retrospective Meeting
@@ -127,6 +127,6 @@ image:imatges/BoardFinalP4S2.png[Board final Sprint 1, width=600]
 |===
 |Aspectes positius |Aspectes a millorar |Accions concretes
 |He pogut arreglar els errors que tenia de RFs anteriors, així no he de arrossegar RFs del sprint 1 al sprint 3
-|Potser podria haber avançat més amb el tema mobile i OCR
-|Dedicar més temps a fer la part mobile i OCR
+|Encara no he avancçat amb el tema de OCR en mobil
+|Dedicar més temps a fer la part OCR de mobil
 |===
