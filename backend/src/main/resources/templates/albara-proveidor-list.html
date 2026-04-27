@@ -165,7 +165,7 @@
         }
         .btn-confirm-delete:hover { background: #b91c1c; }
 
-        /* ── Modal detall línies ── */
+        /* ── Modal detall lots ── */
         .modal-wide { width: 600px; max-width: 95vw; }
         .linies-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
         .linies-table th {
@@ -340,7 +340,7 @@
                 <th>#</th>
                 <th>Data recepció</th>
                 <th>Proveïdor</th>
-                <th>Línies</th>
+                <th>Lots</th>
                 <th>Accions</th>
             </tr>
             </thead>
@@ -367,22 +367,13 @@
                 <td><strong th:text="${a.proveidorNom}"></strong></td>
                 <td>
                     <span class="badge-linies"
-                          th:text="${#lists.size(a.linies)} + ' lot(s)'"></span>
+                          th:text="${#lists.size(a.lots)} + ' lot(s)'"></span>
                 </td>
                 <td>
                     <div class="actions">
-                        <!-- Botó detall (obre modal amb les línies) -->
+                        <!-- Botó detall (obre modal amb els lots) -->
                         <button type="button" class="btn-detail"
                                 th:data-id="${a.id}"
-                                th:data-linies="${#strings.replace(
-                                    #strings.replace(
-                                        #strings.replace(
-                                            #strings.replace(
-                                                T(com.fasterxml.jackson.databind.ObjectMapper).new().writeValueAsString(a.linies),
-                                                '&quot;', '&quot;'),
-                                            '{','[{'),
-                                        ']',']'),
-                                    '','')}"
                                 onclick="obreDetall(this)">Detall</button>
                         <a th:href="@{/web/albara-proveidor/{id}/editar(id=${a.id})}"
                            class="btn-edit">Editar</a>
@@ -401,7 +392,7 @@
 <div class="modal-overlay" id="modalConfirm">
     <div class="modal">
         <h3>Confirmar eliminació</h3>
-        <p>Estàs a punt d'eliminar l'albarà <strong id="modalId"></strong> i totes les seves línies.
+        <p>Estàs a punt d'eliminar l'albarà <strong id="modalId"></strong> i tots els seus lots.
             Aquesta acció no es pot desfer.</p>
         <div class="modal-actions">
             <button class="btn-cancel" onclick="tancaModal('modalConfirm')">Cancel·lar</button>
@@ -412,10 +403,10 @@
     </div>
 </div>
 
-<!-- ═══ MODAL detall línies ═══ -->
+<!-- ═══ MODAL detall lots ═══ -->
 <div class="modal-overlay" id="modalDetall">
     <div class="modal modal-wide">
-        <h3>Línies de l'albarà <span id="detallId"></span></h3>
+        <h3>Lots de l'albarà <span id="detallId"></span></h3>
         <div id="detallContingut"></div>
         <div class="modal-actions" style="margin-top:16px">
             <button class="btn-cancel" onclick="tancaModal('modalDetall')">Tancar</button>
@@ -459,13 +450,13 @@
         // Cerca l'albarà pel seu id a l'array de Thymeleaf
         const albara = albaransData.find(function(a) { return String(a.id) === String(id); });
         let html = '';
-        if (!albara || !albara.linies || albara.linies.length === 0) {
-            html = '<p style="color:#9ca3af;font-size:0.875rem">Sense línies registrades.</p>';
+        if (!albara || !albara.lots || albara.lots.length === 0) {
+            html = '<p style="color:#9ca3af;font-size:0.875rem">Sense lots registrats.</p>';
         } else {
             html  = '<table class="linies-table">';
             html += '<thead><tr><th>Id Lot</th><th>Matèria Primera</th><th>Quantitat</th></tr></thead>';
             html += '<tbody>';
-            albara.linies.forEach(function(l) {
+            albara.lots.forEach(function(l) {
                 html += '<tr>';
                 html += '<td><strong>' + escHtml(l.idLot) + '</strong></td>';
                 html += '<td>' + escHtml(l.materiaPrimeraNom) + '</td>';

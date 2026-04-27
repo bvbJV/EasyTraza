@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 /**
  * Implementació del servei d'albarans de proveïdor.
  * Conté la lògica de negoci per a les operacions CRUD, incloent la gestió
- * de les línies associades a cada albarà.
+ * dels lots associats a cada albarà.
  */
 @Service
 public class AlbaraProveidorServiceImpl implements AlbaraProveidorService {
@@ -80,7 +80,7 @@ public class AlbaraProveidorServiceImpl implements AlbaraProveidorService {
     }
 
     /**
-     * Crea un nou albarà de proveïdor amb les seves línies.
+     * Crea un nou albarà de proveïdor amb els seus lots.
      * @param dto les dades del nou albarà
      * @return el {@link AlbaraProveidorDTO} de l'albarà creat
      * @throws EntityNotFoundException si el proveïdor o alguna matèria primera no existeix
@@ -94,13 +94,13 @@ public class AlbaraProveidorServiceImpl implements AlbaraProveidorService {
                         "Proveïdor no trobat amb id: " + dto.getProveidorId()));
 
         AlbaraProveidor albara = new AlbaraProveidor(null, dto.getDataRecepcio(), proveidor);
-        afegirLinies(albara, dto);
+        afegirLots(albara, dto);
         return toDTO(repository.save(albara));
     }
 
     /**
      * Actualitza les dades d'un albarà de proveïdor existent.
-     * Substitueix completament les línies anteriors per les noves.
+     * Substitueix completament els lots anteriors pels nous.
      * @param id  l'identificador de l'albarà a actualitzar
      * @param dto les noves dades
      * @return el {@link AlbaraProveidorDTO} actualitzat
@@ -121,9 +121,9 @@ public class AlbaraProveidorServiceImpl implements AlbaraProveidorService {
         albara.setDataRecepcio(dto.getDataRecepcio());
         albara.setProveidor(proveidor);
 
-        // Substitueix les línies existents per les noves
+        // Substitueix els lots existents pels nous
         albara.getLinies().clear();
-        afegirLinies(albara, dto);
+        afegirLots(albara, dto);
 
         return toDTO(repository.save(albara));
     }
@@ -147,13 +147,13 @@ public class AlbaraProveidorServiceImpl implements AlbaraProveidorService {
     // ── Helpers ────────────────────────────────────────────────────────────────
 
     /**
-     * Afegeix les línies del DTO a l'entitat albarà, resolent les referències
+     * Afegeix els lots del DTO a l'entitat albarà, resolent les referències
      * a matèria primera des del repositori.
      * @param albara l'entitat albarà destí
-     * @param dto    el DTO amb les línies a afegir
+     * @param dto    el DTO amb els lots a afegir
      */
-    private void afegirLinies(AlbaraProveidor albara, AlbaraProveidorDTO dto) {
-        for (LiniaAlbaraProveidorDTO ldto : dto.getLinies()) {
+    private void afegirLots(AlbaraProveidor albara, AlbaraProveidorDTO dto) {
+        for (LiniaAlbaraProveidorDTO ldto : dto.getLots()) {
             MateriaPrimera mp = materiaPrimeraRepository.findById(ldto.getMateriaPrimeraId())
                     .orElseThrow(() -> new EntityNotFoundException(
                             "Matèria primera no trobada amb id: " + ldto.getMateriaPrimeraId()));
@@ -174,7 +174,7 @@ public class AlbaraProveidorServiceImpl implements AlbaraProveidorService {
                 a.getDataRecepcio(),
                 a.getProveidor().getId(),
                 a.getProveidor().getNom());
-        dto.setLinies(a.getLinies().stream()
+        dto.setLots(a.getLinies().stream()
                 .map(l -> new LiniaAlbaraProveidorDTO(
                         l.getId(),
                         l.getIdLot(),

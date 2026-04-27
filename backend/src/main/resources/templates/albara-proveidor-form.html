@@ -462,7 +462,7 @@
             </div>
         </div>
 
-        <!-- Línies de lots -->
+        <!-- Lots rebuts -->
         <div class="card">
             <div class="card-title">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -480,29 +480,29 @@
                 <span></span>
             </div>
 
-            <!-- Contenidor de línies dinàmiques -->
+            <!-- Contenidor de lots dinàmics -->
             <div id="liniesContainer">
                 <div class="line-row"
-                     th:each="linia, stat : *{linies}"
+                     th:each="lot, stat : *{lots}"
                      th:id="'linia-' + ${stat.index}">
 
                     <!-- Id Lot -->
                     <div>
                         <input type="text"
-                               th:field="*{linies[__${stat.index}__].idLot}"
-                               th:classappend="${#fields.hasErrors('linies[' + stat.index + '].idLot')} ? 'is-invalid'"
+                               th:field="*{lots[__${stat.index}__].idLot}"
+                               th:classappend="${#fields.hasErrors('lots[' + stat.index + '].idLot')} ? 'is-invalid'"
                                placeholder="p.ex. LOT-2024-001"
                                maxlength="100"/>
                         <div class="error-msg"
-                             th:if="${#fields.hasErrors('linies[' + stat.index + '].idLot')}">
-                            <span th:errors="*{linies[__${stat.index}__].idLot}"></span>
+                             th:if="${#fields.hasErrors('lots[' + stat.index + '].idLot')}">
+                            <span th:errors="*{lots[__${stat.index}__].idLot}"></span>
                         </div>
                     </div>
 
                     <!-- Matèria Primera -->
                     <div>
-                        <select th:field="*{linies[__${stat.index}__].materiaPrimeraId}"
-                                th:classappend="${#fields.hasErrors('linies[' + stat.index + '].materiaPrimeraId')} ? 'is-invalid'">
+                        <select th:field="*{lots[__${stat.index}__].materiaPrimeraId}"
+                                th:classappend="${#fields.hasErrors('lots[' + stat.index + '].materiaPrimeraId')} ? 'is-invalid'">
                             <option value="">— Selecciona —</option>
                             <option th:each="mp : ${materiesPrimeres}"
                                     th:value="${mp.id}"
@@ -510,39 +510,39 @@
                             </option>
                         </select>
                         <div class="error-msg"
-                             th:if="${#fields.hasErrors('linies[' + stat.index + '].materiaPrimeraId')}">
-                            <span th:errors="*{linies[__${stat.index}__].materiaPrimeraId}"></span>
+                             th:if="${#fields.hasErrors('lots[' + stat.index + '].materiaPrimeraId')}">
+                            <span th:errors="*{lots[__${stat.index}__].materiaPrimeraId}"></span>
                         </div>
                     </div>
 
                     <!-- Quantitat -->
                     <div>
                         <input type="number"
-                               th:field="*{linies[__${stat.index}__].quantitat}"
-                               th:classappend="${#fields.hasErrors('linies[' + stat.index + '].quantitat')} ? 'is-invalid'"
+                               th:field="*{lots[__${stat.index}__].quantitat}"
+                               th:classappend="${#fields.hasErrors('lots[' + stat.index + '].quantitat')} ? 'is-invalid'"
                                placeholder="0.0" min="0.01" step="0.01"/>
                         <div class="error-msg"
-                             th:if="${#fields.hasErrors('linies[' + stat.index + '].quantitat')}">
-                            <span th:errors="*{linies[__${stat.index}__].quantitat}"></span>
+                             th:if="${#fields.hasErrors('lots[' + stat.index + '].quantitat')}">
+                            <span th:errors="*{lots[__${stat.index}__].quantitat}"></span>
                         </div>
                     </div>
 
-                    <!-- Eliminar línia -->
+                    <!-- Eliminar lot -->
                     <button type="button" class="btn-remove-line"
                             th:onclick="'eliminarLinia(this, ' + ${stat.index} + ')'"
-                            title="Eliminar línia">×</button>
+                            title="Eliminar lot">×</button>
                 </div>
             </div>
 
-            <!-- Error global de línies (llista buida) -->
-            <div class="error-msg" th:if="${#fields.hasErrors('linies')}" style="margin:8px 0">
+            <!-- Error global de lots (llista buida) -->
+            <div class="error-msg" th:if="${#fields.hasErrors('lots')}" style="margin:8px 0">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
                      stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="12" r="10"/>
                     <line x1="12" y1="8" x2="12" y2="12"/>
                     <line x1="12" y1="16" x2="12.01" y2="16"/>
                 </svg>
-                <span th:errors="*{linies}"></span>
+                <span th:errors="*{lots}"></span>
             </div>
 
             <button type="button" class="btn-add-line" onclick="afegirLinia()">
@@ -576,12 +576,12 @@
     /*]]>*/
 
     /* ────────────────────────────────────────────
-       Gestió dinàmica de línies
+       Gestió dinàmica de lots
     ──────────────────────────────────────────── */
     let lineIndex = document.querySelectorAll('#liniesContainer .line-row').length;
 
     /**
-     * Afegeix una nova fila de lot al contenidor de línies.
+     * Afegeix una nova fila de lot al contenidor.
      */
     function afegirLinia(idLot, mpId, quantitat) {
         const idx = lineIndex++;
@@ -599,22 +599,22 @@
         div.id = 'linia-' + idx;
         div.innerHTML =
             '<div>' +
-            '  <input type="text" name="linies[' + idx + '].idLot"' +
+            '  <input type="text" name="lots[' + idx + '].idLot"' +
             '         placeholder="p.ex. LOT-2024-001" maxlength="100"' +
             '         value="' + escAttr(idLot || '') + '"/>' +
             '</div>' +
             '<div>' +
-            '  <select name="linies[' + idx + '].materiaPrimeraId">' +
+            '  <select name="lots[' + idx + '].materiaPrimeraId">' +
             options +
             '  </select>' +
             '</div>' +
             '<div>' +
-            '  <input type="number" name="linies[' + idx + '].quantitat"' +
+            '  <input type="number" name="lots[' + idx + '].quantitat"' +
             '         placeholder="0.0" min="0.01" step="0.01"' +
             '         value="' + (quantitat != null ? quantitat : '') + '"/>' +
             '</div>' +
             '<button type="button" class="btn-remove-line"' +
-            '        onclick="eliminarLinia(this, ' + idx + ')" title="Eliminar línia">×</button>';
+            '        onclick="eliminarLinia(this, ' + idx + ')" title="Eliminar lot">×</button>';
 
         container.appendChild(div);
     }
@@ -627,7 +627,7 @@
         const container = document.getElementById('liniesContainer');
         const files = container.querySelectorAll('.line-row');
         if (files.length <= 1) {
-            alert('Cal mantenir almenys una línia a l\'albarà.');
+            alert('Cal mantenir almenys un lot a l\'albarà.');
             return;
         }
         const row = document.getElementById('linia-' + idx) || btn.closest('.line-row');
@@ -682,10 +682,25 @@
             }
 
             try {
-                const resultat = JSON.parse(data.resultat);
+                console.log('Resposta OCR backend:', data);
+
+                let resultat = data.resultat;
+
+                if (typeof resultat === 'string') {
+                    resultat = resultat
+                        .trim()
+                        .replace(/^```json\s*/i, '')
+                        .replace(/^```\s*/i, '')
+                        .replace(/```$/i, '')
+                        .trim();
+
+                    resultat = JSON.parse(resultat);
+                }
+
                 aplicarResultatOcr(resultat, alert, status);
             } catch (e) {
-                mostrarOcrError('No s\'ha pogut interpretar la resposta de la IA.', alert, status);
+                console.error('Error interpretant OCR:', e, data);
+                mostrarOcrError('No s\'ha pogut interpretar la resposta de la IA. Detall: ' + e.message, alert, status);
             }
         })
         .catch(function(err) {
@@ -696,11 +711,25 @@
     }
 
     /**
-     * Aplica el resultat de l'OCR al formulari: data, proveïdor i línies.
+     * Cerca una coincidència bidireccional entre el nom OCR i el nom de la BD.
+     * Comprova: DB_nom inclou OCR_nom  O  OCR_nom inclou DB_nom (ambdues direccions).
+     * @param {string} dbNom   - nom de l'entitat a la base de dades
+     * @param {string} ocrNom  - nom detectat per l'OCR
+     * @returns {boolean}
+     */
+    function coincidenciaFuzzy(dbNom, ocrNom) {
+        const dbLow  = dbNom.trim().toLowerCase();
+        const ocrLow = ocrNom.trim().toLowerCase();
+        return dbLow.includes(ocrLow) || ocrLow.includes(dbLow);
+    }
+
+    /**
+     * Aplica el resultat de l'OCR al formulari: data, proveïdor i lots.
      * @param {Object} r - objecte JSON retornat per Gemini
      */
     function aplicarResultatOcr(r, alertEl, statusEl) {
         let canvis = 0;
+        const avisos = [];  // avisos per a entitats no trobades a la BD
 
         // Data de recepció
         if (r.dataRecepcio) {
@@ -708,36 +737,45 @@
             if (dateInput) { dateInput.value = r.dataRecepcio; canvis++; }
         }
 
-        // Proveïdor: intent de coincidència per nom (parcial, case-insensitive)
+        // Proveïdor: coincidència bidireccional per nom (case-insensitive)
         if (r.nomProveidor) {
             const sel = document.getElementById('proveidorId');
             if (sel) {
-                const nomLow = r.nomProveidor.toLowerCase();
+                let trobat = false;
                 for (let opt of sel.options) {
-                    if (opt.text.toLowerCase().includes(nomLow)) {
+                    // L'opció té format "Nom (CIF)"; comparem només la part del nom
+                    const optNom = opt.text.split(' (')[0];
+                    if (coincidenciaFuzzy(optNom, r.nomProveidor)) {
                         sel.value = opt.value;
                         canvis++;
+                        trobat = true;
                         break;
                     }
+                }
+                if (!trobat) {
+                    avisos.push('⚠ Proveïdor "' + r.nomProveidor + '" no trobat a la BD. Crea\'l primer o selecciona\'l manualment.');
                 }
             }
         }
 
-        // Línies: esborra les existents i recrea
-        if (r.linies && r.linies.length > 0) {
-            // Esborra totes les línies actuals
+        // Lots: esborra els existents i recrea (el JSON de Gemini pot usar "linies" o "lots")
+        const lotsOcr = r.lots || r.linies;
+        if (lotsOcr && lotsOcr.length > 0) {
             document.getElementById('liniesContainer').innerHTML = '';
             lineIndex = 0;
 
-            r.linies.forEach(function(l) {
-                // Intenta trobar la matèria primera pel nom
+            lotsOcr.forEach(function(l) {
                 let mpId = null;
                 if (l.nomMateriaPrimera) {
-                    const nomLow = l.nomMateriaPrimera.toLowerCase();
+                    // Cerca bidireccional: DB_nom inclou OCR_nom  O  OCR_nom inclou DB_nom
                     const mp = MATERIES_PRIMERES.find(function(m) {
-                        return m.nom.toLowerCase().includes(nomLow);
+                        return coincidenciaFuzzy(m.nom, l.nomMateriaPrimera);
                     });
-                    if (mp) mpId = mp.id;
+                    if (mp) {
+                        mpId = mp.id;
+                    } else {
+                        avisos.push('⚠ Matèria primera "' + l.nomMateriaPrimera + '" no trobada a la BD. Crea-la primer o selecciona-la manualment.');
+                    }
                 }
                 afegirLinia(l.idLot || '', mpId, l.quantitat || '');
                 canvis++;
@@ -745,8 +783,19 @@
         }
 
         statusEl.textContent = '';
-        alertEl.className = 'ocr-result-alert ocr-result-ok';
-        alertEl.textContent = '✓ S\'han extret ' + canvis + ' camp(s). Revisa i corregeix si cal.';
+
+        // Construïm el missatge de resultat
+        let msg = '✓ S\'han extret ' + canvis + ' camp(s).';
+        if (avisos.length > 0) {
+            // Deduplicar avisos repetits (p.ex. mateixa MP en múltiples lots)
+            const avisosUnics = [...new Set(avisos)];
+            alertEl.className = 'ocr-result-alert ocr-result-error';
+            alertEl.innerHTML = msg + ' Alguns camps no s\'han pogut emplenar automàticament:<br><br>'
+                + avisosUnics.map(function(a) { return escHtml(a); }).join('<br>');
+        } else {
+            alertEl.className = 'ocr-result-alert ocr-result-ok';
+            alertEl.textContent = msg + ' Revisa i corregeix si cal.';
+        }
         alertEl.style.display = 'block';
     }
 

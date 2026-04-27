@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * DTO per transferir les dades d'un albarà de proveïdor entre capes.
- * Conté la capçalera (data, proveïdor) i les línies de lot rebudes.
+ * Conté la capçalera (data, proveïdor) i els lots rebuts.
  */
 public class AlbaraProveidorDTO {
 
@@ -34,15 +34,15 @@ public class AlbaraProveidorDTO {
     private String proveidorNom;
 
     /**
-     * Línies de l'albarà. Cal que hi hagi almenys una línia per desar l'albarà.
+     * Lots de l'albarà. Cal que hi hagi almenys un lot per desar l'albarà.
      */
-    @NotEmpty(message = "Cal afegir almenys una línia a l'albarà")
+    @NotEmpty(message = "Cal afegir almenys un lot a l'albarà")
     @Valid
-    private List<LiniaAlbaraProveidorDTO> linies = new ArrayList<>();
+    private List<LiniaAlbaraProveidorDTO> lots = new ArrayList<>();
 
     public AlbaraProveidorDTO() {
-        // Inicialitza amb una línia buida per facilitar el binding del formulari
-        this.linies.add(new LiniaAlbaraProveidorDTO());
+        // Inicialitza amb un lot buit per facilitar el binding del formulari
+        this.lots.add(new LiniaAlbaraProveidorDTO());
     }
 
     public AlbaraProveidorDTO(Long id, LocalDate dataRecepcio, Long proveidorId, String proveidorNom) {
@@ -64,6 +64,6 @@ public class AlbaraProveidorDTO {
     public String getProveidorNom() { return proveidorNom; }
     public void setProveidorNom(String proveidorNom) { this.proveidorNom = proveidorNom; }
 
-    public List<LiniaAlbaraProveidorDTO> getLinies() { return linies; }
-    public void setLinies(List<LiniaAlbaraProveidorDTO> linies) { this.linies = linies; }
+    public List<LiniaAlbaraProveidorDTO> getLots() { return lots; }
+    public void setLots(List<LiniaAlbaraProveidorDTO> lots) { this.lots = lots; }
 }
