@@ -36,6 +36,7 @@ public class OcrService {
             {
               "dataRecepcio": "YYYY-MM-DD",
               "nomProveidor": "nom del proveïdor o null si no es veu",
+              "cifProveidor": "CIF del proveïdor (format A12345678) o null si no es veu",
               "linies": [
                 {
                   "idLot": "identificador del lot",
@@ -45,6 +46,7 @@ public class OcrService {
               ]
             }
             Si no pots identificar un camp, deixa'l null. La data ha d'estar en format ISO 8601.
+            El CIF és el codi fiscal del proveïdor que apareix normalment al capçal del document.
             """;
 
     @Value("${gemini.api.key:}")

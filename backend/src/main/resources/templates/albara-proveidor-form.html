@@ -684,20 +684,8 @@
             try {
                 console.log('Resposta OCR backend:', data);
 
-                let resultat = data.resultat;
-
-                if (typeof resultat === 'string') {
-                    resultat = resultat
-                        .trim()
-                        .replace(/^```json\s*/i, '')
-                        .replace(/^```\s*/i, '')
-                        .replace(/```$/i, '')
-                        .trim();
-
-                    resultat = JSON.parse(resultat);
-                }
-
-                aplicarResultatOcr(resultat, alert, status);
+                // El backend retorna directament l'objecte enriquit (no embolicat en "resultat")
+                aplicarResultatOcr(data, alert, status);
             } catch (e) {
                 console.error('Error interpretant OCR:', e, data);
                 mostrarOcrError('No s\'ha pogut interpretar la resposta de la IA. Detall: ' + e.message, alert, status);
@@ -724,41 +712,42 @@
     }
 
     /**
-     * Aplica el resultat de l'OCR al formulari: data, proveïdor i lots.
-     * @param {Object} r - objecte JSON retornat per Gemini
+     * Aplica el resultat de l'OCR al formulari: data, proveidor i lots.
+     * El backend ja ha resolt (o creat) les entitats i retorna els IDs directament.
+     * @param {Object} r - objecte JSON enriquit retornat pel backend
      */
     function aplicarResultatOcr(r, alertEl, statusEl) {
         let canvis = 0;
-        const avisos = [];  // avisos per a entitats no trobades a la BD
+        const avisos = [];
 
-        // Data de recepció
+        // Data de recepcio
         if (r.dataRecepcio) {
             const dateInput = document.getElementById('dataRecepcio');
             if (dateInput) { dateInput.value = r.dataRecepcio; canvis++; }
         }
 
-        // Proveïdor: coincidència bidireccional per nom (case-insensitive)
-        if (r.nomProveidor) {
-            const sel = document.getElementById('proveidorId');
-            if (sel) {
+        // Proveidor: usar l'ID resolt pel backend directament
+        const sel = document.getElementById('proveidorId');
+        if (sel) {
+            if (r.proveidorId) {
+                sel.value = String(r.proveidorId);
+                if (sel.value !== '') {
+                    canvis++;
+                } else {
+                    avisos.push('Proveidor "' + (r.nomProveidor || '') + '" creat a la BD. Recarrega la pagina per veure\'l al selector.');
+                }
+            } else if (r.nomProveidor) {
                 let trobat = false;
                 for (let opt of sel.options) {
-                    // L'opció té format "Nom (CIF)"; comparem només la part del nom
-                    const optNom = opt.text.split(' (')[0];
-                    if (coincidenciaFuzzy(optNom, r.nomProveidor)) {
-                        sel.value = opt.value;
-                        canvis++;
-                        trobat = true;
-                        break;
+                    if (coincidenciaFuzzy(opt.text.split(' (')[0], r.nomProveidor)) {
+                        sel.value = opt.value; canvis++; trobat = true; break;
                     }
                 }
-                if (!trobat) {
-                    avisos.push('⚠ Proveïdor "' + r.nomProveidor + '" no trobat a la BD. Crea\'l primer o selecciona\'l manualment.');
-                }
+                if (!trobat) avisos.push('Proveidor "' + r.nomProveidor + '" no trobat. Recarrega la pagina.');
             }
         }
 
-        // Lots: esborra els existents i recrea (el JSON de Gemini pot usar "linies" o "lots")
+        // Lots i materies primeres
         const lotsOcr = r.lots || r.linies;
         if (lotsOcr && lotsOcr.length > 0) {
             document.getElementById('liniesContainer').innerHTML = '';
@@ -766,31 +755,35 @@
 
             lotsOcr.forEach(function(l) {
                 let mpId = null;
-                if (l.nomMateriaPrimera) {
-                    // Cerca bidireccional: DB_nom inclou OCR_nom  O  OCR_nom inclou DB_nom
+
+                if (l.materiaPrimeraId) {
+                    mpId = l.materiaPrimeraId;
+                    const mpExisteix = MATERIES_PRIMERES.some(function(m) {
+                        return String(m.id) === String(mpId);
+                    });
+                    if (!mpExisteix) {
+                        avisos.push('Materia primera "' + (l.nomMateriaPrimera || '') + '" creada a la BD. Recarrega la pagina per veure-la.');
+                        mpId = null;
+                    }
+                } else if (l.nomMateriaPrimera) {
                     const mp = MATERIES_PRIMERES.find(function(m) {
                         return coincidenciaFuzzy(m.nom, l.nomMateriaPrimera);
                     });
-                    if (mp) {
-                        mpId = mp.id;
-                    } else {
-                        avisos.push('⚠ Matèria primera "' + l.nomMateriaPrimera + '" no trobada a la BD. Crea-la primer o selecciona-la manualment.');
-                    }
+                    if (mp) mpId = mp.id;
+                    else avisos.push('Materia primera "' + l.nomMateriaPrimera + '" no trobada. Recarrega la pagina.');
                 }
+
                 afegirLinia(l.idLot || '', mpId, l.quantitat || '');
                 canvis++;
             });
         }
 
         statusEl.textContent = '';
-
-        // Construïm el missatge de resultat
-        let msg = '✓ S\'han extret ' + canvis + ' camp(s).';
+        let msg = "S\'han extret " + canvis + " camp(s).";
         if (avisos.length > 0) {
-            // Deduplicar avisos repetits (p.ex. mateixa MP en múltiples lots)
             const avisosUnics = [...new Set(avisos)];
             alertEl.className = 'ocr-result-alert ocr-result-error';
-            alertEl.innerHTML = msg + ' Alguns camps no s\'han pogut emplenar automàticament:<br><br>'
+            alertEl.innerHTML = msg + ' Alguns camps requereixen atencio:<br><br>'
                 + avisosUnics.map(function(a) { return escHtml(a); }).join('<br>');
         } else {
             alertEl.className = 'ocr-result-alert ocr-result-ok';
