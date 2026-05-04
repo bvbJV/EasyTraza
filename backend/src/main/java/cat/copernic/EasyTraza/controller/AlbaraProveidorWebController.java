@@ -3,7 +3,6 @@ package cat.copernic.EasyTraza.controller;
 /**
  * @author bharr
  */
-
 import cat.copernic.EasyTraza.dto.AlbaraProveidorDTO;
 import cat.copernic.EasyTraza.model.MateriaPrimera;
 import cat.copernic.EasyTraza.model.Proveidor;
@@ -30,10 +29,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.*;
 
 /**
- * Controlador web (Thymeleaf) per a la gestió d'albarans de proveïdor.
- * Gestiona les vistes HTML per al CRUD complet sota la ruta /web/albara-proveidor.
- * Inclou un endpoint REST per a l'OCR via Google Gemini AI Studio que resol o crea
- * automàticament les entitats Proveidor i MateriaPrimera si no existeixen.
+ * Controlador web (Thymeleaf) per a la gestió d'albarans de proveïdor. Gestiona
+ * les vistes HTML per al CRUD complet sota la ruta /web/albara-proveidor.
+ * Inclou un endpoint REST per a l'OCR via Google Gemini AI Studio que resol o
+ * crea automàticament les entitats Proveidor i MateriaPrimera si no existeixen.
  */
 @Controller
 @RequestMapping("/web/albara-proveidor")
@@ -52,20 +51,23 @@ public class AlbaraProveidorWebController {
     /**
      * Constructor amb injecció de dependències.
      *
-     * @param service                  el servei d'albarans de proveïdor
-     * @param proveidorService         el servei de proveïdors (per a selects)
-     * @param materiaPrimeraService    el servei de matèries primeres (per a selects)
-     * @param ocrService               el servei d'OCR per a escaneig d'albarans
-     * @param proveidorRepository      el repositori de proveïdors (per a creació OCR)
-     * @param materiaPrimeraRepository el repositori de matèries primeres (per a creació OCR)
-     * @param objectMapper             el mapeador JSON de Jackson
+     * @param service el servei d'albarans de proveïdor
+     * @param proveidorService el servei de proveïdors (per a selects)
+     * @param materiaPrimeraService el servei de matèries primeres (per a
+     * selects)
+     * @param ocrService el servei d'OCR per a escaneig d'albarans
+     * @param proveidorRepository el repositori de proveïdors (per a creació
+     * OCR)
+     * @param materiaPrimeraRepository el repositori de matèries primeres (per a
+     * creació OCR)
+     * @param objectMapper el mapeador JSON de Jackson
      */
     public AlbaraProveidorWebController(AlbaraProveidorService service,
-                                        ProveidorService proveidorService,
-                                        MateriaPrimeraService materiaPrimeraService,
-                                        OcrService ocrService,
-                                        ProveidorRepository proveidorRepository,
-                                        MateriaPrimeraRepository materiaPrimeraRepository) {
+            ProveidorService proveidorService,
+            MateriaPrimeraService materiaPrimeraService,
+            OcrService ocrService,
+            ProveidorRepository proveidorRepository,
+            MateriaPrimeraRepository materiaPrimeraRepository) {
         this.service = service;
         this.proveidorService = proveidorService;
         this.materiaPrimeraService = materiaPrimeraService;
@@ -75,10 +77,9 @@ public class AlbaraProveidorWebController {
     }
 
     // ── Helpers de model ───────────────────────────────────────────────────────
-
     /**
-     * Afegeix al model les llistes de proveïdors i matèries primeres necessàries
-     * per als selects del formulari.
+     * Afegeix al model les llistes de proveïdors i matèries primeres
+     * necessàries per als selects del formulari.
      *
      * @param model el model Thymeleaf
      */
@@ -88,7 +89,6 @@ public class AlbaraProveidorWebController {
     }
 
     // ── CRUD ──────────────────────────────────────────────────────────────────
-
     /**
      * Mostra el llistat complet d'albarans de proveïdor.
      *
@@ -119,11 +119,12 @@ public class AlbaraProveidorWebController {
     /**
      * Processa el formulari de creació d'un nou albarà de proveïdor.
      *
-     * @param dto                les dades del formulari
-     * @param bindingResult      resultat de la validació
-     * @param model              el model Thymeleaf
+     * @param dto les dades del formulari
+     * @param bindingResult resultat de la validació
+     * @param model el model Thymeleaf
      * @param redirectAttributes atributs per al redirect
-     * @return redirect al llistat si tot és correcte, o torna al formulari si hi ha errors
+     * @return redirect al llistat si tot és correcte, o torna al formulari si
+     * hi ha errors
      */
     @PostMapping
     public String create(
@@ -155,14 +156,15 @@ public class AlbaraProveidorWebController {
     /**
      * Mostra el formulari per editar un albarà de proveïdor existent.
      *
-     * @param id                 l'identificador de l'albarà
-     * @param model              el model Thymeleaf
+     * @param id l'identificador de l'albarà
+     * @param model el model Thymeleaf
      * @param redirectAttributes atributs per al redirect
-     * @return la vista "albara-proveidor-form", o redirect al llistat si no es troba
+     * @return la vista "albara-proveidor-form", o redirect al llistat si no es
+     * troba
      */
     @GetMapping("/{id}/editar")
     public String showEditForm(@PathVariable Long id, Model model,
-                               RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes) {
         try {
             model.addAttribute("albara", service.findById(id));
             model.addAttribute("accio", "Editar");
@@ -177,12 +179,13 @@ public class AlbaraProveidorWebController {
     /**
      * Processa el formulari d'edició d'un albarà de proveïdor.
      *
-     * @param id                 l'identificador de l'albarà
-     * @param dto                les noves dades
-     * @param bindingResult      resultat de la validació
-     * @param model              el model Thymeleaf
+     * @param id l'identificador de l'albarà
+     * @param dto les noves dades
+     * @param bindingResult resultat de la validació
+     * @param model el model Thymeleaf
      * @param redirectAttributes atributs per al redirect
-     * @return redirect al llistat si tot és correcte, o torna al formulari si hi ha errors
+     * @return redirect al llistat si tot és correcte, o torna al formulari si
+     * hi ha errors
      */
     @PostMapping("/{id}/editar")
     public String update(
@@ -215,7 +218,7 @@ public class AlbaraProveidorWebController {
     /**
      * Elimina un albarà de proveïdor per id.
      *
-     * @param id                 l'identificador de l'albarà
+     * @param id l'identificador de l'albarà
      * @param redirectAttributes atributs per al redirect
      * @return redirect al llistat
      */
@@ -232,15 +235,16 @@ public class AlbaraProveidorWebController {
     }
 
     // ── OCR ───────────────────────────────────────────────────────────────────
-
     /**
      * Endpoint REST per a l'escaneig OCR d'un albarà de proveïdor via Gemini.
-     * Rep una imatge, la processa amb l'API de Google Gemini i retorna un JSON enriquit
-     * amb les dades extretes i els IDs de proveïdor i matèries primeres resolts o creats.
-     * Si el proveïdor o matèria primera no existeixen a la BD, es creen automàticament.
+     * Rep una imatge, la processa amb l'API de Google Gemini i retorna un JSON
+     * enriquit amb les dades extretes i els IDs de proveïdor i matèries
+     * primeres resolts o creats. Si el proveïdor o matèria primera no
+     * existeixen a la BD, es creen automàticament.
      *
      * @param imatge el fitxer d'imatge a analitzar
-     * @return {@code 200 OK} amb el JSON enriquit, o {@code 400/500} amb el missatge d'error
+     * @return {@code 200 OK} amb el JSON enriquit, o {@code 400/500} amb el
+     * missatge d'error
      */
     @PostMapping("/ocr")
     @ResponseBody
@@ -266,31 +270,39 @@ public class AlbaraProveidorWebController {
 
             // 3. Parsegem el JSON a un Map mutable
             Map<String, Object> resultat = OBJECT_MAPPER.readValue(
-                    jsonNet, new TypeReference<Map<String, Object>>() {});
+                    jsonNet, new TypeReference<Map<String, Object>>() {
+            });
 
-            // 4. Resolem o creem el proveïdor
+            // 4. Resolem el proveïdor (sense crear)
             String nomProveidor = (String) resultat.get("nomProveidor");
             String cifProveidor = (String) resultat.get("cifProveidor");
-            Proveidor proveidor = resoldreOCrearProveidor(cifProveidor, nomProveidor);
+            Proveidor proveidor = resoldreProveidor(cifProveidor, nomProveidor);
             if (proveidor != null) {
                 resultat.put("proveidorId", proveidor.getId());
-                log.info("Proveïdor resolt/creat: id={}, nom={}", proveidor.getId(), proveidor.getNom());
+                resultat.put("proveidorNou", false);
+            } else {
+                // No existeix — informem el frontend perquè ho mostri i ho creï al desar
+                resultat.put("proveidorId", null);
+                resultat.put("proveidorNou", true);
+                log.info("Proveïdor no trobat, es crearà al desar: nom={}, cif={}", nomProveidor, cifProveidor);
             }
 
-            // 5. Resolem o creem la matèria primera per a cada línia
+            // 5. Resolem la matèria primera per a cada línia (sense crear)
             @SuppressWarnings("unchecked")
-            List<Map<String, Object>> linies =
-                    (List<Map<String, Object>>) resultat.get("linies");
-
+            List<Map<String, Object>> linies = (List<Map<String, Object>>) resultat.get("linies");
             if (linies != null) {
                 List<Map<String, Object>> liniesEnriquides = new ArrayList<>();
                 for (Map<String, Object> linia : linies) {
                     Map<String, Object> liniaEnriquida = new LinkedHashMap<>(linia);
                     String nomMP = (String) linia.get("nomMateriaPrimera");
-                    MateriaPrimera mp = resoldreOCrearMateriaPrimera(nomMP);
+                    MateriaPrimera mp = resoldreMateriaPrimera(nomMP);
                     if (mp != null) {
                         liniaEnriquida.put("materiaPrimeraId", mp.getId());
-                        log.info("Matèria primera resolta/creada: id={}, nom={}", mp.getId(), mp.getNom());
+                        liniaEnriquida.put("materiaPrimeraNova", false);
+                    } else {
+                        liniaEnriquida.put("materiaPrimeraId", null);
+                        liniaEnriquida.put("materiaPrimeraNova", true);
+                        log.info("Matèria primera no trobada, es crearà al desar: nom={}", nomMP);
                     }
                     liniesEnriquides.add(liniaEnriquida);
                 }
@@ -310,87 +322,53 @@ public class AlbaraProveidorWebController {
     }
 
     // ── Mètodes privats de resolució d'entitats ────────────────────────────────
-
     /**
-     * Busca un proveïdor existent per CIF o per nom (cerca bidireccional insensible a majúscules).
-     * Si no en troba cap, crea un proveïdor provisional amb les dades disponibles.
+     * Busca un proveïdor existent per CIF o per nom (cerca bidireccional
+     * insensible a majúscules). Si no en troba cap, crea un proveïdor
+     * provisional amb les dades disponibles.
      *
      * @param cif el CIF extret per l'OCR, pot ser null
      * @param nom el nom extret per l'OCR, pot ser null
-     * @return el proveïdor trobat o creat, o null si no hi ha cap dada per cercar
+     * @return el proveïdor trobat o creat, o null si no hi ha cap dada per
+     * cercar
      */
-    private Proveidor resoldreOCrearProveidor(String cif, String nom) {
-        // Intentem per CIF exacte (identificador més fiable)
+    private Proveidor resoldreProveidor(String cif, String nom) {
         if (cif != null && !cif.isBlank()) {
             Optional<Proveidor> perCif = proveidorRepository.findByCif(cif.trim().toUpperCase());
             if (perCif.isPresent()) {
-                log.info("Proveïdor trobat per CIF: {}", cif);
                 return perCif.get();
             }
         }
-
-        // Intentem per nom (cerca bidireccional insensible a majúscules)
         if (nom != null && !nom.isBlank()) {
             String nomLow = nom.trim().toLowerCase();
-            Optional<Proveidor> perNom = proveidorRepository.findAll().stream()
+            return proveidorRepository.findAll().stream()
                     .filter(p -> {
                         String dbLow = p.getNom().trim().toLowerCase();
                         return dbLow.contains(nomLow) || nomLow.contains(dbLow);
                     })
-                    .findFirst();
-            if (perNom.isPresent()) {
-                log.info("Proveïdor trobat per nom: {}", nom);
-                return perNom.get();
-            }
+                    .findFirst().orElse(null);
         }
-
-        // Si no s'ha trobat, creem un proveïdor provisional
-        if ((nom != null && !nom.isBlank()) || (cif != null && !cif.isBlank())) {
-            Proveidor nou = new Proveidor();
-            nou.setNom(nom != null && !nom.isBlank() ? nom.trim() : "(desconegut)");
-            // Generem un CIF provisional únic si no en tenim cap
-            String cifFinal = (cif != null && !cif.isBlank())
-                    ? cif.trim().toUpperCase()
-                    : "OCR-" + System.currentTimeMillis();
-            nou.setCif(cifFinal);
-            nou.setAdreca("(pendent de completar)");
-            log.info("Creant proveïdor provisional: nom={}, cif={}", nou.getNom(), nou.getCif());
-            return proveidorRepository.save(nou);
-        }
-
         return null;
     }
 
     /**
-     * Busca una matèria primera existent per nom (cerca bidireccional insensible a majúscules).
-     * Si no en troba cap, crea una matèria primera provisional.
+     * Busca una matèria primera existent per nom (cerca bidireccional
+     * insensible a majúscules). Si no en troba cap, crea una matèria primera
+     * provisional.
      *
      * @param nom el nom extret per l'OCR, pot ser null
      * @return la matèria primera trobada o creada, o null si el nom és buit
      */
-    private MateriaPrimera resoldreOCrearMateriaPrimera(String nom) {
-        if (nom == null || nom.isBlank()) return null;
-
+    private MateriaPrimera resoldreMateriaPrimera(String nom) {
+        if (nom == null || nom.isBlank()) {
+            return null;
+        }
         String nomLow = nom.trim().toLowerCase();
-
-        // Cerca bidireccional insensible a majúscules
-        Optional<MateriaPrimera> trobada = materiaPrimeraRepository.findAll().stream()
+        return materiaPrimeraRepository.findAll().stream()
                 .filter(mp -> {
                     String dbLow = mp.getNom().trim().toLowerCase();
                     return dbLow.contains(nomLow) || nomLow.contains(dbLow);
                 })
-                .findFirst();
-
-        if (trobada.isPresent()) {
-            log.info("Matèria primera trobada: {}", nom);
-            return trobada.get();
-        }
-
-        // Creem una matèria primera provisional
-        MateriaPrimera nova = new MateriaPrimera();
-        nova.setNom(nom.trim());
-        nova.setDescripcio("(creat automàticament per OCR)");
-        log.info("Creant matèria primera provisional: {}", nom);
-        return materiaPrimeraRepository.save(nova);
+                .findFirst().orElse(null);
     }
 }

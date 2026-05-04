@@ -1,4 +1,4 @@
-package cat.copernic.EasyTraza.controller;
+package cat.copernic.exceptions;
 
 /**
  * @author bharr

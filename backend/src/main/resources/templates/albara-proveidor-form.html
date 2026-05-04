@@ -1,813 +1,878 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="ca">
-<head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title th:text="${accio} + ' Albarà Proveïdor – EasyTraza'">Albarà Proveïdor – EasyTraza</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body {
-            font-family: 'Segoe UI', system-ui, sans-serif;
-            background: #f9fafb; min-height: 100vh; display: flex;
-        }
-
-        /* ── Sidebar ── */
-        .sidebar {
-            width: 224px; min-height: 100vh; background: #78350f;
-            color: #fff; display: flex; flex-direction: column;
-            position: fixed; top: 0; left: 0;
-        }
-        .sidebar-logo {
-            display: flex; align-items: center; gap: 12px;
-            padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.15);
-        }
-        .sidebar-logo img {
-            width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
-            border: 2px solid rgba(255,255,255,0.2);
-        }
-        .sidebar-logo span { font-size: 1.1rem; font-weight: 700; }
-        .sidebar nav { flex: 1; padding: 16px 8px; overflow-y: auto; }
-        .sidebar nav a {
-            display: flex; align-items: center; gap: 10px; padding: 9px 12px;
-            border-radius: 8px; color: rgba(255,255,255,0.85); text-decoration: none;
-            font-size: 0.85rem; transition: background 0.15s; margin-bottom: 2px;
-        }
-        .sidebar nav a:hover { background: rgba(255,255,255,0.1); }
-        .sidebar nav a.active { background: rgba(255,255,255,0.2); font-weight: 600; }
-        .sidebar nav a svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.85; }
-        .sidebar-footer {
-            padding: 16px; border-top: 1px solid rgba(255,255,255,0.15);
-            font-size: 0.8rem; display: flex; align-items: center; gap: 8px;
-        }
-        .avatar {
-            width: 30px; height: 30px; border-radius: 50%; background: #92400e;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 0.65rem; font-weight: 700; flex-shrink: 0;
-        }
-
-        /* ── Main ── */
-        .main { margin-left: 224px; padding: 32px 24px; flex: 1; }
-
-        .page-header { margin-bottom: 24px; }
-        .breadcrumb {
-            display: flex; align-items: center; gap: 6px;
-            font-size: 0.8rem; color: #9ca3af; margin-bottom: 6px;
-        }
-        .breadcrumb a { color: #6b7280; text-decoration: none; }
-        .breadcrumb a:hover { text-decoration: underline; }
-        .page-header h1 { font-size: 1.4rem; color: #111827; }
-
-        /* ── Cards ── */
-        .card {
-            background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.06); padding: 28px;
-            max-width: 760px; margin-bottom: 20px;
-        }
-
-        .card-title {
-            font-size: 0.9rem; font-weight: 700; color: #374151;
-            margin-bottom: 20px; padding-bottom: 12px;
-            border-bottom: 1px solid #f3f4f6;
-            display: flex; align-items: center; gap: 8px;
-        }
-        .card-title svg { width: 16px; height: 16px; color: #78350f; }
-
-        /* ── Formulari ── */
-        .form-row {
-            display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
-            margin-bottom: 20px;
-        }
-        .form-group { margin-bottom: 20px; }
-        .form-group:last-child { margin-bottom: 0; }
-
-        label {
-            display: block; font-size: 0.8rem; font-weight: 600; color: #374151;
-            margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em;
-        }
-        label .required { color: #ef4444; margin-left: 2px; }
-
-        input[type="text"], input[type="date"], input[type="number"], select {
-            width: 100%; padding: 10px 14px; border: 1px solid #d1d5db;
-            border-radius: 8px; font-size: 0.9rem; color: #111827;
-            background: #fff; transition: border-color 0.15s, box-shadow 0.15s;
-            font-family: inherit;
-        }
-        input[type="text"]:focus, input[type="date"]:focus,
-        input[type="number"]:focus, select:focus {
-            outline: none; border-color: #b45309;
-            box-shadow: 0 0 0 3px rgba(180,83,9,0.12);
-        }
-        .is-invalid { border-color: #ef4444 !important; }
-        .is-invalid:focus { box-shadow: 0 0 0 3px rgba(239,68,68,0.12) !important; }
-
-        .error-msg {
-            font-size: 0.78rem; color: #dc2626; margin-top: 4px;
-            display: flex; align-items: center; gap: 4px;
-        }
-        .form-hint { font-size: 0.75rem; color: #9ca3af; margin-top: 4px; }
-
-        .alert-error {
-            background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
-            padding: 12px 16px; border-radius: 10px; font-size: 0.875rem;
-            margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
-        }
-
-        /* ── Botons ── */
-        .form-actions {
-            display: flex; gap: 12px; margin-top: 28px;
-            padding-top: 20px; border-top: 1px solid #f3f4f6;
-        }
-        .btn-primary {
-            padding: 10px 24px; background: #78350f; color: #fff; border: none;
-            border-radius: 10px; font-size: 0.875rem; font-weight: 600;
-            cursor: pointer; transition: background 0.15s;
-        }
-        .btn-primary:hover { background: #92400e; }
-        .btn-secondary {
-            padding: 10px 20px; background: #fff; color: #374151;
-            border: 1px solid #e5e7eb; border-radius: 10px; font-size: 0.875rem;
-            cursor: pointer; text-decoration: none; display: inline-flex;
-            align-items: center; transition: background 0.15s;
-        }
-        .btn-secondary:hover { background: #f9fafb; }
-
-        /* ── Línies de lots ── */
-        .lines-header {
-            display: grid;
-            grid-template-columns: 1fr 1.4fr 110px 40px;
-            gap: 10px; padding: 0 0 8px 0;
-            font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
-            letter-spacing: 0.06em; color: #9ca3af;
-            border-bottom: 1px solid #f3f4f6; margin-bottom: 8px;
-        }
-        .line-row {
-            display: grid;
-            grid-template-columns: 1fr 1.4fr 110px 40px;
-            gap: 10px; margin-bottom: 10px; align-items: start;
-        }
-        .btn-remove-line {
-            width: 36px; height: 36px; border-radius: 8px; border: none;
-            background: #fef2f2; color: #dc2626; cursor: pointer;
-            font-size: 1.1rem; display: flex; align-items: center;
-            justify-content: center; transition: background 0.12s; flex-shrink: 0;
-            margin-top: 1px;
-        }
-        .btn-remove-line:hover { background: #fee2e2; }
-        .btn-add-line {
-            display: inline-flex; align-items: center; gap: 6px;
-            padding: 8px 16px; background: #f0fdf4; color: #166534;
-            border: 1px solid #bbf7d0; border-radius: 8px; font-size: 0.85rem;
-            font-weight: 500; cursor: pointer; transition: background 0.12s; margin-top: 4px;
-        }
-        .btn-add-line:hover { background: #dcfce7; }
-
-        /* ── Bloc OCR ── */
-        .ocr-card {
-            background: #fffbeb; border: 1px solid #fde68a;
-            border-radius: 12px; padding: 20px; max-width: 760px; margin-bottom: 20px;
-        }
-        .ocr-card-title {
-            font-size: 0.85rem; font-weight: 700; color: #92400e;
-            margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
-        }
-        .ocr-card-title svg { width: 16px; height: 16px; }
-        .ocr-description { font-size: 0.82rem; color: #78350f; margin-bottom: 14px; }
-
-        .ocr-zone {
-            border: 2px dashed #fcd34d; border-radius: 10px;
-            padding: 20px; text-align: center; cursor: pointer;
-            transition: background 0.15s; background: #fff;
-        }
-        .ocr-zone:hover { background: #fef9c3; }
-        .ocr-zone input[type="file"] { display: none; }
-        .ocr-zone-label {
-            font-size: 0.85rem; color: #92400e; cursor: pointer;
-            display: flex; flex-direction: column; align-items: center; gap: 8px;
-        }
-        .ocr-zone-label svg { width: 32px; height: 32px; opacity: 0.6; }
-        #ocrFileName { font-size: 0.78rem; color: #6b7280; margin-top: 4px; }
-
-        .ocr-actions { display: flex; gap: 10px; margin-top: 12px; align-items: center; }
-        .btn-ocr {
-            padding: 9px 20px; background: #92400e; color: #fff; border: none;
-            border-radius: 8px; font-size: 0.875rem; font-weight: 600;
-            cursor: pointer; transition: background 0.15s;
-            display: flex; align-items: center; gap: 6px;
-        }
-        .btn-ocr:hover { background: #78350f; }
-        .btn-ocr:disabled { background: #d97706; cursor: not-allowed; opacity: 0.7; }
-
-        .ocr-status {
-            font-size: 0.82rem; color: #6b7280;
-            display: flex; align-items: center; gap: 6px;
-        }
-        .spinner {
-            width: 16px; height: 16px;
-            border: 2px solid #d1d5db;
-            border-top-color: #78350f;
-            border-radius: 50%;
-            animation: spin 0.7s linear infinite;
-            display: none;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        .ocr-result-alert {
-            margin-top: 10px; padding: 10px 14px;
-            border-radius: 8px; font-size: 0.82rem;
-            display: none;
-        }
-        .ocr-result-ok    { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
-        .ocr-result-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
-    </style>
-</head>
-<body>
-
-<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
-<aside class="sidebar">
-    <div class="sidebar-logo">
-        <img src="https://i.imgur.com/fVG4TXu.png" alt="EasyTraza logo"/>
-        <span>EasyTraza</span>
-    </div>
-    <nav>
-        <a th:href="@{/web/materies-primeres}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                <polyline points="9 22 9 12 15 12 15 22"/>
-            </svg>
-            Matèries primeres
-        </a>
-        <a th:href="@{/web/proveidors}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="1" y="3" width="15" height="13"/>
-                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
-                <circle cx="5.5" cy="18.5" r="2.5"/>
-                <circle cx="18.5" cy="18.5" r="2.5"/>
-            </svg>
-            Proveïdors
-        </a>
-        <a th:href="@{/web/albara-proveidor}" class="active">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                <polyline points="14 2 14 8 20 8"/>
-                <line x1="8" y1="13" x2="16" y2="13"/>
-                <line x1="8" y1="17" x2="16" y2="17"/>
-            </svg>
-            Albara proveidor
-        </a>
-        <a th:href="@{/web/lots}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="2" y="7" width="20" height="14" rx="2"/>
-                <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
-            </svg>
-            Lots proveïdors
-        </a>
-        <a th:href="@{/web/tracabilitat}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
-            Traçabilitat
-        </a>
-        <a th:href="@{/web/productes}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-            </svg>
-            Productes
-        </a>
-        <a th:href="@{/web/clients}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                <circle cx="9" cy="7" r="4"/>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
-            </svg>
-            Clients
-        </a>
-        <a th:href="@{/web/albara-client}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                <polyline points="14 2 14 8 20 8"/>
-                <line x1="8" y1="13" x2="16" y2="13"/>
-                <line x1="8" y1="17" x2="16" y2="17"/>
-            </svg>
-            Albarà client
-        </a>
-        <a th:href="@{/web/lots-client}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="2" y="7" width="20" height="14" rx="2"/>
-                <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
-            </svg>
-            Lots client
-        </a>
-        <a th:href="@{/web/ph-aigua}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 2s4 5 4 9a4 4 0 0 1-8 0c0-4 4-9 4-9z"/>
-                <path d="M8 15c1 1 2.5 2 4 2s3-.5 4-2"/>
-            </svg>
-            ph aigua
-        </a>
-        <a th:href="@{/web/informe}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M3 3v18h18"/><path d="M7 14l3-3 4 4 5-7"/>
-            </svg>
-            Informe
-        </a>
-        <a th:href="@{/web/usuaris}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                <circle cx="12" cy="7" r="4"/>
-            </svg>
-            Treballadors
-        </a>
-    </nav>
-    <div class="sidebar-footer">
-        <div class="avatar">RM</div>
-        <span>Rafa Morante</span>
-    </div>
-</aside>
-
-<!-- ═══════════════════ MAIN ═══════════════════ -->
-<main class="main">
-
-    <div class="page-header">
-        <div class="breadcrumb">
-            <a th:href="@{/web/albara-proveidor}">Albarans de proveïdor</a>
-            <span>›</span>
-            <span th:text="${accio}">Crear</span>
-        </div>
-        <h1 th:text="${accio} + ' Albarà de Proveïdor'">Albarà de Proveïdor</h1>
-    </div>
-
-    <!-- Error general -->
-    <div class="alert-error" th:if="${missatgeError}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="12" y1="8" x2="12" y2="12"/>
-            <line x1="12" y1="16" x2="12.01" y2="16"/>
-        </svg>
-        <span th:text="${missatgeError}"></span>
-    </div>
-
-    <!-- ═══ BLOC OCR (només al crear) ═══ -->
-    <div class="ocr-card" th:if="${accio == 'Crear'}">
-        <div class="ocr-card-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="3" width="18" height="18" rx="2"/>
-                <path d="M3 9h18M9 21V9"/>
-            </svg>
-            Escaneig OCR amb IA (opcional)
-        </div>
-        <p class="ocr-description">
-            Selecciona una foto o escaneig de l'albarà del proveïdor. La intel·ligència artificial
-            intentarà extreure automàticament les dades i pre-emplenarà el formulari.
-            Pots revisar i corregir els camps abans de desar.
-        </p>
-
-        <div class="ocr-zone" id="ocrZone" onclick="document.getElementById('ocrFile').click()">
-            <label class="ocr-zone-label" for="ocrFile">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#92400e" stroke-width="1.5">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                    <polyline points="17 8 12 3 7 8"/>
-                    <line x1="12" y1="3" x2="12" y2="15"/>
-                </svg>
-                Fes clic per seleccionar una imatge (JPG, PNG, WebP, PDF)
-            </label>
-            <input type="file" id="ocrFile" accept="image/*,application/pdf"
-                   onchange="ocrFitxerSeleccionat(this)"/>
-            <div id="ocrFileName"></div>
-        </div>
-
-        <div class="ocr-actions">
-            <button type="button" class="btn-ocr" id="btnOcr" onclick="executarOcr()" disabled>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="2">
-                    <circle cx="11" cy="11" r="8"/>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                </svg>
-                Escanejar i emplenar
-            </button>
-            <div class="ocr-status">
-                <div class="spinner" id="ocrSpinner"></div>
-                <span id="ocrStatusText"></span>
-            </div>
-        </div>
-        <div class="ocr-result-alert" id="ocrResultAlert"></div>
-    </div>
-
-    <!-- ═══ FORMULARI PRINCIPAL ═══ -->
-    <form th:action="${albara.id != null}
-                      ? @{/web/albara-proveidor/{id}/editar(id=${albara.id})}
-                      : @{/web/albara-proveidor}"
-          th:object="${albara}"
-          method="post"
-          id="formPrincipal">
-
-        <!-- Capçalera -->
-        <div class="card">
-            <div class="card-title">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-                    <line x1="16" y1="2" x2="16" y2="6"/>
-                    <line x1="8" y1="2" x2="8" y2="6"/>
-                    <line x1="3" y1="10" x2="21" y2="10"/>
-                </svg>
-                Dades de l'albarà
-            </div>
-
-            <div class="form-row">
-                <!-- Data de recepció -->
-                <div class="form-group">
-                    <label for="dataRecepcio">
-                        Data de recepció <span class="required">*</span>
-                    </label>
-                    <input type="date"
-                           id="dataRecepcio"
-                           th:field="*{dataRecepcio}"
-                           th:classappend="${#fields.hasErrors('dataRecepcio')} ? 'is-invalid'"/>
-                    <div class="error-msg" th:if="${#fields.hasErrors('dataRecepcio')}">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"/>
-                            <line x1="12" y1="8" x2="12" y2="12"/>
-                            <line x1="12" y1="16" x2="12.01" y2="16"/>
-                        </svg>
-                        <span th:errors="*{dataRecepcio}"></span>
-                    </div>
-                </div>
-
-                <!-- Proveïdor -->
-                <div class="form-group">
-                    <label for="proveidorId">
-                        Proveïdor <span class="required">*</span>
-                    </label>
-                    <select id="proveidorId"
-                            th:field="*{proveidorId}"
-                            th:classappend="${#fields.hasErrors('proveidorId')} ? 'is-invalid'">
-                        <option value="">— Selecciona un proveïdor —</option>
-                        <option th:each="p : ${proveidors}"
-                                th:value="${p.id}"
-                                th:text="${p.nom} + ' (' + ${p.cif} + ')'">
-                        </option>
-                    </select>
-                    <div class="error-msg" th:if="${#fields.hasErrors('proveidorId')}">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"/>
-                            <line x1="12" y1="8" x2="12" y2="12"/>
-                            <line x1="12" y1="16" x2="12.01" y2="16"/>
-                        </svg>
-                        <span th:errors="*{proveidorId}"></span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Lots rebuts -->
-        <div class="card">
-            <div class="card-title">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <rect x="2" y="7" width="20" height="14" rx="2"/>
-                    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
-                </svg>
-                Lots rebuts
-            </div>
-
-            <!-- Capçalera columnes -->
-            <div class="lines-header">
-                <span>Id Lot <span style="color:#ef4444">*</span></span>
-                <span>Matèria Primera <span style="color:#ef4444">*</span></span>
-                <span>Quantitat <span style="color:#ef4444">*</span></span>
-                <span></span>
-            </div>
-
-            <!-- Contenidor de lots dinàmics -->
-            <div id="liniesContainer">
-                <div class="line-row"
-                     th:each="lot, stat : *{lots}"
-                     th:id="'linia-' + ${stat.index}">
-
-                    <!-- Id Lot -->
-                    <div>
-                        <input type="text"
-                               th:field="*{lots[__${stat.index}__].idLot}"
-                               th:classappend="${#fields.hasErrors('lots[' + stat.index + '].idLot')} ? 'is-invalid'"
-                               placeholder="p.ex. LOT-2024-001"
-                               maxlength="100"/>
-                        <div class="error-msg"
-                             th:if="${#fields.hasErrors('lots[' + stat.index + '].idLot')}">
-                            <span th:errors="*{lots[__${stat.index}__].idLot}"></span>
-                        </div>
-                    </div>
-
-                    <!-- Matèria Primera -->
-                    <div>
-                        <select th:field="*{lots[__${stat.index}__].materiaPrimeraId}"
-                                th:classappend="${#fields.hasErrors('lots[' + stat.index + '].materiaPrimeraId')} ? 'is-invalid'">
-                            <option value="">— Selecciona —</option>
-                            <option th:each="mp : ${materiesPrimeres}"
-                                    th:value="${mp.id}"
-                                    th:text="${mp.nom}">
-                            </option>
-                        </select>
-                        <div class="error-msg"
-                             th:if="${#fields.hasErrors('lots[' + stat.index + '].materiaPrimeraId')}">
-                            <span th:errors="*{lots[__${stat.index}__].materiaPrimeraId}"></span>
-                        </div>
-                    </div>
-
-                    <!-- Quantitat -->
-                    <div>
-                        <input type="number"
-                               th:field="*{lots[__${stat.index}__].quantitat}"
-                               th:classappend="${#fields.hasErrors('lots[' + stat.index + '].quantitat')} ? 'is-invalid'"
-                               placeholder="0.0" min="0.01" step="0.01"/>
-                        <div class="error-msg"
-                             th:if="${#fields.hasErrors('lots[' + stat.index + '].quantitat')}">
-                            <span th:errors="*{lots[__${stat.index}__].quantitat}"></span>
-                        </div>
-                    </div>
-
-                    <!-- Eliminar lot -->
-                    <button type="button" class="btn-remove-line"
-                            th:onclick="'eliminarLinia(this, ' + ${stat.index} + ')'"
-                            title="Eliminar lot">×</button>
-                </div>
-            </div>
-
-            <!-- Error global de lots (llista buida) -->
-            <div class="error-msg" th:if="${#fields.hasErrors('lots')}" style="margin:8px 0">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"/>
-                    <line x1="12" y1="8" x2="12" y2="12"/>
-                    <line x1="12" y1="16" x2="12.01" y2="16"/>
-                </svg>
-                <span th:errors="*{lots}"></span>
-            </div>
-
-            <button type="button" class="btn-add-line" onclick="afegirLinia()">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="2">
-                    <line x1="12" y1="5" x2="12" y2="19"/>
-                    <line x1="5" y1="12" x2="19" y2="12"/>
-                </svg>
-                Afegir lot
-            </button>
-        </div>
-
-        <!-- Botons -->
-        <div class="form-actions">
-            <button type="submit" class="btn-primary"
-                    th:text="${accio == 'Crear'} ? 'Crear Albarà' : 'Desar Canvis'">
-                Desar
-            </button>
-            <a th:href="@{/web/albara-proveidor}" class="btn-secondary">
-                Cancel·lar
-            </a>
-        </div>
-
-    </form>
-</main>
-
-<!-- Dades de matèries primeres per a JS (OCR auto-match) -->
-<script th:inline="javascript">
-    /*<![CDATA[*/
-    const MATERIES_PRIMERES = /*[[${materiesPrimeres}]]*/ [];
-    /*]]>*/
-
-    /* ────────────────────────────────────────────
-       Gestió dinàmica de lots
-    ──────────────────────────────────────────── */
-    let lineIndex = document.querySelectorAll('#liniesContainer .line-row').length;
-
-    /**
-     * Afegeix una nova fila de lot al contenidor.
-     */
-    function afegirLinia(idLot, mpId, quantitat) {
-        const idx = lineIndex++;
-        const container = document.getElementById('liniesContainer');
-
-        // Construïm les opcions del select de matèria primera
-        let options = '<option value="">— Selecciona —</option>';
-        MATERIES_PRIMERES.forEach(function(mp) {
-            const sel = (mpId && String(mp.id) === String(mpId)) ? ' selected' : '';
-            options += '<option value="' + mp.id + '"' + sel + '>' + escHtml(mp.nom) + '</option>';
-        });
-
-        const div = document.createElement('div');
-        div.className = 'line-row';
-        div.id = 'linia-' + idx;
-        div.innerHTML =
-            '<div>' +
-            '  <input type="text" name="lots[' + idx + '].idLot"' +
-            '         placeholder="p.ex. LOT-2024-001" maxlength="100"' +
-            '         value="' + escAttr(idLot || '') + '"/>' +
-            '</div>' +
-            '<div>' +
-            '  <select name="lots[' + idx + '].materiaPrimeraId">' +
-            options +
-            '  </select>' +
-            '</div>' +
-            '<div>' +
-            '  <input type="number" name="lots[' + idx + '].quantitat"' +
-            '         placeholder="0.0" min="0.01" step="0.01"' +
-            '         value="' + (quantitat != null ? quantitat : '') + '"/>' +
-            '</div>' +
-            '<button type="button" class="btn-remove-line"' +
-            '        onclick="eliminarLinia(this, ' + idx + ')" title="Eliminar lot">×</button>';
-
-        container.appendChild(div);
-    }
-
-    /**
-     * Elimina una fila de lot del formulari.
-     * No permet eliminar l'última fila.
-     */
-    function eliminarLinia(btn, idx) {
-        const container = document.getElementById('liniesContainer');
-        const files = container.querySelectorAll('.line-row');
-        if (files.length <= 1) {
-            alert('Cal mantenir almenys un lot a l\'albarà.');
-            return;
-        }
-        const row = document.getElementById('linia-' + idx) || btn.closest('.line-row');
-        if (row) row.remove();
-    }
-
-    /* ────────────────────────────────────────────
-       OCR – Gemini AI Studio
-    ──────────────────────────────────────────── */
-
-    /**
-     * Actualitza la UI quan l'usuari selecciona un fitxer per a l'OCR.
-     */
-    function ocrFitxerSeleccionat(input) {
-        const nom = input.files[0] ? input.files[0].name : '';
-        document.getElementById('ocrFileName').textContent = nom ? '📎 ' + nom : '';
-        document.getElementById('btnOcr').disabled = !input.files[0];
-    }
-
-    /**
-     * Envia la imatge al backend per a l'anàlisi OCR amb Gemini i pre-emplena el formulari.
-     */
-    function executarOcr() {
-        const input = document.getElementById('ocrFile');
-        if (!input.files[0]) return;
-
-        const btn     = document.getElementById('btnOcr');
-        const spinner = document.getElementById('ocrSpinner');
-        const status  = document.getElementById('ocrStatusText');
-        const alert   = document.getElementById('ocrResultAlert');
-
-        btn.disabled = true;
-        spinner.style.display = 'block';
-        status.textContent = 'Analitzant imatge amb IA…';
-        alert.style.display = 'none';
-
-        const formData = new FormData();
-        formData.append('imatge', input.files[0]);
-
-        fetch('/web/albara-proveidor/ocr', {
-            method: 'POST',
-            body: formData
-        })
-        .then(function(resp) { return resp.json(); })
-        .then(function(data) {
-            spinner.style.display = 'none';
-            btn.disabled = false;
-
-            if (data.error) {
-                mostrarOcrError(data.error, alert, status);
-                return;
+    <head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title th:text="${accio} + ' Albarà Proveïdor – EasyTraza'">Albarà Proveïdor – EasyTraza</title>
+        <link rel="stylesheet" th:href="@{/css/shared.css}"/>
+        <style>
+            
+            .page-header {
+                margin-bottom: 24px;
+            }
+            .breadcrumb {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 0.8rem;
+                color: #9ca3af;
+                margin-bottom: 6px;
+            }
+            .breadcrumb a {
+                color: #6b7280;
+                text-decoration: none;
+            }
+            .breadcrumb a:hover {
+                text-decoration: underline;
+            }
+            .page-header h1 {
+                font-size: 1.4rem;
+                color: #111827;
             }
 
-            try {
-                console.log('Resposta OCR backend:', data);
-
-                // El backend retorna directament l'objecte enriquit (no embolicat en "resultat")
-                aplicarResultatOcr(data, alert, status);
-            } catch (e) {
-                console.error('Error interpretant OCR:', e, data);
-                mostrarOcrError('No s\'ha pogut interpretar la resposta de la IA. Detall: ' + e.message, alert, status);
+            /* ── Cards ── */
+            .card {
+                background: #fff;
+                border: 1px solid #e5e7eb;
+                border-radius: 12px;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+                padding: 28px;
+                max-width: 760px;
+                margin-bottom: 20px;
             }
-        })
-        .catch(function(err) {
-            spinner.style.display = 'none';
-            btn.disabled = false;
-            mostrarOcrError('Error de connexió: ' + err.message, alert, status);
-        });
-    }
 
-    /**
-     * Cerca una coincidència bidireccional entre el nom OCR i el nom de la BD.
-     * Comprova: DB_nom inclou OCR_nom  O  OCR_nom inclou DB_nom (ambdues direccions).
-     * @param {string} dbNom   - nom de l'entitat a la base de dades
-     * @param {string} ocrNom  - nom detectat per l'OCR
-     * @returns {boolean}
-     */
-    function coincidenciaFuzzy(dbNom, ocrNom) {
-        const dbLow  = dbNom.trim().toLowerCase();
-        const ocrLow = ocrNom.trim().toLowerCase();
-        return dbLow.includes(ocrLow) || ocrLow.includes(dbLow);
-    }
+            .card-title {
+                font-size: 0.9rem;
+                font-weight: 700;
+                color: #374151;
+                margin-bottom: 20px;
+                padding-bottom: 12px;
+                border-bottom: 1px solid #f3f4f6;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .card-title svg {
+                width: 16px;
+                height: 16px;
+                color: #78350f;
+            }
 
-    /**
-     * Aplica el resultat de l'OCR al formulari: data, proveidor i lots.
-     * El backend ja ha resolt (o creat) les entitats i retorna els IDs directament.
-     * @param {Object} r - objecte JSON enriquit retornat pel backend
-     */
-    function aplicarResultatOcr(r, alertEl, statusEl) {
-        let canvis = 0;
-        const avisos = [];
+            /* ── Formulari ── */
+            .form-row {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+                margin-bottom: 20px;
+            }
+            .form-group {
+                margin-bottom: 20px;
+            }
+            .form-group:last-child {
+                margin-bottom: 0;
+            }
 
-        // Data de recepcio
-        if (r.dataRecepcio) {
-            const dateInput = document.getElementById('dataRecepcio');
-            if (dateInput) { dateInput.value = r.dataRecepcio; canvis++; }
-        }
+            label {
+                display: block;
+                font-size: 0.8rem;
+                font-weight: 600;
+                color: #374151;
+                margin-bottom: 6px;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+            }
+            label .required {
+                color: #ef4444;
+                margin-left: 2px;
+            }
 
-        // Proveidor: usar l'ID resolt pel backend directament
-        const sel = document.getElementById('proveidorId');
-        if (sel) {
-            if (r.proveidorId) {
-                sel.value = String(r.proveidorId);
-                if (sel.value !== '') {
-                    canvis++;
+            input[type="text"], input[type="date"], input[type="number"], select {
+                width: 100%;
+                padding: 10px 14px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                font-size: 0.9rem;
+                color: #111827;
+                background: #fff;
+                transition: border-color 0.15s, box-shadow 0.15s;
+                font-family: inherit;
+            }
+            input[type="text"]:focus, input[type="date"]:focus,
+            input[type="number"]:focus, select:focus {
+                outline: none;
+                border-color: #b45309;
+                box-shadow: 0 0 0 3px rgba(180,83,9,0.12);
+            }
+            .is-invalid {
+                border-color: #ef4444 !important;
+            }
+            .is-invalid:focus {
+                box-shadow: 0 0 0 3px rgba(239,68,68,0.12) !important;
+            }
+
+            .error-msg {
+                font-size: 0.78rem;
+                color: #dc2626;
+                margin-top: 4px;
+                display: flex;
+                align-items: center;
+                gap: 4px;
+            }
+            .form-hint {
+                font-size: 0.75rem;
+                color: #9ca3af;
+                margin-top: 4px;
+            }
+
+            .alert-error {
+                background: #fef2f2;
+                border: 1px solid #fecaca;
+                color: #991b1b;
+                padding: 12px 16px;
+                border-radius: 10px;
+                font-size: 0.875rem;
+                margin-bottom: 20px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            /* ── Botons ── */
+            .form-actions {
+                display: flex;
+                gap: 12px;
+                margin-top: 28px;
+                padding-top: 20px;
+                border-top: 1px solid #f3f4f6;
+            }
+            .btn-primary {
+                padding: 10px 24px;
+                background: #78350f;
+                color: #fff;
+                border: none;
+                border-radius: 10px;
+                font-size: 0.875rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: background 0.15s;
+            }
+            .btn-primary:hover {
+                background: #92400e;
+            }
+            .btn-secondary {
+                padding: 10px 20px;
+                background: #fff;
+                color: #374151;
+                border: 1px solid #e5e7eb;
+                border-radius: 10px;
+                font-size: 0.875rem;
+                cursor: pointer;
+                text-decoration: none;
+                display: inline-flex;
+                align-items: center;
+                transition: background 0.15s;
+            }
+            .btn-secondary:hover {
+                background: #f9fafb;
+            }
+
+            /* ── Línies de lots ── */
+            .lines-header {
+                display: grid;
+                grid-template-columns: 1fr 1.4fr 110px 40px;
+                gap: 10px;
+                padding: 0 0 8px 0;
+                font-size: 0.7rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                color: #9ca3af;
+                border-bottom: 1px solid #f3f4f6;
+                margin-bottom: 8px;
+            }
+            .line-row {
+                display: grid;
+                grid-template-columns: 1fr 1.4fr 110px 40px;
+                gap: 10px;
+                margin-bottom: 10px;
+                align-items: start;
+            }
+            .btn-remove-line {
+                width: 36px;
+                height: 36px;
+                border-radius: 8px;
+                border: none;
+                background: #fef2f2;
+                color: #dc2626;
+                cursor: pointer;
+                font-size: 1.1rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: background 0.12s;
+                flex-shrink: 0;
+                margin-top: 1px;
+            }
+            .btn-remove-line:hover {
+                background: #fee2e2;
+            }
+            .btn-add-line {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 8px 16px;
+                background: #f0fdf4;
+                color: #166534;
+                border: 1px solid #bbf7d0;
+                border-radius: 8px;
+                font-size: 0.85rem;
+                font-weight: 500;
+                cursor: pointer;
+                transition: background 0.12s;
+                margin-top: 4px;
+            }
+            .btn-add-line:hover {
+                background: #dcfce7;
+            }
+
+            /* ── Bloc OCR ── */
+            .ocr-card {
+                background: #fffbeb;
+                border: 1px solid #fde68a;
+                border-radius: 12px;
+                padding: 20px;
+                max-width: 760px;
+                margin-bottom: 20px;
+            }
+            .ocr-card-title {
+                font-size: 0.85rem;
+                font-weight: 700;
+                color: #92400e;
+                margin-bottom: 12px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .ocr-card-title svg {
+                width: 16px;
+                height: 16px;
+            }
+            .ocr-description {
+                font-size: 0.82rem;
+                color: #78350f;
+                margin-bottom: 14px;
+            }
+
+            .ocr-zone {
+                border: 2px dashed #fcd34d;
+                border-radius: 10px;
+                padding: 20px;
+                text-align: center;
+                cursor: pointer;
+                transition: background 0.15s;
+                background: #fff;
+            }
+            .ocr-zone:hover {
+                background: #fef9c3;
+            }
+            .ocr-zone input[type="file"] {
+                display: none;
+            }
+            .ocr-zone-label {
+                font-size: 0.85rem;
+                color: #92400e;
+                cursor: pointer;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 8px;
+            }
+            .ocr-zone-label svg {
+                width: 32px;
+                height: 32px;
+                opacity: 0.6;
+            }
+            #ocrFileName {
+                font-size: 0.78rem;
+                color: #6b7280;
+                margin-top: 4px;
+            }
+
+            .ocr-actions {
+                display: flex;
+                gap: 10px;
+                margin-top: 12px;
+                align-items: center;
+            }
+            .btn-ocr {
+                padding: 9px 20px;
+                background: #92400e;
+                color: #fff;
+                border: none;
+                border-radius: 8px;
+                font-size: 0.875rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: background 0.15s;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+            .btn-ocr:hover {
+                background: #78350f;
+            }
+            .btn-ocr:disabled {
+                background: #d97706;
+                cursor: not-allowed;
+                opacity: 0.7;
+            }
+
+            .ocr-status {
+                font-size: 0.82rem;
+                color: #6b7280;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+            .spinner {
+                width: 16px;
+                height: 16px;
+                border: 2px solid #d1d5db;
+                border-top-color: #78350f;
+                border-radius: 50%;
+                animation: spin 0.7s linear infinite;
+                display: none;
+            }
+            @keyframes spin {
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+
+            .ocr-result-alert {
+                margin-top: 10px;
+                padding: 10px 14px;
+                border-radius: 8px;
+                font-size: 0.82rem;
+                display: none;
+            }
+            .ocr-result-ok    {
+                background: #f0fdf4;
+                border: 1px solid #bbf7d0;
+                color: #166534;
+            }
+            .ocr-result-error {
+                background: #fef2f2;
+                border: 1px solid #fecaca;
+                color: #991b1b;
+            }
+        </style>
+    </head>
+    <body>
+
+        <!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+        <aside th:replace="~{fragments :: sidebar('albara-proveidor')}"></aside>
+
+        <!-- ═══════════════════ MAIN ═══════════════════ -->
+        <main class="main">
+
+            <div class="page-header">
+                <div class="breadcrumb">
+                    <a th:href="@{/web/albara-proveidor}">Albarans de proveïdor</a>
+                    <span>›</span>
+                    <span th:text="${accio}">Crear</span>
+                </div>
+                <h1 th:text="${accio} + ' Albarà de Proveïdor'">Albarà de Proveïdor</h1>
+            </div>
+
+            <!-- Error general -->
+            <div class="alert-error" th:if="${missatgeError}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                <span th:text="${missatgeError}"></span>
+            </div>
+
+            <!-- ═══ BLOC OCR (només al crear) ═══ -->
+            <div class="ocr-card" th:if="${accio == 'Crear'}">
+                <div class="ocr-card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <path d="M3 9h18M9 21V9"/>
+                    </svg>
+                    Escaneig OCR amb IA (opcional)
+                </div>
+                <p class="ocr-description">
+                    Selecciona una foto o escaneig de l'albarà del proveïdor. La intel·ligència artificial
+                    intentarà extreure automàticament les dades i pre-emplenarà el formulari.
+                    Pots revisar i corregir els camps abans de desar.
+                </p>
+
+                <div class="ocr-zone" id="ocrZone">
+                    <label class="ocr-zone-label" for="ocrFile">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#92400e" stroke-width="1.5">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                        Fes clic per seleccionar una imatge (JPG, PNG, WebP, PDF)
+                    </label>
+                    <input type="file" id="ocrFile" accept="image/*,application/pdf"
+                           onchange="ocrFitxerSeleccionat(this)"/>
+                    <div id="ocrFileName"></div>
+                </div>
+
+                <div class="ocr-actions">
+                    <button type="button" class="btn-ocr" id="btnOcr" onclick="executarOcr()" disabled>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        Escanejar i emplenar
+                    </button>
+                    <div class="ocr-status">
+                        <div class="spinner" id="ocrSpinner"></div>
+                        <span id="ocrStatusText"></span>
+                    </div>
+                </div>
+                <div class="ocr-result-alert" id="ocrResultAlert"></div>
+            </div>
+
+            <!-- ═══ FORMULARI PRINCIPAL ═══ -->
+            <form th:action="${albara.id != null}
+                  ? @{/web/albara-proveidor/{id}/editar(id=${albara.id})}
+                  : @{/web/albara-proveidor}"
+                  th:object="${albara}"
+                  method="post"
+                  id="formPrincipal">
+
+                <!-- Capçalera -->
+                <div class="card">
+                    <div class="card-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                        <line x1="16" y1="2" x2="16" y2="6"/>
+                        <line x1="8" y1="2" x2="8" y2="6"/>
+                        <line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                        Dades de l'albarà
+                    </div>
+
+                    <div class="form-row">
+                        <!-- Data de recepció -->
+                        <div class="form-group">
+                            <label for="dataRecepcio">
+                                Data de recepció <span class="required">*</span>
+                            </label>
+                            <input type="date"
+                                   id="dataRecepcio"
+                                   th:field="*{dataRecepcio}"
+                                   th:classappend="${#fields.hasErrors('dataRecepcio')} ? 'is-invalid'"/>
+                            <div class="error-msg" th:if="${#fields.hasErrors('dataRecepcio')}">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                                     stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                </svg>
+                                <span th:errors="*{dataRecepcio}"></span>
+                            </div>
+                        </div>
+
+                        <!-- Proveïdor -->
+                        <div class="form-group">
+                            <label for="proveidorId">
+                                Proveïdor <span class="required">*</span>
+                            </label>
+                            <select id="proveidorId"
+                                    th:field="*{proveidorId}"
+                                    th:classappend="${#fields.hasErrors('proveidorId')} ? 'is-invalid'">
+                                <option value="">— Selecciona un proveïdor —</option>
+                                <option th:each="p : ${proveidors}"
+                                        th:value="${p.id}"
+                                        th:text="${p.nom} + ' (' + ${p.cif} + ')'">
+                                </option>
+                            </select>
+                            <div class="error-msg" th:if="${#fields.hasErrors('proveidorId')}">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                                     stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                </svg>
+                                <span th:errors="*{proveidorId}"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Camps ocults per a entitats noves detectades per OCR -->
+                    <input type="hidden" id="nomProveidorNou" name="nomProveidorNou" value=""/>
+                    <input type="hidden" id="cifProveidorNou" name="cifProveidorNou" value=""/>
+                </div>
+
+                <!-- Lots rebuts -->
+                <div class="card">
+                    <div class="card-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="7" width="20" height="14" rx="2"/>
+                        <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+                        </svg>
+                        Lots rebuts
+                    </div>
+
+                    <!-- Capçalera columnes -->
+                    <div class="lines-header">
+                        <span>Id Lot <span style="color:#ef4444">*</span></span>
+                        <span>Matèria Primera <span style="color:#ef4444">*</span></span>
+                        <span>Quantitat <span style="color:#ef4444">*</span></span>
+                        <span></span>
+                    </div>
+
+                    <!-- Contenidor de lots dinàmics -->
+                    <div id="liniesContainer">
+                        <div class="line-row"
+                             th:each="lot, stat : *{lots}"
+                             th:id="'linia-' + ${stat.index}">
+
+                            <!-- Id Lot -->
+                            <div>
+                                <input type="text"
+                                       th:field="*{lots[__${stat.index}__].idLot}"
+                                       th:classappend="${#fields.hasErrors('lots[' + stat.index + '].idLot')} ? 'is-invalid'"
+                                       placeholder="p.ex. LOT-2024-001"
+                                       maxlength="100"/>
+                                <div class="error-msg"
+                                     th:if="${#fields.hasErrors('lots[' + stat.index + '].idLot')}">
+                                    <span th:errors="*{lots[__${stat.index}__].idLot}"></span>
+                                </div>
+                            </div>
+
+                            <!-- Matèria Primera -->
+                            <div>
+                                <select th:field="*{lots[__${stat.index}__].materiaPrimeraId}"
+                                        th:classappend="${#fields.hasErrors('lots[' + stat.index + '].materiaPrimeraId')} ? 'is-invalid'">
+                                    <option value="">— Selecciona —</option>
+                                    <option th:each="mp : ${materiesPrimeres}"
+                                            th:value="${mp.id}"
+                                            th:text="${mp.nom}">
+                                    </option>
+                                </select>
+                                <div class="error-msg"
+                                     th:if="${#fields.hasErrors('lots[' + stat.index + '].materiaPrimeraId')}">
+                                    <span th:errors="*{lots[__${stat.index}__].materiaPrimeraId}"></span>
+                                </div>
+                            </div>
+
+                            <!-- Quantitat -->
+                            <div>
+                                <input type="number"
+                                       th:field="*{lots[__${stat.index}__].quantitat}"
+                                       th:classappend="${#fields.hasErrors('lots[' + stat.index + '].quantitat')} ? 'is-invalid'"
+                                       placeholder="0.0" min="0.01" step="0.01"/>
+                                <div class="error-msg"
+                                     th:if="${#fields.hasErrors('lots[' + stat.index + '].quantitat')}">
+                                    <span th:errors="*{lots[__${stat.index}__].quantitat}"></span>
+                                </div>
+                            </div>
+
+                            <!-- Eliminar lot -->
+                            <button type="button" class="btn-remove-line"
+                                    th:onclick="'eliminarLinia(this, ' + ${stat.index} + ')'"
+                                    title="Eliminar lot">×</button>
+                        </div>
+                    </div>
+
+                    <!-- Error global de lots (llista buida) -->
+                    <div class="error-msg" th:if="${#fields.hasErrors('lots')}" style="margin:8px 0">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                        <span th:errors="*{lots}"></span>
+                    </div>
+
+                    <button type="button" class="btn-add-line" onclick="afegirLinia()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                        Afegir lot
+                    </button>
+
+                </div>
+
+                <!-- Botons -->
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary"
+                            th:text="${accio == 'Crear'} ? 'Crear Albarà' : 'Desar Canvis'">
+                        Desar
+                    </button>
+                    <a th:href="@{/web/albara-proveidor}" class="btn-secondary">
+                        Cancel·lar
+                    </a>
+                </div>
+
+            </form>
+        </main>
+
+        <!-- Dades de matèries primeres per a JS (OCR auto-match) -->
+        <script th:inline="javascript">
+            /*<![CDATA[*/
+            const MATERIES_PRIMERES = /*[[${materiesPrimeres}]]*/ [];
+            /*]]>*/
+
+            /* ────────────────────────────────────────────
+             Gestió dinàmica de lots
+             ──────────────────────────────────────────── */
+            let lineIndex = document.querySelectorAll('#liniesContainer .line-row').length;
+
+            /**
+             * Afegeix una nova fila de lot al contenidor.
+             */
+            function afegirLinia(idLot, mpId, quantitat, nomMpNova) {
+                const idx = lineIndex++;
+                const container = document.getElementById('liniesContainer');
+
+                let options = '<option value="">— Selecciona —</option>';
+                MATERIES_PRIMERES.forEach(function (mp) {
+                    const sel = (mpId && String(mp.id) === String(mpId)) ? ' selected' : '';
+                    options += '<option value="' + mp.id + '"' + sel + '>' + escHtml(mp.nom) + '</option>';
+                });
+
+                // Si és una matèria primera nova, injectem opció temporal i camp hidden
+                let hiddenMpNova = '';
+                if (nomMpNova) {
+                    options += '<option value="" selected>' + escHtml(nomMpNova) + ' ✦ es crearà al desar</option>';
+                    hiddenMpNova = '<input type="hidden" name="lots[' + idx + '].nomMateriaPrimeraNova" value="' + escAttr(nomMpNova) + '"/>';
+                }
+
+                const div = document.createElement('div');
+                div.className = 'line-row';
+                div.id = 'linia-' + idx;
+                div.innerHTML =
+                        '<div>' +
+                        '  <input type="text" name="lots[' + idx + '].idLot"' +
+                        '         placeholder="p.ex. LOT-2024-001" maxlength="100"' +
+                        '         value="' + escAttr(idLot || '') + '"/>' +
+                        '</div>' +
+                        '<div>' +
+                        '  <select name="lots[' + idx + '].materiaPrimeraId">' +
+                        options +
+                        '  </select>' +
+                        hiddenMpNova +
+                        '</div>' +
+                        '<div>' +
+                        '  <input type="number" name="lots[' + idx + '].quantitat"' +
+                        '         placeholder="0.0" min="0.01" step="0.01"' +
+                        '         value="' + (quantitat != null ? quantitat : '') + '"/>' +
+                        '</div>' +
+                        '<button type="button" class="btn-remove-line"' +
+                        '        onclick="eliminarLinia(this, ' + idx + ')" title="Eliminar lot">×</button>';
+
+                container.appendChild(div);
+            }
+
+            /**
+             * Elimina una fila de lot del formulari.
+             * No permet eliminar l'última fila.
+             */
+            function eliminarLinia(btn, idx) {
+                const container = document.getElementById('liniesContainer');
+                const files = container.querySelectorAll('.line-row');
+                if (files.length <= 1) {
+                    alert('Cal mantenir almenys un lot a l\'albarà.');
+                    return;
+                }
+                const row = document.getElementById('linia-' + idx) || btn.closest('.line-row');
+                if (row)
+                    row.remove();
+            }
+
+            /* ────────────────────────────────────────────
+             OCR – Gemini AI Studio
+             ──────────────────────────────────────────── */
+
+            /**
+             * Actualitza la UI quan l'usuari selecciona un fitxer per a l'OCR.
+             */
+            function ocrFitxerSeleccionat(input) {
+                const nom = input.files[0] ? input.files[0].name : '';
+                document.getElementById('ocrFileName').textContent = nom ? '📎 ' + nom : '';
+                document.getElementById('btnOcr').disabled = !input.files[0];
+            }
+
+            /**
+             * Envia la imatge al backend per a l'anàlisi OCR amb Gemini i pre-emplena el formulari.
+             */
+            function executarOcr() {
+                const input = document.getElementById('ocrFile');
+                if (!input.files[0])
+                    return;
+
+                const btn = document.getElementById('btnOcr');
+                const spinner = document.getElementById('ocrSpinner');
+                const status = document.getElementById('ocrStatusText');
+                const alert = document.getElementById('ocrResultAlert');
+
+                btn.disabled = true;
+                spinner.style.display = 'block';
+                status.textContent = 'Analitzant imatge amb IA…';
+                alert.style.display = 'none';
+
+                const formData = new FormData();
+                formData.append('imatge', input.files[0]);
+
+                fetch('/web/albara-proveidor/ocr', {
+                    method: 'POST',
+                    body: formData
+                })
+                        .then(function (resp) {
+                            return resp.json();
+                        })
+                        .then(function (data) {
+                            spinner.style.display = 'none';
+                            btn.disabled = false;
+
+                            if (data.error) {
+                                mostrarOcrError(data.error, alert, status);
+                                return;
+                            }
+
+                            try {
+                                console.log('Resposta OCR backend:', data);
+
+                                // El backend retorna directament l'objecte enriquit (no embolicat en "resultat")
+                                aplicarResultatOcr(data, alert, status);
+                            } catch (e) {
+                                console.error('Error interpretant OCR:', e, data);
+                                mostrarOcrError('No s\'ha pogut interpretar la resposta de la IA. Detall: ' + e.message, alert, status);
+                            }
+                        })
+                        .catch(function (err) {
+                            spinner.style.display = 'none';
+                            btn.disabled = false;
+                            mostrarOcrError('Error de connexió: ' + err.message, alert, status);
+                        });
+            }
+
+            /**
+             * Cerca una coincidència bidireccional entre el nom OCR i el nom de la BD.
+             * Comprova: DB_nom inclou OCR_nom  O  OCR_nom inclou DB_nom (ambdues direccions).
+             * @param {string} dbNom   - nom de l'entitat a la base de dades
+             * @param {string} ocrNom  - nom detectat per l'OCR
+             * @returns {boolean}
+             */
+            function coincidenciaFuzzy(dbNom, ocrNom) {
+                const dbLow = dbNom.trim().toLowerCase();
+                const ocrLow = ocrNom.trim().toLowerCase();
+                return dbLow.includes(ocrLow) || ocrLow.includes(dbLow);
+            }
+
+            /**
+             * Aplica el resultat de l'OCR al formulari: data, proveidor i lots.
+             * El backend ja ha resolt (o creat) les entitats i retorna els IDs directament.
+             * @param {Object} r - objecte JSON enriquit retornat pel backend
+             */
+            function aplicarResultatOcr(r, alertEl, statusEl) {
+                let canvis = 0;
+                const entitatsNoves = [];
+
+                // Data de recepció
+                if (r.dataRecepcio) {
+                    const dateInput = document.getElementById('dataRecepcio');
+                    if (dateInput) {
+                        dateInput.value = r.dataRecepcio;
+                        canvis++;
+                    }
+                }
+
+                // Proveïdor
+                const sel = document.getElementById('proveidorId');
+                const hiddenNomProv = document.getElementById('nomProveidorNou');
+                const hiddenCifProv = document.getElementById('cifProveidorNou');
+
+                if (sel) {
+                    if (!r.proveidorNou && r.proveidorId) {
+                        // Existeix a la BD — seleccionem directament
+                        sel.value = String(r.proveidorId);
+                        canvis++;
+                    } else if (r.proveidorNou) {
+                        // No existeix — injectem opció temporal visible i guardem en hiddens
+                        const nomProv = r.nomProveidor || '(desconegut)';
+                        const cifProv = r.cifProveidor || '';
+                        const opt = document.createElement('option');
+                        opt.value = '';
+                        opt.textContent = nomProv + (cifProv ? ' (' + cifProv + ')' : '') + ' ✦ es crearà al desar';
+                        opt.selected = true;
+                        sel.appendChild(opt);
+                        if (hiddenNomProv)
+                            hiddenNomProv.value = nomProv;
+                        if (hiddenCifProv)
+                            hiddenCifProv.value = cifProv;
+                        entitatsNoves.push('Proveïdor: "' + nomProv + (cifProv ? ' (' + cifProv + ')' : '') + '"');
+                        canvis++;
+                    }
+                }
+
+                // Lots i matèries primeres
+                const lotsOcr = r.lots || r.linies;
+                if (lotsOcr && lotsOcr.length > 0) {
+                    document.getElementById('liniesContainer').innerHTML = '';
+                    lineIndex = 0;
+
+                    lotsOcr.forEach(function (l) {
+                        if (!l.materiaPrimeraNova && l.materiaPrimeraId) {
+                            // Existeix a la BD
+                            afegirLinia(l.idLot || '', l.materiaPrimeraId, l.quantitat || '', null);
+                        } else if (l.materiaPrimeraNova) {
+                            // No existeix — afegirLinia injectarà l'opció temporal i el hidden
+                            const nomMp = l.nomMateriaPrimera || '(desconeguda)';
+                            afegirLinia(l.idLot || '', null, l.quantitat || '', nomMp);
+                            entitatsNoves.push('Matèria primera: "' + nomMp + '"');
+                        } else {
+                            afegirLinia(l.idLot || '', null, l.quantitat || '', null);
+                        }
+                        canvis++;
+                    });
+                }
+
+                statusEl.textContent = '';
+                alertEl.className = 'ocr-result-alert ocr-result-ok';
+                if (entitatsNoves.length > 0) {
+                    alertEl.innerHTML = 'S\'han extret ' + canvis + ' camp(s). Les entitats següents <strong>es crearan automàticament en desar l\'albarà</strong>:<br><br>'
+                            + entitatsNoves.map(function (e) {
+                                return '✦ ' + escHtml(e);
+                            }).join('<br>');
                 } else {
-                    avisos.push('Proveidor "' + (r.nomProveidor || '') + '" creat a la BD. Recarrega la pagina per veure\'l al selector.');
+                    alertEl.textContent = 'S\'han extret ' + canvis + ' camp(s). Revisa i corregeix si cal.';
                 }
-            } else if (r.nomProveidor) {
-                let trobat = false;
-                for (let opt of sel.options) {
-                    if (coincidenciaFuzzy(opt.text.split(' (')[0], r.nomProveidor)) {
-                        sel.value = opt.value; canvis++; trobat = true; break;
-                    }
-                }
-                if (!trobat) avisos.push('Proveidor "' + r.nomProveidor + '" no trobat. Recarrega la pagina.');
+                alertEl.style.display = 'block';
             }
-        }
 
-        // Lots i materies primeres
-        const lotsOcr = r.lots || r.linies;
-        if (lotsOcr && lotsOcr.length > 0) {
-            document.getElementById('liniesContainer').innerHTML = '';
-            lineIndex = 0;
+            function mostrarOcrError(msg, alertEl, statusEl) {
+                statusEl.textContent = '';
+                alertEl.className = 'ocr-result-alert ocr-result-error';
+                alertEl.textContent = '✗ ' + msg;
+                alertEl.style.display = 'block';
+            }
 
-            lotsOcr.forEach(function(l) {
-                let mpId = null;
-
-                if (l.materiaPrimeraId) {
-                    mpId = l.materiaPrimeraId;
-                    const mpExisteix = MATERIES_PRIMERES.some(function(m) {
-                        return String(m.id) === String(mpId);
-                    });
-                    if (!mpExisteix) {
-                        avisos.push('Materia primera "' + (l.nomMateriaPrimera || '') + '" creada a la BD. Recarrega la pagina per veure-la.');
-                        mpId = null;
-                    }
-                } else if (l.nomMateriaPrimera) {
-                    const mp = MATERIES_PRIMERES.find(function(m) {
-                        return coincidenciaFuzzy(m.nom, l.nomMateriaPrimera);
-                    });
-                    if (mp) mpId = mp.id;
-                    else avisos.push('Materia primera "' + l.nomMateriaPrimera + '" no trobada. Recarrega la pagina.');
-                }
-
-                afegirLinia(l.idLot || '', mpId, l.quantitat || '');
-                canvis++;
-            });
-        }
-
-        statusEl.textContent = '';
-        let msg = "S\'han extret " + canvis + " camp(s).";
-        if (avisos.length > 0) {
-            const avisosUnics = [...new Set(avisos)];
-            alertEl.className = 'ocr-result-alert ocr-result-error';
-            alertEl.innerHTML = msg + ' Alguns camps requereixen atencio:<br><br>'
-                + avisosUnics.map(function(a) { return escHtml(a); }).join('<br>');
-        } else {
-            alertEl.className = 'ocr-result-alert ocr-result-ok';
-            alertEl.textContent = msg + ' Revisa i corregeix si cal.';
-        }
-        alertEl.style.display = 'block';
-    }
-
-    function mostrarOcrError(msg, alertEl, statusEl) {
-        statusEl.textContent = '';
-        alertEl.className = 'ocr-result-alert ocr-result-error';
-        alertEl.textContent = '✗ ' + msg;
-        alertEl.style.display = 'block';
-    }
-
-    /* ── Utilitats ── */
-    function escHtml(s) {
-        if (s == null) return '';
-        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
-                         .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
-    function escAttr(s) {
-        return escHtml(s).replace(/'/g,'&#39;');
-    }
-</script>
-</body>
+            /* ── Utilitats ── */
+            function escHtml(s) {
+                if (s == null)
+                    return '';
+                return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            }
+            function escAttr(s) {
+                return escHtml(s).replace(/'/g, '&#39;');
+            }
+        </script>
+    </body>
 </html>

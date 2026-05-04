@@ -86,17 +86,33 @@ public class AlbaraProveidorServiceImpl implements AlbaraProveidorService {
      * @throws EntityNotFoundException si el proveïdor o alguna matèria primera no existeix
      */
     @Override
-    @Transactional
-    public AlbaraProveidorDTO create(AlbaraProveidorDTO dto) {
-        log.info("Creant albarà de proveïdor per a proveïdor id: {}", dto.getProveidorId());
-        Proveidor proveidor = proveidorRepository.findById(dto.getProveidorId())
+@Transactional
+public AlbaraProveidorDTO create(AlbaraProveidorDTO dto) {
+    log.info("Creant albarà de proveïdor per a proveïdor id: {}", dto.getProveidorId());
+
+    Proveidor proveidor;
+
+    if (dto.getProveidorId() != null) {
+        proveidor = proveidorRepository.findById(dto.getProveidorId())
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Proveïdor no trobat amb id: " + dto.getProveidorId()));
-
-        AlbaraProveidor albara = new AlbaraProveidor(null, dto.getDataRecepcio(), proveidor);
-        afegirLots(albara, dto);
-        return toDTO(repository.save(albara));
+    } else {
+        // Proveidor nou detectat per OCR — el creem ara al desar
+        proveidor = new Proveidor();
+        proveidor.setNom(dto.getNomProveidorNou() != null ? dto.getNomProveidorNou() : "(desconegut)");
+        String cif = (dto.getCifProveidorNou() != null && !dto.getCifProveidorNou().isBlank())
+                ? dto.getCifProveidorNou().toUpperCase()
+                : "OCR-" + System.currentTimeMillis();
+        proveidor.setCif(cif);
+        proveidor.setAdreca("(pendent de completar)");
+        proveidor = proveidorRepository.save(proveidor);
+        log.info("Proveïdor nou creat al desar: nom={}, cif={}", proveidor.getNom(), proveidor.getCif());
     }
+
+    AlbaraProveidor albara = new AlbaraProveidor(null, dto.getDataRecepcio(), proveidor);
+    afegirLots(albara, dto);
+    return toDTO(repository.save(albara));
+}
 
     /**
      * Actualitza les dades d'un albarà de proveïdor existent.
@@ -153,15 +169,28 @@ public class AlbaraProveidorServiceImpl implements AlbaraProveidorService {
      * @param dto    el DTO amb els lots a afegir
      */
     private void afegirLots(AlbaraProveidor albara, AlbaraProveidorDTO dto) {
-        for (LiniaAlbaraProveidorDTO ldto : dto.getLots()) {
-            MateriaPrimera mp = materiaPrimeraRepository.findById(ldto.getMateriaPrimeraId())
+    for (LiniaAlbaraProveidorDTO ldto : dto.getLots()) {
+        MateriaPrimera mp;
+
+        if (ldto.getMateriaPrimeraId() != null) {
+            mp = materiaPrimeraRepository.findById(ldto.getMateriaPrimeraId())
                     .orElseThrow(() -> new EntityNotFoundException(
                             "Matèria primera no trobada amb id: " + ldto.getMateriaPrimeraId()));
-            LiniaAlbaraProveidor linia = new LiniaAlbaraProveidor(
-                    null, ldto.getIdLot(), mp, ldto.getQuantitat(), albara);
-            albara.getLinies().add(linia);
+        } else {
+            // Matèria primera nova detectada per OCR — la creem ara al desar
+            mp = new MateriaPrimera();
+            mp.setNom(ldto.getNomMateriaPrimeraNova() != null
+                    ? ldto.getNomMateriaPrimeraNova() : "(desconeguda)");
+            mp.setDescripcio("(creat automàticament per OCR)");
+            mp = materiaPrimeraRepository.save(mp);
+            log.info("Matèria primera nova creada al desar: nom={}", mp.getNom());
         }
+
+        LiniaAlbaraProveidor linia = new LiniaAlbaraProveidor(
+                null, ldto.getIdLot(), mp, ldto.getQuantitat(), albara);
+        albara.getLinies().add(linia);
     }
+}
 
     /**
      * Converteix una entitat {@link AlbaraProveidor} a {@link AlbaraProveidorDTO}.
