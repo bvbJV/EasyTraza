@@ -172,12 +172,7 @@ public class UsuariWebController {
         }
 
         // Conservar l'avatar existent (el camp no apareix al formulari d'edició)
-        try {
-            String avatarActual = service.findById(id).getAvatar();
-            dto.setAvatar(avatarActual);
-        } catch (EntityNotFoundException ignored) {
-            dto.setAvatar(null);
-        }
+        dto.setAvatar(null); 
 
         try {
             service.update(id, dto);

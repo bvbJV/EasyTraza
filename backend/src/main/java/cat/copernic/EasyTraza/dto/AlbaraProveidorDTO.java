@@ -3,7 +3,6 @@ package cat.copernic.EasyTraza.dto;
 /**
  * @author bharr
  */
-import cat.copernic.EasyTraza.validation.ProveidorOmplert;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -17,7 +16,6 @@ import java.util.List;
  * DTO per transferir les dades d'un albarà de proveïdor entre capes. Conté la
  * capçalera (data, proveïdor) i els lots rebuts.
  */
-@ProveidorOmplert
 public class AlbaraProveidorDTO {
 
     private Long id;
@@ -32,6 +30,7 @@ public class AlbaraProveidorDTO {
     /**
      * Identificador del proveïdor associat.
      */
+    @NotNull(message = "El proveïdor és obligatori")
     private Long proveidorId;
 
     /**
@@ -39,15 +38,7 @@ public class AlbaraProveidorDTO {
      */
     private String proveidorNom;
 
-    /**
-     * Nom del proveïdor nou (quan no existeix a la BD, per crear-lo al desar).
-     */
-    private String nomProveidorNou;
 
-    /**
-     * CIF del proveïdor nou (quan no existeix a la BD, per crear-lo al desar).
-     */
-    private String cifProveidorNou;
 
     /**
      * Lots de l'albarà. Cal que hi hagi almenys un lot per desar l'albarà.
@@ -108,19 +99,4 @@ public class AlbaraProveidorDTO {
         this.lots = lots;
     }
 
-    public String getNomProveidorNou() {
-        return nomProveidorNou;
-    }
-
-    public void setNomProveidorNou(String nomProveidorNou) {
-        this.nomProveidorNou = nomProveidorNou;
-    }
-
-    public String getCifProveidorNou() {
-        return cifProveidorNou;
-    }
-
-    public void setCifProveidorNou(String cifProveidorNou) {
-        this.cifProveidorNou = cifProveidorNou;
-    }
 }

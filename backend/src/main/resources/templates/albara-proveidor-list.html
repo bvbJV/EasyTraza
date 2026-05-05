@@ -514,13 +514,14 @@
                         html += '<p style="color:#9ca3af;font-size:0.875rem">Sense lots registrats.</p>';
                     } else {
                         html += '<table class="linies-table">';
-                        html += '<thead><tr><th>Id Lot</th><th>Matèria Primera</th><th>Quantitat</th></tr></thead>';
+                        html += '<thead><tr><th>Id Lot</th><th>Matèria Primera</th><th>Quantitat</th><th>Unitats</th></tr></thead>';
                         html += '<tbody>';
                         albara.lots.forEach(function (l) {
                             html += '<tr>';
                             html += '<td><strong>' + escHtml(l.idLot) + '</strong></td>';
                             html += '<td>' + escHtml(l.materiaPrimeraNom) + '</td>';
-                            html += '<td>' + l.quantitat + '</td>';
+                            html += '<td>' + escHtml(l.quantitat) + '</td>';
+                            html += '<td>' + escHtml(l.unitats) + '</td>';
                             html += '</tr>';
                         });
                         html += '</tbody></table>';

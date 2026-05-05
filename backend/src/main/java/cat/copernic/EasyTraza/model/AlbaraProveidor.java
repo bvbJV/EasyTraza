@@ -37,6 +37,10 @@ public class AlbaraProveidor {
      */
     @OneToMany(mappedBy = "albaraProveidor", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LiniaAlbaraProveidor> linies = new ArrayList<>();
+    
+    @OneToMany(mappedBy = "albaraProveidor",
+           cascade = CascadeType.ALL, orphanRemoval = true)
+private List<DocumentAlbara> documents = new ArrayList<>();
 
     public AlbaraProveidor() {
     }
@@ -58,4 +62,7 @@ public class AlbaraProveidor {
 
     public List<LiniaAlbaraProveidor> getLinies() { return linies; }
     public void setLinies(List<LiniaAlbaraProveidor> linies) { this.linies = linies; }
+    
+    public List<DocumentAlbara> getDocuments() { return documents; }
+public void setDocuments(List<DocumentAlbara> documents) { this.documents = documents; }
 }

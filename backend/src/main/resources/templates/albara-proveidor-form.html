@@ -6,7 +6,7 @@
         <title th:text="${accio} + ' Albarà Proveïdor – EasyTraza'">Albarà Proveïdor – EasyTraza</title>
         <link rel="stylesheet" th:href="@{/css/shared.css}"/>
         <style>
-            
+
             .page-header {
                 margin-bottom: 24px;
             }
@@ -179,7 +179,7 @@
             /* ── Línies de lots ── */
             .lines-header {
                 display: grid;
-                grid-template-columns: 1fr 1.4fr 110px 40px;
+                grid-template-columns: 1fr 1.4fr 80px 80px 40px;
                 gap: 10px;
                 padding: 0 0 8px 0;
                 font-size: 0.7rem;
@@ -192,7 +192,7 @@
             }
             .line-row {
                 display: grid;
-                grid-template-columns: 1fr 1.4fr 110px 40px;
+                grid-template-columns: 1fr 1.4fr 80px 80px 40px;
                 gap: 10px;
                 margin-bottom: 10px;
                 align-items: start;
@@ -448,6 +448,7 @@
                   : @{/web/albara-proveidor}"
                   th:object="${albara}"
                   method="post"
+                  enctype="multipart/form-data"
                   id="formPrincipal">
 
                 <!-- Capçalera -->
@@ -460,6 +461,15 @@
                         <line x1="3" y1="10" x2="21" y2="10"/>
                         </svg>
                         Dades de l'albarà
+                    </div>
+
+                    <!-- Fitxers de l'albarà -->
+                    <div class="form-group">
+                        <label for="fitxers">Documents de l'albarà (imatges o PDF)</label>
+                        <input type="file" id="fitxers" name="fitxers"
+                               accept="image/*,application/pdf"
+                               multiple/>
+                        <p class="form-hint">Pots seleccionar un o més fitxers (JPG, PNG, PDF).</p>
                     </div>
 
                     <div class="form-row">
@@ -524,11 +534,12 @@
                         Lots rebuts
                     </div>
 
-                    <!-- Capçalera columnes -->
-                    <div class="lines-header">
+                    <!-- Capçalera -->
+                    <div class="lines-header" style="grid-template-columns: 1fr 1.4fr 80px 80px 40px">
                         <span>Id Lot <span style="color:#ef4444">*</span></span>
                         <span>Matèria Primera <span style="color:#ef4444">*</span></span>
                         <span>Quantitat <span style="color:#ef4444">*</span></span>
+                        <span>Unitats <span style="color:#ef4444">*</span></span>
                         <span></span>
                     </div>
 
@@ -577,6 +588,14 @@
                                      th:if="${#fields.hasErrors('lots[' + stat.index + '].quantitat')}">
                                     <span th:errors="*{lots[__${stat.index}__].quantitat}"></span>
                                 </div>
+                            </div>
+
+                            <!-- Unitats -->
+                            <div>
+                                <input type="text"
+                                       th:field="*{lots[__${stat.index}__].unitats}"
+                                       placeholder="kg, L, sacs…"
+                                       maxlength="20"/>
                             </div>
 
                             <!-- Eliminar lot -->
@@ -636,7 +655,7 @@
             /**
              * Afegeix una nova fila de lot al contenidor.
              */
-            function afegirLinia(idLot, mpId, quantitat, nomMpNova) {
+            function afegirLinia(idLot, mpId, quantitat, unitats, nomMpNova) {
                 const idx = lineIndex++;
                 const container = document.getElementById('liniesContainer');
 
@@ -672,6 +691,11 @@
                         '  <input type="number" name="lots[' + idx + '].quantitat"' +
                         '         placeholder="0.0" min="0.01" step="0.01"' +
                         '         value="' + (quantitat != null ? quantitat : '') + '"/>' +
+                        '</div>' +
+                        '<div>' +
+                        '  <input type="text" name="lots[' + idx + '].unitats"' +
+                        '         placeholder="kg, L, sacs…" maxlength="20"' +
+                        '         value="' + escAttr(unitats || '') + '"/>' +
                         '</div>' +
                         '<button type="button" class="btn-remove-line"' +
                         '        onclick="eliminarLinia(this, ' + idx + ')" title="Eliminar lot">×</button>';
@@ -782,75 +806,64 @@
              */
             function aplicarResultatOcr(r, alertEl, statusEl) {
                 let canvis = 0;
-                const entitatsNoves = [];
+                const entitatsNoTrobades = [];
 
-                // Data de recepció
+                // Data de recepció (igual que abans)
                 if (r.dataRecepcio) {
-                    const dateInput = document.getElementById('dataRecepcio');
-                    if (dateInput) {
-                        dateInput.value = r.dataRecepcio;
-                        canvis++;
-                    }
+                    document.getElementById('dataRecepcio').value = r.dataRecepcio;
+                    canvis++;
                 }
 
                 // Proveïdor
                 const sel = document.getElementById('proveidorId');
-                const hiddenNomProv = document.getElementById('nomProveidorNou');
-                const hiddenCifProv = document.getElementById('cifProveidorNou');
-
                 if (sel) {
                     if (!r.proveidorNou && r.proveidorId) {
-                        // Existeix a la BD — seleccionem directament
                         sel.value = String(r.proveidorId);
                         canvis++;
                     } else if (r.proveidorNou) {
-                        // No existeix — injectem opció temporal visible i guardem en hiddens
+                        // No existeix — NO creem, informem en vermell
                         const nomProv = r.nomProveidor || '(desconegut)';
                         const cifProv = r.cifProveidor || '';
-                        const opt = document.createElement('option');
-                        opt.value = '';
-                        opt.textContent = nomProv + (cifProv ? ' (' + cifProv + ')' : '') + ' ✦ es crearà al desar';
-                        opt.selected = true;
-                        sel.appendChild(opt);
-                        if (hiddenNomProv)
-                            hiddenNomProv.value = nomProv;
-                        if (hiddenCifProv)
-                            hiddenCifProv.value = cifProv;
-                        entitatsNoves.push('Proveïdor: "' + nomProv + (cifProv ? ' (' + cifProv + ')' : '') + '"');
-                        canvis++;
+                        entitatsNoTrobades.push('Proveïdor: "' + nomProv +
+                                (cifProv ? ' (' + cifProv + ')' : '') + '"');
                     }
                 }
 
-                // Lots i matèries primeres
+                // Lots
                 const lotsOcr = r.lots || r.linies;
                 if (lotsOcr && lotsOcr.length > 0) {
                     document.getElementById('liniesContainer').innerHTML = '';
                     lineIndex = 0;
-
                     lotsOcr.forEach(function (l) {
                         if (!l.materiaPrimeraNova && l.materiaPrimeraId) {
-                            // Existeix a la BD
-                            afegirLinia(l.idLot || '', l.materiaPrimeraId, l.quantitat || '', null);
+                            afegirLinia(l.idLot || '', l.materiaPrimeraId,
+                                    l.quantitat || '', l.unitats || '', null);
                         } else if (l.materiaPrimeraNova) {
-                            // No existeix — afegirLinia injectarà l'opció temporal i el hidden
+                            // No existeix — afegim fila sense MP seleccionada
                             const nomMp = l.nomMateriaPrimera || '(desconeguda)';
-                            afegirLinia(l.idLot || '', null, l.quantitat || '', nomMp);
-                            entitatsNoves.push('Matèria primera: "' + nomMp + '"');
+                            afegirLinia(l.idLot || '', null,
+                                    l.quantitat || '', l.unitats || '', null);
+                            entitatsNoTrobades.push('Matèria primera: "' + nomMp + '"');
                         } else {
-                            afegirLinia(l.idLot || '', null, l.quantitat || '', null);
+                            afegirLinia(l.idLot || '', null, l.quantitat || '', l.unitats || '', null);
                         }
                         canvis++;
                     });
                 }
 
                 statusEl.textContent = '';
-                alertEl.className = 'ocr-result-alert ocr-result-ok';
-                if (entitatsNoves.length > 0) {
-                    alertEl.innerHTML = 'S\'han extret ' + canvis + ' camp(s). Les entitats següents <strong>es crearan automàticament en desar l\'albarà</strong>:<br><br>'
-                            + entitatsNoves.map(function (e) {
-                                return '✦ ' + escHtml(e);
+
+                if (entitatsNoTrobades.length > 0) {
+                    // Missatge VERMELL — cal crear manualment
+                    alertEl.className = 'ocr-result-alert ocr-result-error';
+                    alertEl.innerHTML = '<strong>Atenció:</strong> Les entitats següents no existeixen al sistema '
+                            + 'i cal crear-les manualment abans de desar l\'albarà:<br><br>'
+                            + entitatsNoTrobades.map(function (e) {
+                                return '✗ ' + escHtml(e);
                             }).join('<br>');
                 } else {
+                    // Tot resolt — missatge VERD
+                    alertEl.className = 'ocr-result-alert ocr-result-ok';
                     alertEl.textContent = 'S\'han extret ' + canvis + ' camp(s). Revisa i corregeix si cal.';
                 }
                 alertEl.style.display = 'block';

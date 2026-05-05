@@ -3,13 +3,12 @@ package cat.copernic.EasyTraza.model;
 /**
  * @author bharr
  */
-
 import jakarta.persistence.*;
 
 /**
- * Entitat que representa una línia d'un albarà de proveïdor.
- * Cada línia conté l'identificador del lot rebut, la matèria primera associada
- * i la quantitat recepcionada.
+ * Entitat que representa una línia d'un albarà de proveïdor. Cada línia conté
+ * l'identificador del lot rebut, la matèria primera associada i la quantitat
+ * recepcionada.
  */
 @Entity
 @Table(name = "linies_albara_proveidor")
@@ -19,20 +18,31 @@ public class LiniaAlbaraProveidor {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** Identificador del lot tal com apareix a l'embalatge del proveïdor. */
+    /**
+     * Identificador del lot tal com apareix a l'embalatge del proveïdor.
+     */
     @Column(name = "id_lot", nullable = false)
     private String idLot;
 
-    /** Matèria primera a la qual pertany aquest lot. */
+    /**
+     * Matèria primera a la qual pertany aquest lot.
+     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "materia_primera_id", nullable = false)
     private MateriaPrimera materiaPrimera;
 
-    /** Quantitat recepcionada en les unitats pròpies de la matèria primera. */
+    /**
+     * Quantitat recepcionada en les unitats pròpies de la matèria primera.
+     */
     @Column(nullable = false)
     private Double quantitat;
 
-    /** Albarà al qual pertany aquesta línia. */
+    @Column(nullable = false)
+    private String unitats;
+
+    /**
+     * Albarà al qual pertany aquesta línia.
+     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "albara_proveidor_id", nullable = false)
     private AlbaraProveidor albaraProveidor;
@@ -41,26 +51,60 @@ public class LiniaAlbaraProveidor {
     }
 
     public LiniaAlbaraProveidor(Long id, String idLot, MateriaPrimera materiaPrimera,
-                                 Double quantitat, AlbaraProveidor albaraProveidor) {
+            Double quantitat, String unitats, AlbaraProveidor albaraProveidor) {
         this.id = id;
         this.idLot = idLot;
         this.materiaPrimera = materiaPrimera;
         this.quantitat = quantitat;
+        this.unitats = unitats;
         this.albaraProveidor = albaraProveidor;
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Long getId() {
+        return id;
+    }
 
-    public String getIdLot() { return idLot; }
-    public void setIdLot(String idLot) { this.idLot = idLot; }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public MateriaPrimera getMateriaPrimera() { return materiaPrimera; }
-    public void setMateriaPrimera(MateriaPrimera materiaPrimera) { this.materiaPrimera = materiaPrimera; }
+    public String getIdLot() {
+        return idLot;
+    }
 
-    public Double getQuantitat() { return quantitat; }
-    public void setQuantitat(Double quantitat) { this.quantitat = quantitat; }
+    public void setIdLot(String idLot) {
+        this.idLot = idLot;
+    }
 
-    public AlbaraProveidor getAlbaraProveidor() { return albaraProveidor; }
-    public void setAlbaraProveidor(AlbaraProveidor albaraProveidor) { this.albaraProveidor = albaraProveidor; }
+    public MateriaPrimera getMateriaPrimera() {
+        return materiaPrimera;
+    }
+
+    public void setMateriaPrimera(MateriaPrimera materiaPrimera) {
+        this.materiaPrimera = materiaPrimera;
+    }
+
+    public Double getQuantitat() {
+        return quantitat;
+    }
+
+    public void setQuantitat(Double quantitat) {
+        this.quantitat = quantitat;
+    }
+
+    public String getUnitats() {
+        return unitats;
+    }
+
+    public void setUnitats(String unitats) {
+        this.unitats = unitats;
+    }
+
+    public AlbaraProveidor getAlbaraProveidor() {
+        return albaraProveidor;
+    }
+
+    public void setAlbaraProveidor(AlbaraProveidor albaraProveidor) {
+        this.albaraProveidor = albaraProveidor;
+    }
 }

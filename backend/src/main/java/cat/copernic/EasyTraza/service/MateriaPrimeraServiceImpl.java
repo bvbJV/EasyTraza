@@ -31,14 +31,24 @@ public class MateriaPrimeraServiceImpl implements MateriaPrimeraService {
         this.repository = repository;
     }
 
+    /**
+     * Obté totes les matèries primeres disponibles.
+     * @return llista de {@link MateriaPrimeraDTO}
+     */
     @Override
     public List<MateriaPrimeraDTO> findAll() {
         log.info("Obtenint totes les matèries primeres");
-        return repository.findAll().stream()
+        return repository.findAllByOrderByNomAsc().stream()
                 .map(this::toDTO)
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Cerca una matèria primera pel seu identificador.
+     * @param id identificador de la matèria primera
+     * @return {@link MateriaPrimeraDTO} corresponent
+     * @throws EntityNotFoundException si no es troba cap registre amb aquest id
+     */
     @Override
     public MateriaPrimeraDTO findById(Long id) {
         log.info("Cercant matèria primera amb id: {}", id);
@@ -48,6 +58,11 @@ public class MateriaPrimeraServiceImpl implements MateriaPrimeraService {
         return toDTO(mp);
     }
 
+    /**
+     * Crea una nova matèria primera a partir d'un DTO.
+     * @param dto dades de la matèria primera a crear
+     * @return {@link MateriaPrimeraDTO} creat
+     */
     @Override
     public MateriaPrimeraDTO create(MateriaPrimeraDTO dto) {
         log.info("Creant matèria primera: {}", dto.getNom());
@@ -55,6 +70,13 @@ public class MateriaPrimeraServiceImpl implements MateriaPrimeraService {
         return toDTO(saved);
     }
 
+    /**
+     * Actualitza una matèria primera existent.
+     * @param id identificador de la matèria primera
+     * @param dto noves dades a actualitzar
+     * @return {@link MateriaPrimeraDTO} actualitzat
+     * @throws EntityNotFoundException si no existeix la matèria primera
+     */
     @Override
     public MateriaPrimeraDTO update(Long id, MateriaPrimeraDTO dto) {
         log.info("Actualitzant matèria primera amb id: {}", id);
@@ -66,6 +88,11 @@ public class MateriaPrimeraServiceImpl implements MateriaPrimeraService {
         return toDTO(repository.save(existing));
     }
 
+    /**
+     * Elimina una matèria primera pel seu identificador.
+     * @param id identificador de la matèria primera
+     * @throws EntityNotFoundException si no existeix la matèria primera
+     */
     @Override
     public void delete(Long id) {
         log.info("Eliminant matèria primera amb id: {}", id);

@@ -7,6 +7,7 @@ package cat.copernic.EasyTraza.service;
 import cat.copernic.EasyTraza.dto.AlbaraProveidorDTO;
 import cat.copernic.EasyTraza.dto.LiniaAlbaraProveidorDTO;
 import cat.copernic.EasyTraza.model.AlbaraProveidor;
+import cat.copernic.EasyTraza.model.DocumentAlbara;
 import cat.copernic.EasyTraza.model.LiniaAlbaraProveidor;
 import cat.copernic.EasyTraza.model.MateriaPrimera;
 import cat.copernic.EasyTraza.model.Proveidor;
@@ -14,6 +15,7 @@ import cat.copernic.EasyTraza.repository.AlbaraProveidorRepository;
 import cat.copernic.EasyTraza.repository.MateriaPrimeraRepository;
 import cat.copernic.EasyTraza.repository.ProveidorRepository;
 import jakarta.persistence.EntityNotFoundException;
+import java.io.IOException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -21,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * Implementació del servei d'albarans de proveïdor.
@@ -87,30 +90,34 @@ public class AlbaraProveidorServiceImpl implements AlbaraProveidorService {
      */
     @Override
 @Transactional
-public AlbaraProveidorDTO create(AlbaraProveidorDTO dto) {
+public AlbaraProveidorDTO create(AlbaraProveidorDTO dto, List<MultipartFile> fitxers) {
     log.info("Creant albarà de proveïdor per a proveïdor id: {}", dto.getProveidorId());
 
-    Proveidor proveidor;
-
-    if (dto.getProveidorId() != null) {
-        proveidor = proveidorRepository.findById(dto.getProveidorId())
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "Proveïdor no trobat amb id: " + dto.getProveidorId()));
-    } else {
-        // Proveidor nou detectat per OCR — el creem ara al desar
-        proveidor = new Proveidor();
-        proveidor.setNom(dto.getNomProveidorNou() != null ? dto.getNomProveidorNou() : "(desconegut)");
-        String cif = (dto.getCifProveidorNou() != null && !dto.getCifProveidorNou().isBlank())
-                ? dto.getCifProveidorNou().toUpperCase()
-                : "OCR-" + System.currentTimeMillis();
-        proveidor.setCif(cif);
-        proveidor.setAdreca("(pendent de completar)");
-        proveidor = proveidorRepository.save(proveidor);
-        log.info("Proveïdor nou creat al desar: nom={}, cif={}", proveidor.getNom(), proveidor.getCif());
-    }
+    Proveidor proveidor = proveidorRepository.findById(dto.getProveidorId())
+            .orElseThrow(() -> new EntityNotFoundException(
+                    "Proveïdor no trobat amb id: " + dto.getProveidorId()));
 
     AlbaraProveidor albara = new AlbaraProveidor(null, dto.getDataRecepcio(), proveidor);
     afegirLots(albara, dto);
+    
+    if (fitxers != null) {
+        for (MultipartFile f : fitxers) {
+            if (!f.isEmpty()) {
+                try {
+                    DocumentAlbara doc = new DocumentAlbara(
+                            f.getOriginalFilename(),
+                            f.getContentType(),
+                            f.getBytes(),
+                            albara);
+                    albara.getDocuments().add(doc);
+                } catch (IOException e) {
+                    log.error("Error llegint fitxer {}: {}", f.getOriginalFilename(), e.getMessage());
+                    throw new RuntimeException("Error en llegir el fitxer: " + f.getOriginalFilename());
+                }
+            }
+        }
+    }
+
     return toDTO(repository.save(albara));
 }
 
@@ -124,7 +131,7 @@ public AlbaraProveidorDTO create(AlbaraProveidorDTO dto) {
      */
     @Override
     @Transactional
-    public AlbaraProveidorDTO update(Long id, AlbaraProveidorDTO dto) {
+    public AlbaraProveidorDTO update(Long id, AlbaraProveidorDTO dto, List<MultipartFile> fitxers) {
         log.info("Actualitzant albarà de proveïdor amb id: {}", id);
         AlbaraProveidor albara = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
@@ -140,6 +147,24 @@ public AlbaraProveidorDTO create(AlbaraProveidorDTO dto) {
         // Substitueix els lots existents pels nous
         albara.getLinies().clear();
         afegirLots(albara, dto);
+        
+        if (fitxers != null) {
+    for (MultipartFile f : fitxers) {
+        if (!f.isEmpty()) {
+            try {
+                DocumentAlbara doc = new DocumentAlbara(
+                        f.getOriginalFilename(),
+                        f.getContentType(),
+                        f.getBytes(),
+                        albara);
+                albara.getDocuments().add(doc);
+            } catch (IOException e) {
+                log.error("Error llegint fitxer {}: {}", f.getOriginalFilename(), e.getMessage());
+                throw new RuntimeException("Error en llegir el fitxer: " + f.getOriginalFilename());
+            }
+        }
+    }
+}
 
         return toDTO(repository.save(albara));
     }
@@ -170,24 +195,12 @@ public AlbaraProveidorDTO create(AlbaraProveidorDTO dto) {
      */
     private void afegirLots(AlbaraProveidor albara, AlbaraProveidorDTO dto) {
     for (LiniaAlbaraProveidorDTO ldto : dto.getLots()) {
-        MateriaPrimera mp;
-
-        if (ldto.getMateriaPrimeraId() != null) {
-            mp = materiaPrimeraRepository.findById(ldto.getMateriaPrimeraId())
-                    .orElseThrow(() -> new EntityNotFoundException(
-                            "Matèria primera no trobada amb id: " + ldto.getMateriaPrimeraId()));
-        } else {
-            // Matèria primera nova detectada per OCR — la creem ara al desar
-            mp = new MateriaPrimera();
-            mp.setNom(ldto.getNomMateriaPrimeraNova() != null
-                    ? ldto.getNomMateriaPrimeraNova() : "(desconeguda)");
-            mp.setDescripcio("(creat automàticament per OCR)");
-            mp = materiaPrimeraRepository.save(mp);
-            log.info("Matèria primera nova creada al desar: nom={}", mp.getNom());
-        }
+        MateriaPrimera mp = materiaPrimeraRepository.findById(ldto.getMateriaPrimeraId())
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Matèria primera no trobada amb id: " + ldto.getMateriaPrimeraId()));
 
         LiniaAlbaraProveidor linia = new LiniaAlbaraProveidor(
-                null, ldto.getIdLot(), mp, ldto.getQuantitat(), albara);
+                null, ldto.getIdLot(), mp, ldto.getQuantitat(), ldto.getUnitats(), albara);
         albara.getLinies().add(linia);
     }
 }
@@ -209,7 +222,8 @@ public AlbaraProveidorDTO create(AlbaraProveidorDTO dto) {
                         l.getIdLot(),
                         l.getMateriaPrimera().getId(),
                         l.getMateriaPrimera().getNom(),
-                        l.getQuantitat()))
+                        l.getQuantitat(),
+                        l.getUnitats()))
                 .collect(Collectors.toList()));
         return dto;
     }

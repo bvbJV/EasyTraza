@@ -1,509 +1,707 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="ca">
-<head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title th:text="${accio} + ' Treballador – EasyTraza'">Treballador – EasyTraza</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+    <head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title th:text="${accio} + ' Treballador – EasyTraza'">Treballador – EasyTraza</title>
+        <style>
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
 
-        body {
-            font-family: 'Segoe UI', system-ui, sans-serif;
-            background: #f9fafb; min-height: 100vh; display: flex;
-        }
+            body {
+                font-family: 'Segoe UI', system-ui, sans-serif;
+                background: #f9fafb;
+                min-height: 100vh;
+                display: flex;
+            }
 
-        /* ── Sidebar ── */
-        .sidebar {
-            width: 224px; min-height: 100vh; background: #78350f; color: #fff;
-            display: flex; flex-direction: column; position: fixed; top: 0; left: 0;
-        }
-        .sidebar-logo {
-            display: flex; align-items: center; gap: 12px;
-            padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.15);
-        }
-        .sidebar-logo img {
-            width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
-            border: 2px solid rgba(255,255,255,0.2);
-        }
-        .sidebar-logo span { font-size: 1.1rem; font-weight: 700; }
-        .sidebar nav { flex: 1; padding: 16px 8px; overflow-y: auto; }
-        .sidebar nav a {
-            display: flex; align-items: center; gap: 10px; padding: 9px 12px;
-            border-radius: 8px; color: rgba(255,255,255,0.85);
-            text-decoration: none; font-size: 0.85rem; transition: background 0.15s;
-            margin-bottom: 2px;
-        }
-        .sidebar nav a:hover { background: rgba(255,255,255,0.1); }
-        .sidebar nav a.active { background: rgba(255,255,255,0.2); font-weight: 600; }
-        .sidebar nav a svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.85; }
-        .sidebar-footer {
-            padding: 16px; border-top: 1px solid rgba(255,255,255,0.15);
-            font-size: 0.8rem; display: flex; align-items: center; gap: 8px;
-        }
-        .avatar-sidebar {
-            width: 30px; height: 30px; border-radius: 50%; background: #92400e;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 0.65rem; font-weight: 700; flex-shrink: 0;
-        }
+            /* ── Sidebar ── */
+            .sidebar {
+                width: 224px;
+                min-height: 100vh;
+                background: #78350f;
+                color: #fff;
+                display: flex;
+                flex-direction: column;
+                position: fixed;
+                top: 0;
+                left: 0;
+            }
+            .sidebar-logo {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 16px;
+                border-bottom: 1px solid rgba(255,255,255,0.15);
+            }
+            .sidebar-logo img {
+                width: 48px;
+                height: 48px;
+                border-radius: 50%;
+                object-fit: cover;
+                border: 2px solid rgba(255,255,255,0.2);
+            }
+            .sidebar-logo span {
+                font-size: 1.1rem;
+                font-weight: 700;
+            }
+            .sidebar nav {
+                flex: 1;
+                padding: 16px 8px;
+                overflow-y: auto;
+            }
+            .sidebar nav a {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 9px 12px;
+                border-radius: 8px;
+                color: rgba(255,255,255,0.85);
+                text-decoration: none;
+                font-size: 0.85rem;
+                transition: background 0.15s;
+                margin-bottom: 2px;
+            }
+            .sidebar nav a:hover {
+                background: rgba(255,255,255,0.1);
+            }
+            .sidebar nav a.active {
+                background: rgba(255,255,255,0.2);
+                font-weight: 600;
+            }
+            .sidebar nav a svg {
+                width: 16px;
+                height: 16px;
+                flex-shrink: 0;
+                opacity: 0.85;
+            }
+            .sidebar-footer {
+                padding: 16px;
+                border-top: 1px solid rgba(255,255,255,0.15);
+                font-size: 0.8rem;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .avatar-sidebar {
+                width: 30px;
+                height: 30px;
+                border-radius: 50%;
+                background: #92400e;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.65rem;
+                font-weight: 700;
+                flex-shrink: 0;
+            }
 
-        /* ── Main ── */
-        .main { margin-left: 224px; padding: 32px 24px; flex: 1; }
+            /* ── Main ── */
+            .main {
+                margin-left: 224px;
+                padding: 32px 24px;
+                flex: 1;
+            }
 
-        .page-header { margin-bottom: 24px; }
-        .breadcrumb {
-            display: flex; align-items: center; gap: 6px;
-            font-size: 0.8rem; color: #9ca3af; margin-bottom: 6px;
-        }
-        .breadcrumb a { color: #6b7280; text-decoration: none; }
-        .breadcrumb a:hover { text-decoration: underline; }
-        .page-header h1 { font-size: 1.4rem; color: #111827; }
+            .page-header {
+                margin-bottom: 24px;
+            }
+            .breadcrumb {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 0.8rem;
+                color: #9ca3af;
+                margin-bottom: 6px;
+            }
+            .breadcrumb a {
+                color: #6b7280;
+                text-decoration: none;
+            }
+            .breadcrumb a:hover {
+                text-decoration: underline;
+            }
+            .page-header h1 {
+                font-size: 1.4rem;
+                color: #111827;
+            }
 
-        /* ── Card formulari ── */
-        .card {
-            background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.06); padding: 28px; max-width: 600px;
-        }
+            /* ── Card formulari ── */
+            .card {
+                background: #fff;
+                border: 1px solid #e5e7eb;
+                border-radius: 12px;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+                padding: 28px;
+                max-width: 600px;
+            }
 
-        .form-section {
-            margin-bottom: 28px; padding-bottom: 24px;
-            border-bottom: 1px solid #f3f4f6;
-        }
-        .form-section:last-of-type { border-bottom: none; margin-bottom: 0; }
-        .form-section-title {
-            font-size: 0.75rem; font-weight: 700; color: #9ca3af;
-            text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 16px;
-        }
+            .form-section {
+                margin-bottom: 28px;
+                padding-bottom: 24px;
+                border-bottom: 1px solid #f3f4f6;
+            }
+            .form-section:last-of-type {
+                border-bottom: none;
+                margin-bottom: 0;
+            }
+            .form-section-title {
+                font-size: 0.75rem;
+                font-weight: 700;
+                color: #9ca3af;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                margin-bottom: 16px;
+            }
 
-        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+            .form-row {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+            }
 
-        .form-group { margin-bottom: 18px; }
-        .form-group:last-child { margin-bottom: 0; }
+            .form-group {
+                margin-bottom: 18px;
+            }
+            .form-group:last-child {
+                margin-bottom: 0;
+            }
 
-        label {
-            display: block; font-size: 0.8rem; font-weight: 600;
-            color: #374151; margin-bottom: 6px;
-            text-transform: uppercase; letter-spacing: 0.05em;
-        }
-        label .required { color: #ef4444; margin-left: 2px; }
+            label {
+                display: block;
+                font-size: 0.8rem;
+                font-weight: 600;
+                color: #374151;
+                margin-bottom: 6px;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+            }
+            label .required {
+                color: #ef4444;
+                margin-left: 2px;
+            }
 
-        input[type="text"], input[type="email"], input[type="password"] {
-            width: 100%; padding: 10px 14px; border: 1px solid #d1d5db;
-            border-radius: 8px; font-size: 0.9rem; color: #111827;
-            background: #fff; transition: border-color 0.15s, box-shadow 0.15s;
-            font-family: inherit;
-        }
-        input:focus {
-            outline: none; border-color: #b45309;
-            box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.12);
-        }
-        input.is-invalid { border-color: #ef4444; }
-        input.is-invalid:focus { box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12); }
+            input[type="text"], input[type="email"], input[type="password"] {
+                width: 100%;
+                padding: 10px 14px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                font-size: 0.9rem;
+                color: #111827;
+                background: #fff;
+                transition: border-color 0.15s, box-shadow 0.15s;
+                font-family: inherit;
+            }
+            input:focus {
+                outline: none;
+                border-color: #b45309;
+                box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.12);
+            }
+            input.is-invalid {
+                border-color: #ef4444;
+            }
+            input.is-invalid:focus {
+                box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+            }
 
-        .error-msg {
-            font-size: 0.78rem; color: #dc2626; margin-top: 4px;
-            display: flex; align-items: center; gap: 4px;
-        }
-        .form-hint { font-size: 0.75rem; color: #9ca3af; margin-top: 4px; }
+            .error-msg {
+                font-size: 0.78rem;
+                color: #dc2626;
+                margin-top: 4px;
+                display: flex;
+                align-items: center;
+                gap: 4px;
+            }
+            .form-hint {
+                font-size: 0.75rem;
+                color: #9ca3af;
+                margin-top: 4px;
+            }
 
-        /* ── Toggle checkbox estilitzat ── */
-        .toggle-group {
-            display: flex; align-items: center; justify-content: space-between;
-            padding: 12px 14px; border: 1px solid #e5e7eb; border-radius: 8px;
-            background: #f9fafb; margin-bottom: 12px; cursor: pointer;
-        }
-        .toggle-group:last-child { margin-bottom: 0; }
-        .toggle-label-text { font-size: 0.875rem; color: #374151; }
-        .toggle-label-sub  { font-size: 0.75rem; color: #9ca3af; margin-top: 2px; }
+            /* ── Toggle checkbox estilitzat ── */
+            .toggle-group {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 12px 14px;
+                border: 1px solid #e5e7eb;
+                border-radius: 8px;
+                background: #f9fafb;
+                margin-bottom: 12px;
+                cursor: pointer;
+            }
+            .toggle-group:last-child {
+                margin-bottom: 0;
+            }
+            .toggle-label-text {
+                font-size: 0.875rem;
+                color: #374151;
+            }
+            .toggle-label-sub  {
+                font-size: 0.75rem;
+                color: #9ca3af;
+                margin-top: 2px;
+            }
 
-        .toggle-switch {
-            position: relative; display: inline-block;
-            width: 44px; height: 24px; flex-shrink: 0;
-        }
-        /* L'input de checkbox real: invisible però accessible */
-        .toggle-switch input[type="checkbox"] {
-            position: absolute; opacity: 0; width: 0; height: 0;
-        }
-        .toggle-slider {
-            position: absolute; cursor: pointer; inset: 0;
-            background: #d1d5db; border-radius: 24px;
-            transition: background 0.2s;
-        }
-        .toggle-slider::before {
-            content: ""; position: absolute; height: 18px; width: 18px;
-            left: 3px; bottom: 3px; background: #fff; border-radius: 50%;
-            transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-        }
-        /*
-         * IMPORTANT: usem el selector ~ (general sibling) en lloc de + (adjacent sibling)
-         * perquè Thymeleaf genera automàticament un <input type="hidden" name="_esAdmin">
-         * JUST AFTER el checkbox (quan es fa servir th:field), i aquest hidden trenca
-         * el selector + entre el checkbox i el span.toggle-slider.
-         */
-        .toggle-switch input[type="checkbox"]:checked ~ .toggle-slider { background: #78350f; }
-        .toggle-switch input[type="checkbox"]:checked ~ .toggle-slider::before { transform: translateX(20px); }
-        /* Focus visible per accessibilitat */
-        .toggle-switch input[type="checkbox"]:focus-visible ~ .toggle-slider {
-            outline: 2px solid #b45309; outline-offset: 2px;
-        }
+            .toggle-switch {
+                position: relative;
+                display: inline-block;
+                width: 44px;
+                height: 24px;
+                flex-shrink: 0;
+            }
+            /* L'input de checkbox real: invisible però accessible */
+            .toggle-switch input[type="checkbox"] {
+                position: absolute;
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+            .toggle-slider {
+                position: absolute;
+                cursor: pointer;
+                inset: 0;
+                background: #d1d5db;
+                border-radius: 24px;
+                transition: background 0.2s;
+            }
+            .toggle-slider::before {
+                content: "";
+                position: absolute;
+                height: 18px;
+                width: 18px;
+                left: 3px;
+                bottom: 3px;
+                background: #fff;
+                border-radius: 50%;
+                transition: transform 0.2s;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            }
+            /*
+             * IMPORTANT: usem el selector ~ (general sibling) en lloc de + (adjacent sibling)
+             * perquè Thymeleaf genera automàticament un <input type="hidden" name="_esAdmin">
+             * JUST AFTER el checkbox (quan es fa servir th:field), i aquest hidden trenca
+             * el selector + entre el checkbox i el span.toggle-slider.
+             */
+            .toggle-switch input[type="checkbox"]:checked ~ .toggle-slider {
+                background: #78350f;
+            }
+            .toggle-switch input[type="checkbox"]:checked ~ .toggle-slider::before {
+                transform: translateX(20px);
+            }
+            /* Focus visible per accessibilitat */
+            .toggle-switch input[type="checkbox"]:focus-visible ~ .toggle-slider {
+                outline: 2px solid #b45309;
+                outline-offset: 2px;
+            }
 
-        /* Alerta global */
-        .alert-error {
-            background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
-            padding: 12px 16px; border-radius: 10px; font-size: 0.875rem;
-            margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
-        }
+            /* Alerta global */
+            .alert-error {
+                background: #fef2f2;
+                border: 1px solid #fecaca;
+                color: #991b1b;
+                padding: 12px 16px;
+                border-radius: 10px;
+                font-size: 0.875rem;
+                margin-bottom: 20px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
 
-        /* Botons */
-        .form-actions {
-            display: flex; gap: 12px; margin-top: 28px;
-            padding-top: 20px; border-top: 1px solid #f3f4f6;
-        }
-        .btn-primary {
-            padding: 10px 24px; background: #78350f; color: #fff;
-            border: none; border-radius: 10px; font-size: 0.875rem;
-            font-weight: 600; cursor: pointer; transition: background 0.15s;
-        }
-        .btn-primary:hover { background: #92400e; }
-        .btn-secondary {
-            padding: 10px 20px; background: #fff; color: #374151;
-            border: 1px solid #e5e7eb; border-radius: 10px; font-size: 0.875rem;
-            cursor: pointer; text-decoration: none;
-            display: inline-flex; align-items: center; transition: background 0.15s;
-        }
-        .btn-secondary:hover { background: #f9fafb; }
-    </style>
-</head>
-<body>
+            /* Botons */
+            .form-actions {
+                display: flex;
+                gap: 12px;
+                margin-top: 28px;
+                padding-top: 20px;
+                border-top: 1px solid #f3f4f6;
+            }
+            .btn-primary {
+                padding: 10px 24px;
+                background: #78350f;
+                color: #fff;
+                border: none;
+                border-radius: 10px;
+                font-size: 0.875rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: background 0.15s;
+            }
+            .btn-primary:hover {
+                background: #92400e;
+            }
+            .btn-secondary {
+                padding: 10px 20px;
+                background: #fff;
+                color: #374151;
+                border: 1px solid #e5e7eb;
+                border-radius: 10px;
+                font-size: 0.875rem;
+                cursor: pointer;
+                text-decoration: none;
+                display: inline-flex;
+                align-items: center;
+                transition: background 0.15s;
+            }
+            .btn-secondary:hover {
+                background: #f9fafb;
+            }
+        </style>
+    </head>
+    <body>
 
-<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
-<aside class="sidebar">
-    <div class="sidebar-logo">
-        <img src="https://i.imgur.com/fVG4TXu.png" alt="EasyTraza logo"/>
-        <span>EasyTraza</span>
-    </div>
-
-    <nav>
-        <a th:href="@{/web/materies-primeres}"  class="active">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                <polyline points="9 22 9 12 15 12 15 22"/>
-            </svg>
-            Matèries primeres
-        </a>
-
-        <a th:href="@{/web/proveidors}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="1" y="3" width="15" height="13"/>
-                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
-                <circle cx="5.5" cy="18.5" r="2.5"/>
-                <circle cx="18.5" cy="18.5" r="2.5"/>
-            </svg>
-            Proveïdors
-        </a>
-
-        <a th:href="@{/web/albara-proveidor}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                <polyline points="14 2 14 8 20 8"/>
-                <line x1="8" y1="13" x2="16" y2="13"/>
-                <line x1="8" y1="17" x2="16" y2="17"/>
-            </svg>
-            Albara proveidor
-        </a>
-
-        <a th:href="@{/web/lots}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="2" y="7" width="20" height="14" rx="2"/>
-                <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
-            </svg>
-            Lots proveïdors
-        </a>
-
-        <a th:href="@{/web/tracabilitat}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8"/>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
-            Traçabilitat
-        </a>
-
-        <a th:href="@{/web/productes}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-            </svg>
-            Productes
-        </a>
-
-        <a th:href="@{/web/clients}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                <circle cx="9" cy="7" r="4"/>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
-            </svg>
-            Clients
-        </a>
-
-        <a th:href="@{/web/albara-client}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                <polyline points="14 2 14 8 20 8"/>
-                <line x1="8" y1="13" x2="16" y2="13"/>
-                <line x1="8" y1="17" x2="16" y2="17"/>
-            </svg>
-            Albarà client
-        </a>
-
-        <a th:href="@{/web/lots-client}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="2" y="7" width="20" height="14" rx="2"/>
-                <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
-            </svg>
-            Lots client
-        </a>
-
-        <a th:href="@{/web/ph-aigua}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 2s4 5 4 9a4 4 0 0 1-8 0c0-4 4-9 4-9z"/>
-                <path d="M8 15c1 1 2.5 2 4 2s3-.5 4-2"/>
-            </svg>
-            ph aigua
-        </a>
-
-        <a th:href="@{/web/informe}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M3 3v18h18"/>
-                <path d="M7 14l3-3 4 4 5-7"/>
-            </svg>
-            Informe
-        </a>
-
-        <a th:href="@{/web/usuaris}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                <circle cx="12" cy="7" r="4"/>
-            </svg>
-            Treballadors
-        </a>
-    </nav>
-
-    <div class="sidebar-footer">
-        <div class="avatar">RM</div>
-        <span>Rafa Morante</span>
-    </div>
-</aside>
-
-<!-- ═══════════════════ MAIN ═══════════════════ -->
-<main class="main">
-
-    <div class="page-header">
-        <div class="breadcrumb">
-            <a th:href="@{/web/usuaris}">Treballadors</a>
-            <span>›</span>
-            <span th:text="${accio}">Crear</span>
-        </div>
-        <h1 th:text="${accio} + ' Treballador'">Treballador</h1>
-    </div>
-
-    <!-- Error general (p.ex. NIF o email duplicat) -->
-    <div class="alert-error" th:if="${missatgeError}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="12" y1="8" x2="12" y2="12"/>
-            <line x1="12" y1="16" x2="12.01" y2="16"/>
-        </svg>
-        <span th:text="${missatgeError}"></span>
-    </div>
-
-    <div class="card">
-        <!--
-            No necessitem enctype="multipart/form-data" ja que hem eliminat la pujada de foto.
-            L'avatar es genera automàticament amb la primera lletra del nom a la vista de llista.
-        -->
-        <form th:action="${usuari.id != null}
-                          ? @{/web/usuaris/{id}/editar(id=${usuari.id})}
-                          : @{/web/usuaris}"
-              th:object="${usuari}"
-              method="post">
-
-            <!-- ── Secció 1: Dades personals ── -->
-            <div class="form-section">
-                <p class="form-section-title">Dades personals</p>
-
-                <div class="form-row">
-                    <!-- Nom -->
-                    <div class="form-group">
-                        <label for="nom">Nom <span class="required">*</span></label>
-                        <input type="text" id="nom" th:field="*{nom}"
-                               th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid'"
-                               placeholder="p.ex. Jordi" maxlength="100"/>
-                        <div class="error-msg" th:if="${#fields.hasErrors('nom')}">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                                 stroke="currentColor" stroke-width="2">
-                                <circle cx="12" cy="12" r="10"/>
-                                <line x1="12" y1="8" x2="12" y2="12"/>
-                                <line x1="12" y1="16" x2="12.01" y2="16"/>
-                            </svg>
-                            <span th:errors="*{nom}"></span>
-                        </div>
-                    </div>
-
-                    <!-- Cognoms -->
-                    <div class="form-group">
-                        <label for="cognoms">Cognoms <span class="required">*</span></label>
-                        <input type="text" id="cognoms" th:field="*{cognoms}"
-                               th:classappend="${#fields.hasErrors('cognoms')} ? 'is-invalid'"
-                               placeholder="p.ex. Garcia Puig" maxlength="150"/>
-                        <div class="error-msg" th:if="${#fields.hasErrors('cognoms')}">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                                 stroke="currentColor" stroke-width="2">
-                                <circle cx="12" cy="12" r="10"/>
-                                <line x1="12" y1="8" x2="12" y2="12"/>
-                                <line x1="12" y1="16" x2="12.01" y2="16"/>
-                            </svg>
-                            <span th:errors="*{cognoms}"></span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- NIF -->
-                <div class="form-group">
-                    <label for="nif">NIF <span class="required">*</span></label>
-                    <input type="text" id="nif" th:field="*{nif}"
-                           th:classappend="${#fields.hasErrors('nif')} ? 'is-invalid'"
-                           placeholder="p.ex. 12345678A" maxlength="9"/>
-                    <div class="error-msg" th:if="${#fields.hasErrors('nif')}">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"/>
-                            <line x1="12" y1="8" x2="12" y2="12"/>
-                            <line x1="12" y1="16" x2="12.01" y2="16"/>
-                        </svg>
-                        <span th:errors="*{nif}"></span>
-                    </div>
-                    <p class="form-hint">8 dígits + 1 lletra (p.ex. 12345678A).</p>
-                </div>
-
-                <!-- Adreça --> 
-                <div class="form-group">
-                    <label for="adreca">Adreça <span class="required">*</span></label>
-                    <input type="text" id="adreca" th:field="*{adreca}"
-                           th:classappend="${#fields.hasErrors('adreca')} ? 'is-invalid'"
-                           placeholder="p.ex. Carrer Major, 10, 08225 Terrassa"
-                           maxlength="300"/>
-                    <div class="error-msg" th:if="${#fields.hasErrors('adreca')}">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"/>
-                            <line x1="12" y1="8" x2="12" y2="12"/>
-                            <line x1="12" y1="16" x2="12.01" y2="16"/>
-                        </svg>
-                        <span th:errors="*{adreca}"></span>
-                    </div>
-                </div>
-                <!--
-                    AVATAR ELIMINAT: la foto/avatar s'ha suprimit del formulari.
-                    A la llista de treballadors es mostra automàticament la primera lletra
-                    del nom com a avatar quan no hi ha imatge associada.
-                    En edició tampoc no apareix aquest camp.
-                -->
+        <!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <img src="https://i.imgur.com/fVG4TXu.png" alt="EasyTraza logo"/>
+                <span>EasyTraza</span>
             </div>
 
-            <!-- ── Secció 2: Credencials ── -->
-            <div class="form-section">
-                <p class="form-section-title">Credencials d'accés</p>
-
-                <!-- Email -->
-                <div class="form-group">
-                    <label for="email">Correu electrònic <span class="required">*</span></label>
-                    <input type="email" id="email" th:field="*{email}"
-                           th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
-                           placeholder="p.ex. jordi.garcia@empresa.com" maxlength="200"/>
-                    <div class="error-msg" th:if="${#fields.hasErrors('email')}">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"/>
-                            <line x1="12" y1="8" x2="12" y2="12"/>
-                            <line x1="12" y1="16" x2="12.01" y2="16"/>
-                        </svg>
-                        <span th:errors="*{email}"></span>
-                    </div>
-                    <p class="form-hint">S'usa per iniciar sessió (RF25).</p>
-                </div>
-
-                <!-- Contrasenya -->
-                <div class="form-group">
-                    <label for="contrasenya">
-                        Contrasenya
-                        <span class="required" th:if="${usuari.id == null}">*</span>
-                    </label>
-                    <input type="password" id="contrasenya" th:field="*{contrasenya}"
-                           th:classappend="${#fields.hasErrors('contrasenya')} ? 'is-invalid'"
-                           placeholder="Mínim 8 caràcters"
-                           autocomplete="new-password"/>
-                    <div class="error-msg" th:if="${#fields.hasErrors('contrasenya')}">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"/>
-                            <line x1="12" y1="8" x2="12" y2="12"/>
-                            <line x1="12" y1="16" x2="12.01" y2="16"/>
-                        </svg>
-                        <span th:errors="*{contrasenya}"></span>
-                    </div>
-                    <p class="form-hint"
-                       th:text="${usuari.id != null}
-                           ? 'Deixa en blanc per conservar la contrasenya actual. Si poses una nova, ha de tenir mínim 8 caràcters.'
-                           : 'Obligatòria en crear l\'usuari. Mínim 8 caràcters. S\'emmagatzema xifrada.'">
-                    </p>
-                </div>
-            </div>
-
-            <!-- ── Secció 3: Permisos ── -->
-            <div class="form-section">
-                <p class="form-section-title">Permisos i accés</p>
-
-                <!--
-                    Toggle: esAdmin
-                    NOTA: NO afegim un <input type="hidden" name="_esAdmin"> explícit
-                    perquè Thymeleaf ja el genera automàticament amb th:field en checkboxes.
-                    Si s'afegís manualment, quedaria entre el checkbox i el span, trencant
-                    el selector CSS ~ i fent que el toggle quedés sempre en gris.
-                    th:field s'encarrega de tot: name, value="true", checked i el hidden _esAdmin.
-                -->
-                <div class="toggle-group" onclick="document.getElementById('esAdmin').click()">
-                    <div>
-                        <div class="toggle-label-text">Rol d'administrador</div>
-                        <div class="toggle-label-sub">
-                            Accés complet al mòdul d'administració web
-                        </div>
-                    </div>
-                    <div class="toggle-switch">
-                        <input type="checkbox" id="esAdmin" th:field="*{esAdmin}"
-                               onclick="event.stopPropagation()"/>
-                        <span class="toggle-slider"></span>
-                    </div>
-                </div>
-
-                <!--
-                    AUTENTICACIÓ ELIMINADA: el toggle d'autenticacioActiva s'ha suprimit
-                    del formulari de creació i d'edició tal com s'ha sol·licitat.
-                -->
-            </div>
-
-            <!-- Botons -->
-            <div class="form-actions">
-                <button type="submit" class="btn-primary"
-                        th:text="${accio == 'Crear'} ? 'Crear Treballador' : 'Desar Canvis'">
-                    Desar
-                </button>
-                <a th:href="@{/web/usuaris}" class="btn-secondary">
-                    Cancel·lar
+            <nav>
+                <a th:href="@{/web/materies-primeres}"  class="active">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                    Matèries primeres
                 </a>
+
+                <a th:href="@{/web/proveidors}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="1" y="3" width="15" height="13"/>
+                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+                    <circle cx="5.5" cy="18.5" r="2.5"/>
+                    <circle cx="18.5" cy="18.5" r="2.5"/>
+                    </svg>
+                    Proveïdors
+                </a>
+
+                <a th:href="@{/web/albara-proveidor}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="8" y1="13" x2="16" y2="13"/>
+                    <line x1="8" y1="17" x2="16" y2="17"/>
+                    </svg>
+                    Albara proveidor
+                </a>
+
+                <a th:href="@{/web/lots}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="7" width="20" height="14" rx="2"/>
+                    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+                    </svg>
+                    Lots proveïdors
+                </a>
+
+                <a th:href="@{/web/tracabilitat}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    Traçabilitat
+                </a>
+
+                <a th:href="@{/web/productes}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    </svg>
+                    Productes
+                </a>
+
+                <a th:href="@{/web/clients}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    Clients
+                </a>
+
+                <a th:href="@{/web/albara-client}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="8" y1="13" x2="16" y2="13"/>
+                    <line x1="8" y1="17" x2="16" y2="17"/>
+                    </svg>
+                    Albarà client
+                </a>
+
+                <a th:href="@{/web/lots-client}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="7" width="20" height="14" rx="2"/>
+                    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+                    </svg>
+                    Lots client
+                </a>
+
+                <a th:href="@{/web/ph-aigua}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2s4 5 4 9a4 4 0 0 1-8 0c0-4 4-9 4-9z"/>
+                    <path d="M8 15c1 1 2.5 2 4 2s3-.5 4-2"/>
+                    </svg>
+                    ph aigua
+                </a>
+
+                <a th:href="@{/web/informe}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 3v18h18"/>
+                    <path d="M7 14l3-3 4 4 5-7"/>
+                    </svg>
+                    Informe
+                </a>
+
+                <a th:href="@{/web/usuaris}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                    Treballadors
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="avatar">RM</div>
+                <span>Rafa Morante</span>
+            </div>
+        </aside>
+
+        <!-- ═══════════════════ MAIN ═══════════════════ -->
+        <main class="main">
+
+            <div class="page-header">
+                <div class="breadcrumb">
+                    <a th:href="@{/web/usuaris}">Treballadors</a>
+                    <span>›</span>
+                    <span th:text="${accio}">Crear</span>
+                </div>
+                <h1 th:text="${accio} + ' Treballador'">Treballador</h1>
             </div>
 
-        </form>
-    </div>
-</main>
+            <!-- Error general (p.ex. NIF o email duplicat) -->
+            <div class="alert-error" th:if="${missatgeError}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                <span th:text="${missatgeError}"></span>
+            </div>
 
-</body>
+            <div class="card">
+                <!--
+                    No necessitem enctype="multipart/form-data" ja que hem eliminat la pujada de foto.
+                    L'avatar es genera automàticament amb la primera lletra del nom a la vista de llista.
+                -->
+                <form th:action="${usuari.id != null}
+                      ? @{/web/usuaris/{id}/editar(id=${usuari.id})}
+                      : @{/web/usuaris}"
+                      th:object="${usuari}"
+                      method="post">
+
+                    <!-- ── Secció 1: Dades personals ── -->
+                    <div class="form-section">
+                        <p class="form-section-title">Dades personals</p>
+
+                        <div class="form-row">
+                            <!-- Nom -->
+                            <div class="form-group">
+                                <label for="nom">Nom <span class="required">*</span></label>
+                                <input type="text" id="nom" th:field="*{nom}"
+                                       th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid'"
+                                       placeholder="p.ex. Jordi" maxlength="100"/>
+                                <div class="error-msg" th:if="${#fields.hasErrors('nom')}">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                                         stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <line x1="12" y1="8" x2="12" y2="12"/>
+                                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                    </svg>
+                                    <span th:errors="*{nom}"></span>
+                                </div>
+                            </div>
+
+                            <!-- Cognoms -->
+                            <div class="form-group">
+                                <label for="cognoms">Cognoms <span class="required">*</span></label>
+                                <input type="text" id="cognoms" th:field="*{cognoms}"
+                                       th:classappend="${#fields.hasErrors('cognoms')} ? 'is-invalid'"
+                                       placeholder="p.ex. Garcia Puig" maxlength="150"/>
+                                <div class="error-msg" th:if="${#fields.hasErrors('cognoms')}">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                                         stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <line x1="12" y1="8" x2="12" y2="12"/>
+                                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                    </svg>
+                                    <span th:errors="*{cognoms}"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- NIF -->
+                        <div class="form-group">
+                            <label for="nif">NIF <span class="required">*</span></label>
+                            <input type="text" id="nif" th:field="*{nif}"
+                                   th:classappend="${#fields.hasErrors('nif')} ? 'is-invalid'"
+                                   placeholder="p.ex. 12345678A" maxlength="9"/>
+                            <div class="error-msg" th:if="${#fields.hasErrors('nif')}">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                                     stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                </svg>
+                                <span th:errors="*{nif}"></span>
+                            </div>
+                            <p class="form-hint">8 dígits + 1 lletra (p.ex. 12345678A).</p>
+                        </div>
+
+                        <!-- Adreça --> 
+                        <div class="form-group">
+                            <label for="adreca">Adreça</label>
+                            <input type="text" id="adreca" th:field="*{adreca}"
+                                   th:classappend="${#fields.hasErrors('adreca')} ? 'is-invalid'"
+                                   placeholder="p.ex. Carrer Major, 10, 08225 Terrassa"
+                                   maxlength="300"/>
+                            <div class="error-msg" th:if="${#fields.hasErrors('adreca')}">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                                     stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                </svg>
+                                <span th:errors="*{adreca}"></span>
+                            </div>
+                        </div>
+
+                        <!-- Telèfon -->
+                        <div class="form-group">
+                            <label for="telefon">Telèfon</label>
+                            <input type="text" id="telefon" th:field="*{telefon}"
+                                   th:classappend="${#fields.hasErrors('telefon')} ? 'is-invalid'"
+                                   placeholder="p.ex. +34 600 000 000"
+                                   maxlength="20"/>
+                            <div class="error-msg" th:if="${#fields.hasErrors('telefon')}">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                                     stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                </svg>
+                                <span th:errors="*{telefon}"></span>
+                            </div>
+                            <p class="form-hint">Camp opcional.</p>
+                        </div>
+                        <!--
+                            AVATAR ELIMINAT: la foto/avatar s'ha suprimit del formulari.
+                            A la llista de treballadors es mostra automàticament la primera lletra
+                            del nom com a avatar quan no hi ha imatge associada.
+                            En edició tampoc no apareix aquest camp.
+                        -->
+                    </div>
+
+                    <!-- ── Secció 2: Credencials ── -->
+                    <div class="form-section">
+                        <p class="form-section-title">Credencials d'accés</p>
+
+                        <!-- Email -->
+                        <div class="form-group">
+                            <label for="email">Correu electrònic <span class="required">*</span></label>
+                            <input type="email" id="email" th:field="*{email}"
+                                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                                   placeholder="p.ex. jordi.garcia@empresa.com" maxlength="200"/>
+                            <div class="error-msg" th:if="${#fields.hasErrors('email')}">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                                     stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                </svg>
+                                <span th:errors="*{email}"></span>
+                            </div>
+                            <p class="form-hint">S'usa per iniciar sessió (RF25).</p>
+                        </div>
+
+                        <!-- Contrasenya -->
+                        <div class="form-group">
+                            <label for="contrasenya">
+                                Contrasenya
+                                <span class="required" th:if="${usuari.id == null}">*</span>
+                            </label>
+                            <input type="password" id="contrasenya" th:field="*{contrasenya}"
+                                   th:classappend="${#fields.hasErrors('contrasenya')} ? 'is-invalid'"
+                                   placeholder="Mínim 8 caràcters"
+                                   autocomplete="new-password"/>
+                            <div class="error-msg" th:if="${#fields.hasErrors('contrasenya')}">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                                     stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                </svg>
+                                <span th:errors="*{contrasenya}"></span>
+                            </div>
+                            <p class="form-hint"
+                               th:text="${usuari.id != null}
+                               ? 'Deixa en blanc per conservar la contrasenya actual. Si poses una nova, ha de tenir mínim 8 caràcters.'
+                               : 'Obligatòria en crear l\'usuari. Mínim 8 caràcters. S\'emmagatzema xifrada.'">
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- ── Secció 3: Permisos ── -->
+                    <div class="form-section">
+                        <p class="form-section-title">Permisos i accés</p>
+
+                        <!--
+                            Toggle: esAdmin
+                            NOTA: NO afegim un <input type="hidden" name="_esAdmin"> explícit
+                            perquè Thymeleaf ja el genera automàticament amb th:field en checkboxes.
+                            Si s'afegís manualment, quedaria entre el checkbox i el span, trencant
+                            el selector CSS ~ i fent que el toggle quedés sempre en gris.
+                            th:field s'encarrega de tot: name, value="true", checked i el hidden _esAdmin.
+                        -->
+                        <div class="toggle-group" onclick="document.getElementById('esAdmin').click()">
+                            <div>
+                                <div class="toggle-label-text">Rol d'administrador</div>
+                                <div class="toggle-label-sub">
+                                    Accés complet al mòdul d'administració web
+                                </div>
+                            </div>
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="esAdmin" th:field="*{esAdmin}"
+                                       onclick="event.stopPropagation()"/>
+                                <span class="toggle-slider"></span>
+                            </div>
+                        </div>
+
+                        <!--
+                            AUTENTICACIÓ ELIMINADA: el toggle d'autenticacioActiva s'ha suprimit
+                            del formulari de creació i d'edició tal com s'ha sol·licitat.
+                        -->
+                    </div>
+
+                    <!-- Botons -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary"
+                                th:text="${accio == 'Crear'} ? 'Crear Treballador' : 'Desar Canvis'">
+                            Desar
+                        </button>
+                        <a th:href="@{/web/usuaris}" class="btn-secondary">
+                            Cancel·lar
+                        </a>
+                    </div>
+
+                </form>
+            </div>
+        </main>
+
+    </body>
 </html>

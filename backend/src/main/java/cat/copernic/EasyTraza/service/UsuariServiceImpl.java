@@ -3,7 +3,6 @@ package cat.copernic.EasyTraza.service;
 /**
  * @author bharr
  */
-
 import cat.copernic.EasyTraza.dto.UsuariDTO;
 import cat.copernic.EasyTraza.model.Usuari;
 import cat.copernic.EasyTraza.repository.UsuariRepository;
@@ -18,9 +17,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Implementació del servei d'usuaris.
- * Conté la lògica de negoci per a les operacions CRUD.
- * La contrasenya s'emmagatzema sempre hashejada amb BCrypt (RN63).
+ * Implementació del servei d'usuaris. Conté la lògica de negoci per a les
+ * operacions CRUD. La contrasenya s'emmagatzema sempre hashejada amb BCrypt
+ * (RN63).
  */
 @Service
 public class UsuariServiceImpl implements UsuariService {
@@ -33,7 +32,7 @@ public class UsuariServiceImpl implements UsuariService {
     /**
      * Constructor amb injecció de dependències.
      *
-     * @param repository      el repositori d'usuaris
+     * @param repository el repositori d'usuaris
      * @param passwordEncoder el codificador BCrypt de contrasenyes (RN63)
      */
     public UsuariServiceImpl(UsuariRepository repository, PasswordEncoder passwordEncoder) {
@@ -42,15 +41,15 @@ public class UsuariServiceImpl implements UsuariService {
     }
 
     /**
-     * Retorna tots els usuaris del sistema.
-     * La contrasenya no s'inclou al DTO retornat.
+     * Retorna tots els usuaris del sistema. La contrasenya no s'inclou al DTO
+     * retornat.
      *
      * @return llista de {@link UsuariDTO}
      */
     @Override
     public List<UsuariDTO> findAll() {
-        log.info("Obtenint tots els usuaris");
-        return repository.findAll().stream()
+        log.info("Obtenint tots els usuaris ordenats per nom");
+        return repository.findAllByOrderByNomAsc().stream()
                 .map(this::toDTO)
                 .collect(Collectors.toList());
     }
@@ -60,14 +59,15 @@ public class UsuariServiceImpl implements UsuariService {
      *
      * @param id l'identificador de l'usuari
      * @return el {@link UsuariDTO} corresponent (sense contrasenya)
-     * @throws EntityNotFoundException si no es troba cap usuari amb l'id indicat
+     * @throws EntityNotFoundException si no es troba cap usuari amb l'id
+     * indicat
      */
     @Override
     public UsuariDTO findById(Long id) {
         log.info("Cercant usuari amb id: {}", id);
         Usuari u = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Usuari no trobat amb id: " + id));
+                "Usuari no trobat amb id: " + id));
         return toDTO(u);
     }
 
@@ -76,7 +76,8 @@ public class UsuariServiceImpl implements UsuariService {
      *
      * @param dto les dades del nou usuari (contrasenya en text pla)
      * @return el {@link UsuariDTO} de l'usuari creat (sense contrasenya)
-     * @throws IllegalArgumentException si ja existeix un usuari amb el mateix NIF o email
+     * @throws IllegalArgumentException si ja existeix un usuari amb el mateix
+     * NIF o email
      */
     @Override
     public UsuariDTO create(UsuariDTO dto) {
@@ -98,22 +99,24 @@ public class UsuariServiceImpl implements UsuariService {
     }
 
     /**
-     * Actualitza les dades d'un usuari existent.
-     * Si la contrasenya del DTO ve buida, es conserva la contrasenya actual hashejada.
-     * Si ve informada, es torna a hashjar amb BCrypt (RN63).
+     * Actualitza les dades d'un usuari existent. Si la contrasenya del DTO ve
+     * buida, es conserva la contrasenya actual hashejada. Si ve informada, es
+     * torna a hashjar amb BCrypt (RN63).
      *
-     * @param id  l'identificador de l'usuari a actualitzar
+     * @param id l'identificador de l'usuari a actualitzar
      * @param dto les noves dades
      * @return el {@link UsuariDTO} actualitzat (sense contrasenya)
-     * @throws EntityNotFoundException  si no es troba cap usuari amb l'id indicat
-     * @throws IllegalArgumentException si el NIF o email ja pertanyen a un altre usuari
+     * @throws EntityNotFoundException si no es troba cap usuari amb l'id
+     * indicat
+     * @throws IllegalArgumentException si el NIF o email ja pertanyen a un
+     * altre usuari
      */
     @Override
     public UsuariDTO update(Long id, UsuariDTO dto) {
         log.info("Actualitzant usuari amb id: {}", id);
         Usuari existing = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Usuari no trobat amb id: " + id));
+                "Usuari no trobat amb id: " + id));
 
         if (repository.existsByNifAndIdNot(dto.getNif(), id)) {
             throw new IllegalArgumentException(
@@ -129,6 +132,7 @@ public class UsuariServiceImpl implements UsuariService {
         existing.setCognoms(dto.getCognoms());
         existing.setEmail(dto.getEmail());
         existing.setAdreca(dto.getAdreca());
+        existing.setTelefon(dto.getTelefon());
         existing.setAvatar(dto.getAvatar());
         existing.setEsAdmin(dto.isEsAdmin());
         existing.setAutenticacioActiva(dto.isAutenticacioActiva());
@@ -145,7 +149,8 @@ public class UsuariServiceImpl implements UsuariService {
      * Elimina un usuari per identificador.
      *
      * @param id l'identificador de l'usuari a eliminar
-     * @throws EntityNotFoundException si no es troba cap usuari amb l'id indicat
+     * @throws EntityNotFoundException si no es troba cap usuari amb l'id
+     * indicat
      */
     @Override
     public void delete(Long id) {
@@ -157,25 +162,27 @@ public class UsuariServiceImpl implements UsuariService {
     }
 
     /**
-     * Activa o desactiva l'autenticació d'un usuari sense modificar la resta de dades.
+     * Activa o desactiva l'autenticació d'un usuari sense modificar la resta de
+     * dades.
      *
-     * @param id     l'identificador de l'usuari
+     * @param id l'identificador de l'usuari
      * @param activa true per activar l'autenticació, false per desactivar-la
-     * @throws EntityNotFoundException si no es troba cap usuari amb l'id indicat
+     * @throws EntityNotFoundException si no es troba cap usuari amb l'id
+     * indicat
      */
     @Override
     public void toggleAutenticacio(Long id, boolean activa) {
         log.info("Canviant autenticació de l'usuari id: {} → {}", id, activa);
         Usuari u = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Usuari no trobat amb id: " + id));
+                "Usuari no trobat amb id: " + id));
         u.setAutenticacioActiva(activa);
         repository.save(u);
     }
 
     /**
-     * Converteix una entitat {@link Usuari} a {@link UsuariDTO}.
-     * La contrasenya no s'inclou al DTO per seguretat.
+     * Converteix una entitat {@link Usuari} a {@link UsuariDTO}. La contrasenya
+     * no s'inclou al DTO per seguretat.
      *
      * @param u l'entitat
      * @return el DTO
@@ -183,14 +190,14 @@ public class UsuariServiceImpl implements UsuariService {
     private UsuariDTO toDTO(Usuari u) {
         return new UsuariDTO(
                 u.getId(), u.getNif(), u.getNom(), u.getCognoms(),
-                u.getEmail(), null, u.getAdreca(), u.getAvatar(),
+                u.getEmail(), null, u.getAdreca(), u.getTelefon(), u.getAvatar(),
                 u.isEsAdmin(), u.isAutenticacioActiva()
         );
     }
 
     /**
-     * Converteix un {@link UsuariDTO} a entitat {@link Usuari}.
-     * La contrasenya NO es codifica aquí; es fa explícitament al servei.
+     * Converteix un {@link UsuariDTO} a entitat {@link Usuari}. La contrasenya
+     * NO es codifica aquí; es fa explícitament al servei.
      *
      * @param dto el DTO
      * @return l'entitat
@@ -198,7 +205,7 @@ public class UsuariServiceImpl implements UsuariService {
     private Usuari toEntity(UsuariDTO dto) {
         return new Usuari(
                 null, dto.getNif(), dto.getNom(), dto.getCognoms(),
-                dto.getEmail(), null, dto.getAdreca(), dto.getAvatar(),
+                dto.getEmail(), null, dto.getAdreca(), dto.getTelefon(), dto.getAvatar(),
                 dto.isEsAdmin(), dto.isAutenticacioActiva()
         );
     }

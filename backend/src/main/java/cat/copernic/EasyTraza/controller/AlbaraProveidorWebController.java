@@ -121,15 +121,17 @@ public class AlbaraProveidorWebController {
      *
      * @param dto les dades del formulari
      * @param bindingResult resultat de la validació
+     * @param fitxers
      * @param model el model Thymeleaf
      * @param redirectAttributes atributs per al redirect
      * @return redirect al llistat si tot és correcte, o torna al formulari si
      * hi ha errors
      */
-    @PostMapping
+    @PostMapping(consumes = {"multipart/form-data"})
     public String create(
             @Valid @ModelAttribute("albara") AlbaraProveidorDTO dto,
             BindingResult bindingResult,
+            @RequestParam(value = "fitxers", required = false) List<MultipartFile> fitxers,
             Model model,
             RedirectAttributes redirectAttributes) {
 
@@ -140,7 +142,7 @@ public class AlbaraProveidorWebController {
         }
 
         try {
-            AlbaraProveidorDTO creat = service.create(dto);
+            AlbaraProveidorDTO creat = service.create(dto, fitxers);
             redirectAttributes.addFlashAttribute("missatgeOk",
                     "Albarà #" + creat.getId() + " creat correctament.");
         } catch (EntityNotFoundException | IllegalArgumentException e) {
@@ -182,16 +184,18 @@ public class AlbaraProveidorWebController {
      * @param id l'identificador de l'albarà
      * @param dto les noves dades
      * @param bindingResult resultat de la validació
+     * @param fitxers
      * @param model el model Thymeleaf
      * @param redirectAttributes atributs per al redirect
      * @return redirect al llistat si tot és correcte, o torna al formulari si
      * hi ha errors
      */
-    @PostMapping("/{id}/editar")
+    @PostMapping(value = "/{id}/editar", consumes = {"multipart/form-data"})
     public String update(
             @PathVariable Long id,
             @Valid @ModelAttribute("albara") AlbaraProveidorDTO dto,
             BindingResult bindingResult,
+            @RequestParam(value = "fitxers", required = false) List<MultipartFile> fitxers,
             Model model,
             RedirectAttributes redirectAttributes) {
 
@@ -202,7 +206,7 @@ public class AlbaraProveidorWebController {
         }
 
         try {
-            service.update(id, dto);
+            service.update(id, dto, fitxers);
             redirectAttributes.addFlashAttribute("missatgeOk",
                     "Albarà #" + id + " actualitzat correctament.");
         } catch (EntityNotFoundException | IllegalArgumentException e) {

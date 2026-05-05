@@ -39,12 +39,12 @@ public class ProducteServiceImpl implements ProducteService {
      * @return llista de {@link ProducteDTO}
      */
     @Override
-    public List<ProducteDTO> findAll() {
-        log.info("Obtenint tots els productes");
-        return repository.findAll().stream()
-                .map(this::toDTO)
-                .collect(Collectors.toList());
-    }
+public List<ProducteDTO> findAll() {
+    log.info("Obtenint tots els productes ordenats per nom");
+    return repository.findAllByOrderByNomAsc().stream()
+            .map(this::toDTO)
+            .collect(Collectors.toList());
+}
 
     /**
      * Cerca un producte per identificador.

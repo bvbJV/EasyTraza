@@ -41,7 +41,8 @@ public class OcrService {
                 {
                   "idLot": "identificador del lot",
                   "nomMateriaPrimera": "nom de la matèria primera",
-                  "quantitat": 0.0
+                  "quantitat": 0.0,
+                  "unitats": "kg"
                 }
               ]
             }
