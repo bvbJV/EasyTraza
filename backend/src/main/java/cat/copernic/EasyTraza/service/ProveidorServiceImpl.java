@@ -41,7 +41,7 @@ public class ProveidorServiceImpl implements ProveidorService {
     @Override
     public List<ProveidorDTO> findAll() {
         log.info("Obtenint tots els proveïdors");
-        return repository.findAll().stream()
+        return repository.findAllByOrderByNomAsc().stream()
                 .map(this::toDTO)
                 .collect(Collectors.toList());
     }

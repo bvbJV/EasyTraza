@@ -5,6 +5,7 @@ package cat.copernic.EasyTraza.repository;
  */
 
 import cat.copernic.EasyTraza.model.Proveidor;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -22,4 +23,6 @@ public interface ProveidorRepository extends JpaRepository<Proveidor, Long> {
     boolean existsByCif(String cif);
 
     boolean existsByCifAndIdNot(String cif, Long id);
+    
+    List<Proveidor> findAllByOrderByNomAsc();
 }
