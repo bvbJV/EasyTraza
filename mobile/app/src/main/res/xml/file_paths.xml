@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!--
+        cache-path: carpeta cache de l'app (context.cacheDir).
+        Les fotos temporals es guarden aquí i s'esborren quan l'app neteja la cache.
+    -->
+    <cache-path
+        name="camera_temp"
+        path="images/" />
+</paths>

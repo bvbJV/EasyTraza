@@ -12,6 +12,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+
 /**
  * DTO per transferir les dades d'un albarà de proveïdor entre capes. Conté la
  * capçalera (data, proveïdor) i els lots rebuts.
@@ -25,6 +27,7 @@ public class AlbaraProveidorDTO {
      */
     @NotNull(message = "La data de recepció és obligatòria")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    @JsonFormat(pattern = "dd/MM/yyyy")
     private LocalDate dataRecepcio;
 
     /**
