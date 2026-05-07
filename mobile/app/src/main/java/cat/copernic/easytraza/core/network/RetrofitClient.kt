@@ -1,7 +1,6 @@
 package cat.copernic.easytraza.core.network
 
 import cat.copernic.easytraza.ip.data.repository.SettingsRepository
-import cat.copernic.easytraza.core.network.NetworkConstants
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
