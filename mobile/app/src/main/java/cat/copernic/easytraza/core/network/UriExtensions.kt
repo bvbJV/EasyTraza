@@ -16,7 +16,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
  */
 fun Uri.toMultipartPart(context: Context, partName: String = "imatge"): MultipartBody.Part {
     val bytes = context.contentResolver.openInputStream(this)!!.use { it.readBytes() }
-    val requestBody = bytes.toRequestBody("image/*".toMediaTypeOrNull())
+    val requestBody = bytes.toRequestBody("image/jpeg".toMediaTypeOrNull())
     val fileName = "imatge_${System.currentTimeMillis()}.jpg"
     return MultipartBody.Part.createFormData(partName, fileName, requestBody)
 }

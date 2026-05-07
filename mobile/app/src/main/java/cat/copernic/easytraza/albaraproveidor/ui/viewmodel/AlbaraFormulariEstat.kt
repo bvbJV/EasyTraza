@@ -8,7 +8,7 @@ package cat.copernic.easytraza.albaraproveidor.ui.viewmodel
  * @property quantitat quantitat en text per poder-la editar lliurement.
  * @property unitats unitats (editable).
  * @property materiaPrimeraId ID resolt a la BD, o null si no existeix.
- * @property materiaPrimeraNova true si la matèria primera no existeix a la BD.
+ * @property materiaPrimeraNova true si la matèria primera no existeix a la BD (només OCR).
  */
 data class LiniaFormulariEstat(
     val idLot: String = "",
@@ -21,14 +21,16 @@ data class LiniaFormulariEstat(
 
 /**
  * Estat editable de la capçalera i les línies del formulari d'albarà de proveïdor.
- * S'omple a partir del resultat OCR i l'usuari el pot modificar abans de desar.
+ * S'omple a partir del resultat OCR o bé es crea buit per a l'entrada manual.
  *
  * @property dataRecepcio data de recepció (editable).
  * @property nomProveidor nom del proveïdor (editable).
  * @property cifProveidor CIF del proveïdor (editable).
- * @property proveidorId ID resolt a la BD, o null si no existeix.
- * @property proveidorNou true si el proveïdor no existeix a la BD.
+ * @property proveidorId ID resolt a la BD, o null si no existeix o no s'ha introduït.
+ * @property proveidorNou true si el proveïdor no existeix a la BD (només OCR).
  * @property linies llista de línies editables.
+ * @property esManual true si el formulari s'ha creat per entrada manual (sense OCR).
+ *                    En aquest cas es mostren camps addicionals per introduir els IDs.
  */
 data class AlbaraFormulariEstat(
     val dataRecepcio: String = "",
@@ -36,5 +38,6 @@ data class AlbaraFormulariEstat(
     val cifProveidor: String = "",
     val proveidorId: Long? = null,
     val proveidorNou: Boolean = false,
-    val linies: List<LiniaFormulariEstat> = emptyList()
+    val linies: List<LiniaFormulariEstat> = emptyList(),
+    val esManual: Boolean = false
 )

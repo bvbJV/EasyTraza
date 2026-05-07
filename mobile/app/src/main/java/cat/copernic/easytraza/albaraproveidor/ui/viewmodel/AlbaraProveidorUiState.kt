@@ -8,7 +8,7 @@ sealed class AlbaraProveidorUiState {
     /** Estat inicial, sense cap operació en curs. */
     data object Idle : AlbaraProveidorUiState()
 
-    /** S'està processant la imatge amb OCR. */
+    /** S'està processant la imatge amb OCR o desant l'albarà. */
     data object Loading : AlbaraProveidorUiState()
 
     /**
@@ -18,6 +18,11 @@ sealed class AlbaraProveidorUiState {
      */
     data class Editing(val formulari: AlbaraFormulariEstat) : AlbaraProveidorUiState()
 
-    /** Error durant l'OCR o la comunicació amb el backend. */
+    /**
+     * Albarà desat correctament. [albaraId] és l'identificador assignat pel backend.
+     */
+    data class Desat(val albaraId: Long) : AlbaraProveidorUiState()
+
+    /** Error durant l'OCR, el desament o la comunicació amb el backend. */
     data class Error(val missatge: String) : AlbaraProveidorUiState()
 }

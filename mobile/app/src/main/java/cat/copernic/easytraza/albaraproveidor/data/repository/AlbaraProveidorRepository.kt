@@ -1,5 +1,7 @@
 package cat.copernic.easytraza.albaraproveidor.data.repository
 
+import cat.copernic.easytraza.albaraproveidor.model.AlbaraCreatRespostaDto
+import cat.copernic.easytraza.albaraproveidor.model.AlbaraDesarRequestDto
 import cat.copernic.easytraza.albaraproveidor.model.OcrRespostaDto
 import okhttp3.MultipartBody
 
@@ -15,4 +17,12 @@ interface AlbaraProveidorRepository {
      * @return [Result] amb l'[OcrRespostaDto] en cas d'èxit, o l'excepció en cas d'error.
      */
     suspend fun processarOcr(imatge: MultipartBody.Part): Result<OcrRespostaDto>
+
+    /**
+     * Envia les dades de l'albarà al backend per desar-lo.
+     *
+     * @param request DTO amb les dades de l'albarà.
+     * @return [Result] amb l'[AlbaraCreatRespostaDto] en cas d'èxit.
+     */
+    suspend fun desarAlbara(request: AlbaraDesarRequestDto): Result<AlbaraCreatRespostaDto>
 }

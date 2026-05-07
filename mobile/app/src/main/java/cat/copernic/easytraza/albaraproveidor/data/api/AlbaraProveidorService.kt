@@ -1,8 +1,11 @@
 package cat.copernic.easytraza.albaraproveidor.data.api
 
+import cat.copernic.easytraza.albaraproveidor.model.AlbaraCreatRespostaDto
+import cat.copernic.easytraza.albaraproveidor.model.AlbaraDesarRequestDto
 import cat.copernic.easytraza.albaraproveidor.model.OcrRespostaDto
 import okhttp3.MultipartBody
 import retrofit2.Response
+import retrofit2.http.Body
 import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
@@ -35,4 +38,20 @@ interface AlbaraProveidorApiService {
     suspend fun processarOcr(
         @Part imatge: MultipartBody.Part
     ): Response<OcrRespostaDto>
+
+    /**
+     * Envia les dades d'un albarà revisat per desar-lo al backend.
+     *
+     * ### Codis de resposta HTTP esperats
+     * - `201 Created` — albarà creat correctament.
+     * - `400 Bad Request` — proveïdor o matèria primera no existents.
+     * - `500 Internal Server Error` — error inesperat.
+     *
+     * @param request DTO amb les dades de l'albarà.
+     * @return [Response] amb l'[AlbaraCreatRespostaDto] creat.
+     */
+    @POST("albara-proveidor")
+    suspend fun desarAlbara(
+        @Body request: AlbaraDesarRequestDto
+    ): Response<AlbaraCreatRespostaDto>
 }

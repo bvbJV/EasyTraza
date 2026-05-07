@@ -9,6 +9,7 @@ import java.security.cert.X509Certificate
 import javax.net.ssl.SSLContext
 import javax.net.ssl.TrustManager
 import javax.net.ssl.X509TrustManager
+import java.util.concurrent.TimeUnit
 
 /**
  * Objecte singleton que crea i proporciona la instància de Retrofit.
@@ -40,6 +41,12 @@ object RetrofitClient {
         return OkHttpClient.Builder()
             .addInterceptor(DynamicUrlInterceptor(settingsRepository))  // RF15
             .addInterceptor(logging)
+
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(120, TimeUnit.SECONDS)
+            .writeTimeout(120, TimeUnit.SECONDS)
+            .callTimeout(120, TimeUnit.SECONDS)
+
             .sslSocketFactory(sslContext.socketFactory, trustAllCerts[0] as X509TrustManager)
             .hostnameVerifier { _, _ -> true }  // accepta qualsevol host
             .build()
