@@ -11,6 +11,8 @@ import cat.copernic.easytraza.albaraproveidor.model.OcrRespostaDto
 import cat.copernic.easytraza.albaraproveidor.model.ProcessarOcrUseCase
 import cat.copernic.easytraza.core.network.RetrofitClient
 import cat.copernic.easytraza.ip.data.repository.SettingsRepository
+import cat.copernic.easytraza.model.MaterialPrimeraResumDto
+import cat.copernic.easytraza.model.ProviderResumDto
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,7 +21,8 @@ import okhttp3.MultipartBody
 
 /**
  * ViewModel de la pantalla d'albarà de proveïdor.
- * Gestiona l'OCR, l'entrada manual, l'edició dels camps i el desament al backend.
+ * Gestiona la càrrega dels catàlegs (proveïdors i matèries primeres),
+ * l'OCR, l'entrada manual, l'edició dels camps i el desament al backend.
  *
  * @param settingsRepository repositori per obtenir la IP del servidor.
  */
@@ -37,18 +40,60 @@ class AlbaraProveidorViewModel(
     private val processarOcrUseCase by lazy { ProcessarOcrUseCase(repositori) }
     private val desarAlbaraUseCase by lazy { DesarAlbaraUseCase(repositori) }
 
-    private val _uiState = MutableStateFlow<AlbaraProveidorUiState>(AlbaraProveidorUiState.Idle)
+    private val _uiState = MutableStateFlow<AlbaraProveidorUiState>(
+        AlbaraProveidorUiState.Loading("Carregant catàleg...")
+    )
     val uiState: StateFlow<AlbaraProveidorUiState> = _uiState.asStateFlow()
+
+    /** Llista de proveïdors carregada del backend per als desplegables. */
+    private val _proveidors = MutableStateFlow<List<ProviderResumDto>>(emptyList())
+    val proveidors: StateFlow<List<ProviderResumDto>> = _proveidors.asStateFlow()
+
+    /** Llista de matèries primeres carregada del backend per als desplegables. */
+    private val _materiesPrimeres = MutableStateFlow<List<MaterialPrimeraResumDto>>(emptyList())
+    val materiesPrimeres: StateFlow<List<MaterialPrimeraResumDto>> = _materiesPrimeres.asStateFlow()
+
+    init {
+        carregarCataleg()
+    }
+
+    // ── Catàleg ───────────────────────────────────────────────────────────────
+
+    /**
+     * Carrega en paral·lel els catàlegs de proveïdors i matèries primeres.
+     * Un cop finalitzada la càrrega, passa a l'estat [AlbaraProveidorUiState.Idle].
+     * En cas d'error mostra [AlbaraProveidorUiState.Error].
+     */
+    private fun carregarCataleg() {
+        viewModelScope.launch {
+            _uiState.value = AlbaraProveidorUiState.Loading("Carregant catàleg...")
+            val resProveidors = repositori.obtenirProveidors()
+            val resMp = repositori.obtenirMateriesPrimeres()
+
+            if (resProveidors.isFailure || resMp.isFailure) {
+                val msg = resProveidors.exceptionOrNull()?.message
+                    ?: resMp.exceptionOrNull()?.message
+                    ?: "Error carregant el catàleg"
+                _uiState.value = AlbaraProveidorUiState.Error(msg)
+                return@launch
+            }
+
+            _proveidors.value = resProveidors.getOrDefault(emptyList())
+            _materiesPrimeres.value = resMp.getOrDefault(emptyList())
+            _uiState.value = AlbaraProveidorUiState.Idle
+        }
+    }
 
     // ── OCR ──────────────────────────────────────────────────────────────────
 
     /**
      * Envia la [imatge] al backend per processar-la amb OCR.
-     * En cas d'èxit passa a [AlbaraProveidorUiState.Editing] amb les dades prefomplides.
+     * En cas d'èxit passa a [AlbaraProveidorUiState.Editing] preseleccionant
+     * el proveïdor i les matèries primeres resoltes per l'OCR.
      */
     fun processarOcr(imatge: MultipartBody.Part) {
         viewModelScope.launch {
-            _uiState.value = AlbaraProveidorUiState.Loading
+            _uiState.value = AlbaraProveidorUiState.Loading("Analitzant foto...")
             processarOcrUseCase(imatge).fold(
                 onSuccess = { _uiState.value = AlbaraProveidorUiState.Editing(it.aFormulari()) },
                 onFailure = { _uiState.value = AlbaraProveidorUiState.Error(it.message ?: "Error desconegut") }
@@ -60,7 +105,6 @@ class AlbaraProveidorViewModel(
 
     /**
      * Inicia l'entrada manual creant un formulari buit amb una línia per defecte.
-     * Passa directament a [AlbaraProveidorUiState.Editing] sense passar per OCR.
      */
     fun iniciarEntradaManual() {
         _uiState.value = AlbaraProveidorUiState.Editing(
@@ -71,26 +115,18 @@ class AlbaraProveidorViewModel(
         )
     }
 
-    /**
-     * Afegeix una nova línia buida al formulari.
-     * Només actua si l'estat actual és [AlbaraProveidorUiState.Editing].
-     */
+    /** Afegeix una nova línia buida al formulari. */
     fun afegirLinia() = editarFormulari { formulari ->
         formulari.copy(linies = formulari.linies + LiniaFormulariEstat())
     }
 
     /**
-     * Elimina la línia de l'índex [index] del formulari.
-     * No elimina si només queda una línia (mínim d'una línia obligatòria).
-     *
-     * @param index índex de la línia a eliminar.
+     * Elimina la línia de l'índex [index]. No elimina si és l'única línia.
      */
     fun eliminarLinia(index: Int) = editarFormulari { formulari ->
         if (formulari.linies.size > 1) {
             formulari.copy(linies = formulari.linies.toMutableList().also { it.removeAt(index) })
-        } else {
-            formulari
-        }
+        } else formulari
     }
 
     // ── Edició del formulari ──────────────────────────────────────────────────
@@ -98,28 +134,31 @@ class AlbaraProveidorViewModel(
     /** Actualitza el camp [dataRecepcio] del formulari. */
     fun onDataRecepcioCanviada(valor: String) = editarFormulari { it.copy(dataRecepcio = valor) }
 
-    /** Actualitza el camp [nomProveidor] del formulari. */
-    fun onNomProveidorCanviat(valor: String) = editarFormulari { it.copy(nomProveidor = valor) }
-
-    /** Actualitza el camp [cifProveidor] del formulari. */
-    fun onCifProveidorCanviat(valor: String) = editarFormulari { it.copy(cifProveidor = valor) }
-
     /**
-     * Actualitza l'ID del proveïdor introduït manualment.
-     * Parseja el text a [Long] i actualitza [AlbaraFormulariEstat.proveidorId].
-     * Si el text no és un número vàlid, estableix `proveidorId` a null.
-     *
-     * @param valor text introduït per l'usuari.
+     * Actualitza el proveïdor seleccionat al desplegable.
+     * Elimina automàticament el flag [AlbaraFormulariEstat.proveidorNou].
      */
-    fun onProveidorIdManualCanviat(valor: String) = editarFormulari {
-        it.copy(proveidorId = valor.toLongOrNull())
+    fun onProveidorSeleccionat(id: Long) = editarFormulari {
+        it.copy(proveidorId = id, proveidorNou = false)
     }
 
     /**
-     * Actualitza un camp d'una línia concreta identificada per [index].
+     * Actualitza la matèria primera seleccionada al desplegable d'una línia.
+     * Elimina automàticament el flag [LiniaFormulariEstat.materiaPrimeraNova].
      *
      * @param index índex de la línia a modificar.
-     * @param transformacio funció que produeix la nova [LiniaFormulariEstat].
+     * @param id    ID de la matèria primera seleccionada.
+     */
+    fun onMpSeleccionada(index: Int, id: Long) = editarFormulari { formulari ->
+        formulari.copy(
+            linies = formulari.linies.toMutableList().also { llista ->
+                llista[index] = llista[index].copy(materiaPrimeraId = id, materiaPrimeraNova = false)
+            }
+        )
+    }
+
+    /**
+     * Actualitza un camp genèric d'una línia concreta.
      */
     fun onLiniaCanviada(index: Int, transformacio: (LiniaFormulariEstat) -> LiniaFormulariEstat) =
         editarFormulari { formulari ->
@@ -128,23 +167,11 @@ class AlbaraProveidorViewModel(
             )
         }
 
-    /**
-     * Actualitza l'ID de la matèria primera d'una línia concreta (entrada manual).
-     * Parseja el text a [Long] i actualitza [LiniaFormulariEstat.materiaPrimeraId].
-     *
-     * @param index índex de la línia a modificar.
-     * @param valor text introduït per l'usuari.
-     */
-    fun onLiniaIdMpManualCanviada(index: Int, valor: String) =
-        onLiniaCanviada(index) { l -> l.copy(materiaPrimeraId = valor.toLongOrNull()) }
-
     // ── Desament ─────────────────────────────────────────────────────────────
 
     /**
-     * Desa l'albarà al backend amb les dades actuals del formulari.
-     * Només actua si l'estat és [AlbaraProveidorUiState.Editing] i no hi ha
-     * entitats noves (proveïdor o matèries primeres inexistents).
-     * En cas d'èxit passa a [AlbaraProveidorUiState.Desat].
+     * Desa l'albarà al backend. Comprova que el proveïdor i totes les MP
+     * estiguin seleccionades abans d'enviar.
      */
     fun desarAlbara() {
         val estat = _uiState.value as? AlbaraProveidorUiState.Editing ?: return
@@ -152,13 +179,13 @@ class AlbaraProveidorViewModel(
 
         val request = formulari.aRequest() ?: run {
             _uiState.value = AlbaraProveidorUiState.Error(
-                "No es pot desar: el proveïdor o alguna matèria primera no existeix a la BD."
+                "Selecciona el proveïdor i totes les matèries primeres abans de desar."
             )
             return
         }
 
         viewModelScope.launch {
-            _uiState.value = AlbaraProveidorUiState.Loading
+            _uiState.value = AlbaraProveidorUiState.Loading("Desant albarà...")
             desarAlbaraUseCase(request).fold(
                 onSuccess = { _uiState.value = AlbaraProveidorUiState.Desat(it.id) },
                 onFailure = { _uiState.value = AlbaraProveidorUiState.Error(it.message ?: "Error en desar") }
@@ -168,7 +195,7 @@ class AlbaraProveidorViewModel(
 
     // ── Reset ─────────────────────────────────────────────────────────────────
 
-    /** Torna l'estat a [AlbaraProveidorUiState.Idle]. */
+    /** Torna a l'estat [AlbaraProveidorUiState.Idle] (sense recarregar el catàleg). */
     fun resetState() {
         _uiState.value = AlbaraProveidorUiState.Idle
     }
@@ -187,36 +214,37 @@ class AlbaraProveidorViewModel(
 
 /**
  * Converteix el [OcrRespostaDto] en un [AlbaraFormulariEstat] editable.
- * El formulari resultant té [AlbaraFormulariEstat.esManual] a false.
+ * L'ID del proveïdor i de cada MP ja venen resolts pel backend (o null si no existeixen).
  */
 private fun OcrRespostaDto.aFormulari() = AlbaraFormulariEstat(
     dataRecepcio = dataRecepcio ?: "",
-    nomProveidor = nomProveidor ?: "",
-    cifProveidor = cifProveidor ?: "",
     proveidorId = proveidorId,
     proveidorNou = proveidorNou,
+    // Construïm el nom per al banner combinant CIF i nom si existeixen
+    nomProveidorOcr = listOfNotNull(cifProveidor, nomProveidor)
+        .joinToString(" — ")
+        .ifBlank { "Proveïdor desconegut" },
     esManual = false,
     linies = linies.map { l ->
         LiniaFormulariEstat(
             idLot = l.idLot ?: "",
-            nomMateriaPrimera = l.nomMateriaPrimera ?: "",
+            materiaPrimeraId = l.materiaPrimeraId,
             quantitat = l.quantitat?.toString() ?: "",
             unitats = l.unitats ?: "",
-            materiaPrimeraId = l.materiaPrimeraId,
-            materiaPrimeraNova = l.materiaPrimeraNova
+            materiaPrimeraNova = l.materiaPrimeraNova,
+            // Nom per al banner, només rellevant si materiaPrimeraNova = true
+            nomMateriaPrimeraOcr = l.nomMateriaPrimera ?: ""
         )
     }
 )
 
 /**
- * Converteix l'[AlbaraFormulariEstat] en un [AlbaraDesarRequestDto] per enviar
- * al backend. Retorna `null` si el proveïdor o alguna línia té entitats noves
- * (és a dir, no existeixen a la BD i no tenen ID vàlid).
- * Funciona tant per a formularis OCR com per a entrada manual.
+ * Converteix l'[AlbaraFormulariEstat] en un [AlbaraDesarRequestDto].
+ * Retorna null si falta el proveïdor o alguna MP.
  */
 private fun AlbaraFormulariEstat.aRequest(): AlbaraDesarRequestDto? {
-    if (proveidorNou || proveidorId == null) return null
-    if (linies.any { it.materiaPrimeraNova || it.materiaPrimeraId == null }) return null
+    if (proveidorId == null) return null
+    if (linies.any { it.materiaPrimeraId == null }) return null
     return AlbaraDesarRequestDto(
         dataRecepcio = dataRecepcio,
         proveidorId = proveidorId,

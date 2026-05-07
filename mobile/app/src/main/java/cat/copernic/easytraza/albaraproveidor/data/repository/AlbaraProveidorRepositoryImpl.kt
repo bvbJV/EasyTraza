@@ -3,6 +3,8 @@ package cat.copernic.easytraza.albaraproveidor.data.repository
 import cat.copernic.easytraza.albaraproveidor.data.api.AlbaraProveidorApiService
 import cat.copernic.easytraza.albaraproveidor.model.AlbaraDesarRequestDto
 import cat.copernic.easytraza.albaraproveidor.model.OcrRespostaDto
+import cat.copernic.easytraza.model.ProviderResumDto
+import cat.copernic.easytraza.model.MaterialPrimeraResumDto
 import okhttp3.MultipartBody
 import cat.copernic.easytraza.albaraproveidor.model.AlbaraCreatRespostaDto
 
@@ -39,6 +41,32 @@ class AlbaraProveidorRepositoryImpl(
     override suspend fun desarAlbara(request: AlbaraDesarRequestDto): Result<AlbaraCreatRespostaDto> {
         return try {
             val response = apiService.desarAlbara(request)
+            if (response.isSuccessful && response.body() != null) {
+                Result.success(response.body()!!)
+            } else {
+                Result.failure(Exception("Error del servidor (${response.code()})"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun obtenirProveidors(): Result<List<ProviderResumDto>> {
+        return try {
+            val response = apiService.obtenirProveidors()
+            if (response.isSuccessful && response.body() != null) {
+                Result.success(response.body()!!)
+            } else {
+                Result.failure(Exception("Error del servidor (${response.code()})"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun obtenirMateriesPrimeres(): Result<List<MaterialPrimeraResumDto>> {
+        return try {
+            val response = apiService.obtenirMateriesPrimeres()
             if (response.isSuccessful && response.body() != null) {
                 Result.success(response.body()!!)
             } else {

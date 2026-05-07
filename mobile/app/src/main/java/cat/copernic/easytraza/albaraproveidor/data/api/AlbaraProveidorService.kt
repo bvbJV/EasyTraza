@@ -3,9 +3,12 @@ package cat.copernic.easytraza.albaraproveidor.data.api
 import cat.copernic.easytraza.albaraproveidor.model.AlbaraCreatRespostaDto
 import cat.copernic.easytraza.albaraproveidor.model.AlbaraDesarRequestDto
 import cat.copernic.easytraza.albaraproveidor.model.OcrRespostaDto
+import cat.copernic.easytraza.model.MaterialPrimeraResumDto
+import cat.copernic.easytraza.model.ProviderResumDto
 import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
@@ -54,4 +57,13 @@ interface AlbaraProveidorApiService {
     suspend fun desarAlbara(
         @Body request: AlbaraDesarRequestDto
     ): Response<AlbaraCreatRespostaDto>
+
+    /** Obté la llista de proveïdors per al desplegable. */
+    @GET("albara-proveidor/proveidors")
+    suspend fun obtenirProveidors(): Response<List<ProviderResumDto>>
+
+    /** Obté la llista de matèries primeres per al desplegable. */
+    @GET("albara-proveidor/materies-primeres")
+    suspend fun obtenirMateriesPrimeres(): Response<List<MaterialPrimeraResumDto>>
+
 }
