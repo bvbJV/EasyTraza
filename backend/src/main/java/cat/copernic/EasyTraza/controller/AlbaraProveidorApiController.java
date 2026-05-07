@@ -24,19 +24,30 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import cat.copernic.EasyTraza.dto.AlbaraProveidorDTO;
+import cat.copernic.EasyTraza.dto.MateriaPrimeraDTO;
+import cat.copernic.EasyTraza.dto.ProveidorDTO;
+import cat.copernic.EasyTraza.service.AlbaraProveidorService;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.RequestBody;
+
 /**
  * Controlador REST per al client mòbil Android.
  *
- * <p>Exposa el endpoint {@code POST /api/albara-proveidor/ocr} que permet al mòbil
+ * <p>
+ * Exposa el endpoint {@code POST /api/albara-proveidor/ocr} que permet al mòbil
  * enviar la fotografia d'un albarà de proveïdor i obtenir les dades extretes
  * per Google Gemini, enriquides amb la resolució de proveïdor i matèries
  * primeres contra la base de dades.</p>
  *
- * <p>A diferència del controlador web Thymeleaf (que opera sota
+ * <p>
+ * A diferència del controlador web Thymeleaf (que opera sota
  * {@code /web/albara-proveidor}), aquest controlador retorna exclusivament JSON
- * tipat amb {@link OcrRespostaDTO} i no modifica cap entitat de la BD:
- * si el proveïdor o una matèria primera no existeixen, ho informa al mòbil
- * mitjançant els camps {@code proveidorNou} i {@code materiaPrimeraNova}.</p>
+ * tipat amb {@link OcrRespostaDTO} i no modifica cap entitat de la BD: si el
+ * proveïdor o una matèria primera no existeixen, ho informa al mòbil mitjançant
+ * els camps {@code proveidorNou} i {@code materiaPrimeraNova}.</p>
  *
  * @author bharr
  * @see OcrService
@@ -49,58 +60,72 @@ public class AlbaraProveidorApiController {
     private static final Logger log = LoggerFactory.getLogger(AlbaraProveidorApiController.class);
 
     /**
-     * Instància compartida d'ObjectMapper per al parseig del JSON brut de Gemini.
-     * Thread-safe un cop configurada.
+     * Instància compartida d'ObjectMapper per al parseig del JSON brut de
+     * Gemini. Thread-safe un cop configurada.
      */
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private final OcrService ocrService;
     private final ProveidorRepository proveidorRepository;
     private final MateriaPrimeraRepository materiaPrimeraRepository;
+    private final AlbaraProveidorService albaraProveidorService;
 
     /**
      * Constructor amb injecció de dependències.
      *
-     * @param ocrService               servei d'OCR que crida Google Gemini
-     * @param proveidorRepository      repositori de proveïdors per a la resolució
-     * @param materiaPrimeraRepository repositori de matèries primeres per a la resolució
+     * @param ocrService servei d'OCR que crida Google Gemini
+     * @param proveidorRepository repositori de proveïdors per a la resolució
+     * @param materiaPrimeraRepository repositori de matèries primeres per a la
+     * resolució
+     * @param albaraProveidorService servei de negoci per crear i gestionar
+     * albarans
      */
     public AlbaraProveidorApiController(OcrService ocrService,
-                                        ProveidorRepository proveidorRepository,
-                                        MateriaPrimeraRepository materiaPrimeraRepository) {
+            ProveidorRepository proveidorRepository,
+            MateriaPrimeraRepository materiaPrimeraRepository,
+            AlbaraProveidorService albaraProveidorService) {
         this.ocrService = ocrService;
         this.proveidorRepository = proveidorRepository;
         this.materiaPrimeraRepository = materiaPrimeraRepository;
+        this.albaraProveidorService = albaraProveidorService;
     }
 
     // ── Endpoint ──────────────────────────────────────────────────────────────
-
     /**
      * Analitza la imatge d'un albarà de proveïdor amb OCR via Google Gemini i
      * retorna les dades extretes enriquides amb la resolució de BD.
      *
-     * <p>Flux:</p>
+     * <p>
+     * Flux:</p>
      * <ol>
-     *   <li>Rep la imatge com a {@code multipart/form-data} amb el camp {@code imatge}.</li>
-     *   <li>Delega l'extracció a {@link OcrService#analitzarAlbara(MultipartFile)}.</li>
-     *   <li>Neteja possibles fences de Markdown del JSON retornat per Gemini.</li>
-     *   <li>Parseja el JSON i resol el proveïdor (per CIF o per nom).</li>
-     *   <li>Resol cada matèria primera de les línies (per nom).</li>
-     *   <li>Retorna un {@link OcrRespostaDTO} tipat amb els flags {@code proveidorNou}
-     *       i {@code materiaPrimeraNova} si alguna entitat no existeix a la BD.</li>
+     * <li>Rep la imatge com a {@code multipart/form-data} amb el camp
+     * {@code imatge}.</li>
+     * <li>Delega l'extracció a
+     * {@link OcrService#analitzarAlbara(MultipartFile)}.</li>
+     * <li>Neteja possibles fences de Markdown del JSON retornat per
+     * Gemini.</li>
+     * <li>Parseja el JSON i resol el proveïdor (per CIF o per nom).</li>
+     * <li>Resol cada matèria primera de les línies (per nom).</li>
+     * <li>Retorna un {@link OcrRespostaDTO} tipat amb els flags
+     * {@code proveidorNou} i {@code materiaPrimeraNova} si alguna entitat no
+     * existeix a la BD.</li>
      * </ol>
      *
-     * <p>Codis de resposta HTTP:</p>
+     * <p>
+     * Codis de resposta HTTP:</p>
      * <ul>
-     *   <li>{@code 200 OK} — extracció correcta; el mòbil pot mostrar el formulari
-     *       prefomplert i comprovar els flags d'entitats noves.</li>
-     *   <li>{@code 400 Bad Request} — imatge buida o clau API de Gemini no configurada.</li>
-     *   <li>{@code 500 Internal Server Error} — error inesperat durant l'OCR.</li>
+     * <li>{@code 200 OK} — extracció correcta; el mòbil pot mostrar el
+     * formulari prefomplert i comprovar els flags d'entitats noves.</li>
+     * <li>{@code 400 Bad Request} — imatge buida o clau API de Gemini no
+     * configurada.</li>
+     * <li>{@code 500 Internal Server Error} — error inesperat durant
+     * l'OCR.</li>
      * </ul>
      *
-     * @param imatge fitxer d'imatge de l'albarà (JPEG, PNG, etc.) enviat pel mòbil
-     * @return {@link ResponseEntity} amb l'{@link OcrRespostaDTO} en cas d'èxit,
-     *         o codi d'error HTTP sense cos
+     * @param imatge fitxer d'imatge de l'albarà (JPEG, PNG, etc.) enviat pel
+     * mòbil
+     * @return {@link ResponseEntity} amb l'{@link OcrRespostaDTO} en cas
+     * d'èxit, o codi d'error HTTP sense cos
      */
     @PostMapping(value = "/ocr", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<OcrRespostaDTO> ocr(
@@ -126,7 +151,8 @@ public class AlbaraProveidorApiController {
 
             // 3. Parsegem el JSON brut a un Map per extreure els camps
             Map<String, Object> raw = OBJECT_MAPPER.readValue(
-                    jsonNet, new TypeReference<>() {});
+                    jsonNet, new TypeReference<>() {
+            });
 
             // 4. Construïm la capçalera del DTO
             OcrRespostaDTO resposta = new OcrRespostaDTO();
@@ -150,8 +176,8 @@ public class AlbaraProveidorApiController {
 
             // 6. Resolem la matèria primera de cada línia (sense crear)
             @SuppressWarnings("unchecked")
-            List<Map<String, Object>> liniesRaw =
-                    (List<Map<String, Object>>) raw.get("linies");
+            List<Map<String, Object>> liniesRaw
+                    = (List<Map<String, Object>>) raw.get("linies");
 
             List<OcrLiniaRespostaDTO> linies = new ArrayList<>();
             if (liniesRaw != null) {
@@ -176,15 +202,14 @@ public class AlbaraProveidorApiController {
     }
 
     // ── Mètodes privats d'ajuda ───────────────────────────────────────────────
-
     /**
-     * Construeix un {@link OcrLiniaRespostaDTO} a partir del mapa brut d'una línia
-     * retornat per Gemini, resolent la matèria primera contra la BD.
+     * Construeix un {@link OcrLiniaRespostaDTO} a partir del mapa brut d'una
+     * línia retornat per Gemini, resolent la matèria primera contra la BD.
      *
-     * @param liniaRaw mapa amb les claus {@code idLot}, {@code nomMateriaPrimera},
-     *                 {@code quantitat} i {@code unitats}
+     * @param liniaRaw mapa amb les claus {@code idLot},
+     * {@code nomMateriaPrimera}, {@code quantitat} i {@code unitats}
      * @return el DTO de la línia enriquit amb {@code materiaPrimeraId} i
-     *         {@code materiaPrimeraNova}
+     * {@code materiaPrimeraNova}
      */
     private OcrLiniaRespostaDTO construirLinia(Map<String, Object> liniaRaw) {
         OcrLiniaRespostaDTO linia = new OcrLiniaRespostaDTO();
@@ -218,12 +243,15 @@ public class AlbaraProveidorApiController {
      * Cerca un proveïdor existent per CIF (exacte, insensible a majúscules) o,
      * si no es troba, per nom (cerca bidireccional insensible a majúscules).
      *
-     * <p>No crea cap entitat nova. Si cap cerca és fructífera, retorna
-     * {@code null} perquè el caller pugui activar el flag {@code proveidorNou}.</p>
+     * <p>
+     * No crea cap entitat nova. Si cap cerca és fructífera, retorna
+     * {@code null} perquè el caller pugui activar el flag
+     * {@code proveidorNou}.</p>
      *
      * @param cif el CIF extret per l'OCR; pot ser {@code null} o buit
      * @param nom el nom extret per l'OCR; pot ser {@code null} o buit
-     * @return el {@link Proveidor} trobat, o {@code null} si no existeix a la BD
+     * @return el {@link Proveidor} trobat, o {@code null} si no existeix a la
+     * BD
      */
     private Proveidor resoldreProveidor(String cif, String nom) {
         // Cerca per CIF (prioritat màxima: identifica de forma unívoca)
@@ -248,14 +276,17 @@ public class AlbaraProveidorApiController {
     }
 
     /**
-     * Cerca una matèria primera existent per nom (cerca bidireccional insensible
-     * a majúscules).
+     * Cerca una matèria primera existent per nom (cerca bidireccional
+     * insensible a majúscules).
      *
-     * <p>No crea cap entitat nova. Si no es troba cap coincidència, retorna
-     * {@code null} perquè el caller pugui activar el flag {@code materiaPrimeraNova}.</p>
+     * <p>
+     * No crea cap entitat nova. Si no es troba cap coincidència, retorna
+     * {@code null} perquè el caller pugui activar el flag
+     * {@code materiaPrimeraNova}.</p>
      *
      * @param nom el nom extret per l'OCR; pot ser {@code null} o buit
-     * @return la {@link MateriaPrimera} trobada, o {@code null} si no existeix a la BD
+     * @return la {@link MateriaPrimera} trobada, o {@code null} si no existeix
+     * a la BD
      */
     private MateriaPrimera resoldreMateriaPrimera(String nom) {
         if (nom == null || nom.isBlank()) {
@@ -269,5 +300,69 @@ public class AlbaraProveidorApiController {
                 })
                 .findFirst()
                 .orElse(null);
+    }
+
+    /**
+     * Crea un nou albarà de proveïdor a partir de les dades revisades pel mòbil
+     * després de l'OCR (o d'entrada manual).
+     *
+     * <p>
+     * El proveïdor i totes les matèries primeres han d'existir prèviament a la
+     * BD. En cas contrari, retorna {@code 400 Bad Request}.</p>
+     *
+     * <p>
+     * Codis de resposta HTTP:</p>
+     * <ul>
+     * <li>{@code 201 Created} — albarà creat correctament.</li>
+     * <li>{@code 400 Bad Request} — dades invàlides o entitats no
+     * trobades.</li>
+     * <li>{@code 500 Internal Server Error} — error inesperat.</li>
+     * </ul>
+     *
+     * @param dto dades de l'albarà a crear
+     * @return {@link ResponseEntity} amb l'{@link AlbaraProveidorDTO} creat
+     */
+    @PostMapping(value = "", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<AlbaraProveidorDTO> crear(
+            @RequestBody @Valid AlbaraProveidorDTO dto) {
+        try {
+            AlbaraProveidorDTO creat = albaraProveidorService.create(dto, null);
+            log.info("Albarà creat via API mòbil → id={}", creat.getId());
+            return ResponseEntity.status(HttpStatus.CREATED).body(creat);
+        } catch (EntityNotFoundException e) {
+            log.warn("Crear albarà API: entitat no trobada — {}", e.getMessage());
+            return ResponseEntity.badRequest().build();
+        } catch (Exception e) {
+            log.error("Crear albarà API: error inesperat — {}", e.getMessage(), e);
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    /**
+     * Retorna la llista de tots els proveïdors (id, cif, nom) per als
+     * desplegables del mòbil.
+     *
+     * @return llista de {@link ProveidorDTO}
+     */
+    @GetMapping("/proveidors")
+    public ResponseEntity<List<ProveidorDTO>> llistarProveidors() {
+        List<ProveidorDTO> llista = proveidorRepository.findAll().stream()
+                .map(p -> new ProveidorDTO(p.getId(), p.getCif(), p.getNom(), p.getAdreca(), p.getRegistreSanitari()))
+                .toList();
+        return ResponseEntity.ok(llista);
+    }
+
+    /**
+     * Retorna la llista de totes les matèries primeres (id, nom) per als
+     * desplegables del mòbil.
+     *
+     * @return llista de {@link MateriaPrimeraDTO}
+     */
+    @GetMapping("/materies-primeres")
+    public ResponseEntity<List<MateriaPrimeraDTO>> llistarMateriesPrimeres() {
+        List<MateriaPrimeraDTO> llista = materiaPrimeraRepository.findAll().stream()
+                .map(mp -> new MateriaPrimeraDTO(mp.getId(), mp.getNom(), mp.getDescripcio()))
+                .toList();
+        return ResponseEntity.ok(llista);
     }
 }
