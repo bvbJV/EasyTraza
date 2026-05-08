@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -13,6 +14,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cat.copernic.easytraza.lot.model.LotDto
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 
 /** Llista de lots clicables. Mostra un missatge si la llista és buida. */
 @Composable
@@ -22,17 +29,51 @@ fun LlistatLotsContent(
     colorBoto: Color,
     onSeleccionar: (LotDto) -> Unit
 ) {
-    if (lots.isEmpty()) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(missatgeUit, color = Color.Gray)
+    var filtre by remember { mutableStateOf("") }
+
+    val lotsFiltrats = remember(filtre, lots) {
+        if (filtre.isBlank()) lots
+        else lots.filter {
+            it.idLot.contains(filtre, ignoreCase = true) ||
+                    it.materiaPrimeraNom.contains(filtre, ignoreCase = true)
         }
-    } else {
-        LazyColumn(
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            items(lots) { lot ->
-                LotCard(lot = lot, color = colorBoto, onClick = { onSeleccionar(lot) })
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        OutlinedTextField(
+            value = filtre,
+            onValueChange = { filtre = it },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            placeholder = { Text("Cercar per codi o matèria primera…") },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+            trailingIcon = {
+                if (filtre.isNotEmpty()) {
+                    IconButton(onClick = { filtre = "" }) {
+                        Icon(Icons.Default.Clear, contentDescription = "Esborrar")
+                    }
+                }
+            },
+            singleLine = true,
+            shape = MaterialTheme.shapes.large
+        )
+
+        if (lotsFiltrats.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(
+                    if (filtre.isBlank()) missatgeUit else "Cap lot coincideix amb «$filtre».",
+                    color = Color.Gray
+                )
+            }
+        } else {
+            LazyColumn(
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                items(lotsFiltrats) { lot ->
+                    LotCard(lot = lot, color = colorBoto, onClick = { onSeleccionar(lot) })
+                }
             }
         }
     }
@@ -123,3 +164,4 @@ fun ErrorContent(missatge: String, onReintentar: () -> Unit) {
         OutlinedButton(onClick = onReintentar) { Text("Reintentar") }
     }
 }
+

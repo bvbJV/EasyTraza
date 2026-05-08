@@ -1,14 +1,11 @@
 package cat.copernic.easytraza.lot.ui.view
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -21,6 +18,8 @@ import cat.copernic.easytraza.ip.data.repository.SettingsRepository
 import cat.copernic.easytraza.lot.model.LotDto
 import cat.copernic.easytraza.lot.ui.viewmodel.LotUiState
 import cat.copernic.easytraza.lot.ui.viewmodel.LotViewModel
+import androidx.compose.foundation.BorderStroke
+
 
 private val ColorAmber800 = Color(0xFF78350F)
 private val ColorAmber50  = Color(0xFFFFFBEB)
@@ -91,24 +90,55 @@ private fun ConfirmacioFinalitzarContent(
     onConfirmar: () -> Unit,
     onCancelar: () -> Unit
 ) {
+    var mostrarDialog by remember { mutableStateOf(false) }
+
+    if (mostrarDialog) {
+        AlertDialog(
+            onDismissRequest = { mostrarDialog = false },
+            title = { Text("Confirmar finalització") },
+            text = { Text("Es finalitzarà el lot «${lot.idLot}». Aquesta acció no es pot desfer. Vols continuar?") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        mostrarDialog = false
+                        onConfirmar()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = ColorAmber800)
+                ) { Text("Finalitzar") }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { mostrarDialog = false }) { Text("Cancel·lar") }
+            }
+        )
+    }
+
     Column(
         modifier = Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Confirmar finalització de lot", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text("Detall del lot", fontSize = 20.sp, fontWeight = FontWeight.Bold)
         LotDetallCard(lot = lot, color = ColorAmber800)
+
         Spacer(modifier = Modifier.weight(1f))
+
         Button(
-            onClick = onConfirmar,
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = ColorAmber800)
+            onClick = { mostrarDialog = true },
+            modifier = Modifier.fillMaxWidth().height(64.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = ColorAmber800),
+            shape = MaterialTheme.shapes.large
         ) {
-            Icon(Icons.Default.CheckBox, contentDescription = null)
-            Spacer(modifier = Modifier.width(8.dp))
-            Text("Finalitzar lot")
+            Icon(Icons.Default.CheckBox, contentDescription = null, modifier = Modifier.size(28.dp))
+            Spacer(modifier = Modifier.width(10.dp))
+            Text("Finalitzar lot", fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
-        OutlinedButton(onClick = onCancelar, modifier = Modifier.fillMaxWidth()) {
-            Text("Cancel·lar")
+
+        OutlinedButton(
+            onClick = onCancelar,
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            shape = MaterialTheme.shapes.large,
+            border = BorderStroke(2.dp, ColorAmber800)
+        ) {
+            Text("Cancel·lar", fontSize = 16.sp, color = ColorAmber800, fontWeight = FontWeight.Medium)
         }
     }
 }

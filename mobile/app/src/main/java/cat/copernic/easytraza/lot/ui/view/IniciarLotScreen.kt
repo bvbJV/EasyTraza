@@ -1,14 +1,11 @@
 package cat.copernic.easytraza.lot.ui.view
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -21,6 +18,7 @@ import cat.copernic.easytraza.ip.data.repository.SettingsRepository
 import cat.copernic.easytraza.lot.model.LotDto
 import cat.copernic.easytraza.lot.ui.viewmodel.LotUiState
 import cat.copernic.easytraza.lot.ui.viewmodel.LotViewModel
+import androidx.compose.foundation.BorderStroke
 
 private val ColorGreen700 = Color(0xFF15803D)
 private val ColorGreen50  = Color(0xFFF0FDF4)
@@ -93,11 +91,39 @@ private fun ConfirmacioIniciarContent(
     onConfirmar: () -> Unit,
     onCancelar: () -> Unit
 ) {
+    var mostrarDialog by remember { mutableStateOf(false) }
+
+    if (mostrarDialog) {
+        AlertDialog(
+            onDismissRequest = { mostrarDialog = false },
+            title = { Text("Confirmar inici") },
+            text = {
+                val text = if (lotConflicte != null)
+                    "S'iniciarà el lot «${lot.idLot}» i es tancarà automàticament el lot obert «${lotConflicte.idLot}» de la mateixa matèria primera."
+                else
+                    "S'iniciarà el lot «${lot.idLot}». Vols continuar?"
+                Text(text)
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        mostrarDialog = false
+                        onConfirmar()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = ColorGreen700)
+                ) { Text("Iniciar") }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { mostrarDialog = false }) { Text("Cancel·lar") }
+            }
+        )
+    }
+
     Column(
         modifier = Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Confirmar inici de lot", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text("Detall del lot", fontSize = 20.sp, fontWeight = FontWeight.Bold)
         LotDetallCard(lot = lot, color = ColorGreen700)
 
         if (lotConflicte != null) {
@@ -118,17 +144,25 @@ private fun ConfirmacioIniciarContent(
         }
 
         Spacer(modifier = Modifier.weight(1f))
+
         Button(
-            onClick = onConfirmar,
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = ColorGreen700)
+            onClick = { mostrarDialog = true },
+            modifier = Modifier.fillMaxWidth().height(64.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = ColorGreen700),
+            shape = MaterialTheme.shapes.large
         ) {
-            Icon(Icons.Default.PlayArrow, contentDescription = null)
-            Spacer(modifier = Modifier.width(8.dp))
-            Text("Iniciar lot")
+            Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(28.dp))
+            Spacer(modifier = Modifier.width(10.dp))
+            Text("Iniciar lot", fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
-        OutlinedButton(onClick = onCancelar, modifier = Modifier.fillMaxWidth()) {
-            Text("Cancel·lar")
+
+        OutlinedButton(
+            onClick = onCancelar,
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            shape = MaterialTheme.shapes.large,
+            border = BorderStroke(2.dp, ColorGreen700)
+        ) {
+            Text("Cancel·lar", fontSize = 16.sp, color = ColorGreen700, fontWeight = FontWeight.Medium)
         }
     }
 }
