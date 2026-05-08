@@ -130,3 +130,109 @@ image:imatges/BFP4S2.png[Board final Sprint 1, width=600]
 |Encara no he avancçat amb el tema de OCR en mobil
 |Dedicar més temps a fer la part OCR de mobil
 |===
+
+
+
+=== SPRINT 3
+
+==== Captures de pantalla
+
+===== Planificació inicial (primer dia)
+image:imatges/BIP4S3.png[Board inicial Sprint 3, width=600]
+
+===== Planificació final (últim dia)
+image:imatges/BFP4S3.png[Board final Sprint 3, width=600]
+
+==== Daily Stand Up
+
+===== Divendres 24/04/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|-
+|He arreglat el RF15 de configuració d'ip i la part web de del RF07 de albara proveidor amb ocr
+|Encara no tinc del tot clar com implementar la part mobile del RF07 CRUD albara proveidor
+|6H
+|===
+
+===== Dilluns 27/04/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|Vaig arreglar els RF15 y RF07 la part de web
+|He començat amb el tema d'ocr a la part mobile al RF07
+|Es llarg i n'hi ha moltes coses que implementar i conectar amb la part web
+|4H
+|===
+
+
+===== Dimecres 29/04/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|Vaig començar amb el tema d'ocr mobile en el RF07
+|Com ha cambiat l'enunciat, he començat a corregir RFs anteriors: Ordenar alfabèticament RF01 Productes, RF04 Materies priemres i RF08 Proveidors
+|No sé si hem donarà temps a corregir els RFs necessaris i fer tots els del sprint 3
+|3H
+|===
+
+
+===== Divendres 01/05/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|Vaig corregit alguns RFs amb el canvi d'enunciat
+|Corregir camps al RF03 CRUD d'usuaris i afegir que es guardin fitxers al RF07 Albara de proveidor
+|0H - 2H
+|-
+|===
+
+===== Dilluns 04/05/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|Corregir el RF03 CRUD d'usuaris i començar a corregir el RF07 Albara de proveidor
+|Afegir el camp d'unitats, fer que no creï entitats automàticament a l'hora de guardar un albarà, ara no deixa i torna un missatge informatiu al RF07
+|-
+|4H - 1H
+|===
+
+===== Dimarts 05/05/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|Corregir el RF07
+|Seguir amb la part mobile del RF07 Albara de proveidor
+|-
+|0H - 1H
+|===
+
+===== Dimecres 06/05/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|Seguir amb la part mobile del RF07
+|Acabar de implementar la part mobile del RF07 Albara de proveidor
+|No crec que em doni temps a acabar tots els RFs d'aquest sprint
+|1H - 2H
+|===
+
+===== Dijous 07/05/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|Acabar amb la part mobile del RF07
+|Arreglar coses a la part mobile de RF07 com: Materies primeres i proveidors ha de ser una llista dels que estiguin a la bdd, avis si no hi ha Materies primeres o proveidors, fer alguns botons mes visuals... Implementar els RF d'iniciar i finalitzar lot. Començar amb el CRUD de clients
+|-
+|3H - 5H
+|===
+
+==== Retrospective Meeting
+
+[cols="3,3,3", options="header"]
+|===
+|Aspectes positius |Aspectes a millorar |Accions concretes
+|He pogut avançar/corregir molta feina i puc donar per tancada pràcticament la part mes complicada del projecte
+|Potser podria haber repartit millor la feina en els dies que tenia disponibles i no fer tanta cosa al final
+|Repartir millor la feina
+|===
