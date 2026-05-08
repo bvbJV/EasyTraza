@@ -141,9 +141,10 @@ public class AlbaraProveidorServiceImpl implements AlbaraProveidorService {
                     savedAlbara.getProveidor(),
                     savedAlbara.getDataRecepcio(),
                     null,
-                    null);
+                    null,
+                    savedAlbara);   // ← nou paràmetre
             lotRepository.save(lot);
-            log.info("Lot {} creat en estat EN_ESTOC per matèria primera {}", linia.getIdLot(), linia.getMateriaPrimera().getNom());
+            log.info("Lot {} creat en estat EN_ESTOC", linia.getIdLot());
         }
 
         return toDTO(savedAlbara);
@@ -164,6 +165,14 @@ public class AlbaraProveidorServiceImpl implements AlbaraProveidorService {
     @Transactional
     public AlbaraProveidorDTO update(Long id, AlbaraProveidorDTO dto, List<MultipartFile> fitxers) {
         log.info("Actualitzant albarà de proveïdor amb id: {}", id);
+        // Guarda: no es pot modificar si hi ha lots actius
+        if (lotRepository.existsByAlbaraProveidorIdAndEstatIn(
+                id, List.of(EstatLot.OBERT, EstatLot.ACABAT))) {
+            throw new IllegalStateException(
+                    "No es pot modificar l'albarà #" + id
+                    + " perquè té lots que ja han estat iniciats o finalitzats.");
+        }
+
         AlbaraProveidor albara = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
                 "Albarà de proveïdor no trobat amb id: " + id));
@@ -212,9 +221,20 @@ public class AlbaraProveidorServiceImpl implements AlbaraProveidorService {
     public void delete(Long id) {
         log.info("Eliminant albarà de proveïdor amb id: {}", id);
         if (!repository.existsById(id)) {
-            throw new EntityNotFoundException(
-                    "Albarà de proveïdor no trobat amb id: " + id);
+            throw new EntityNotFoundException("Albarà de proveïdor no trobat amb id: " + id);
         }
+
+        if (lotRepository.existsByAlbaraProveidorIdAndEstatIn(
+                id, List.of(EstatLot.OBERT, EstatLot.ACABAT))) {
+            throw new IllegalStateException(
+                    "No es pot eliminar l'albarà #" + id
+                    + " perquè té lots que ja han estat iniciats o finalitzats.");
+        }
+
+        // Eliminar els lots EN_ESTOC associats
+        lotRepository.findByAlbaraProveidorId(id)
+                .forEach(lotRepository::delete);
+
         repository.deleteById(id);
     }
 

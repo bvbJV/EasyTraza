@@ -31,24 +31,69 @@ public class OcrService {
     "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=";
 
     private static final String PROMPT = """
-            Analitza aquesta imatge d'un albarà de proveïdor i extreu la informació.
-            Retorna ÚNICAMENT un objecte JSON vàlid (sense markdown, sense ```json) amb exactament aquesta estructura:
+        Analitza aquesta imatge d'un albarà de proveïdor i extreu la informació.
+        Retorna ÚNICAMENT un objecte JSON vàlid (sense markdown, sense ```json).
+
+        ESTRUCTURA DE SORTIDA:
+        {
+          "dataRecepcio": "YYYY-MM-DD",
+          "nomProveidor": "nom del proveïdor",
+          "cifProveidor": "NIF o CIF sense guions ni espais",
+          "linies": [
             {
-              "dataRecepcio": "YYYY-MM-DD",
-              "nomProveidor": "nom del proveïdor o null si no es veu",
-              "cifProveidor": "CIF del proveïdor (format A12345678) o null si no es veu",
-              "linies": [
-                {
-                  "idLot": "identificador del lot",
-                  "nomMateriaPrimera": "nom de la matèria primera",
-                  "quantitat": 0.0,
-                  "unitats": "kg"
-                }
-              ]
+              "idLot": "identificador sense guions ni espais ni prefix LOT",
+              "nomMateriaPrimera": "nom net sense quantitats ni REF",
+              "quantitat": 0.0,
+              "unitats": "unitat base del producte"
             }
-            Si no pots identificar un camp, deixa'l null. La data ha d'estar en format ISO 8601.
-            El CIF és el codi fiscal del proveïdor que apareix normalment al capçal del document.
-            """;
+          ]
+        }
+
+        === REGLES AMB EXEMPLES ===
+
+        [cifProveidor]
+        - Busca el NIF/CIF a la CAPÇALERA del document (logotip, nom empresa, adreça).
+        - També pot aparèixer al cos etiquetat com N.I.F., CIF, N.I.T.
+        - Retorna SEMPRE sense guions ni espais ni punts: "47183180Z" no "47183180-Z", "J59087312" no "J590-87312"
+        - Exemple capçalera: "N.I.F. A08560021" → cifProveidor: "A08560021"
+        - Exemple cos document: "N.I.F.: J59087312" → cifProveidor: "J59087312"
+
+        [nomMateriaPrimera]
+        - Inclou nom complet amb varietat/categoria (ex: "L GRANEL CAT.A RUBIO").
+        - ELIMINA quantitats entre parèntesis: "(10KG)" "(9Kg)" "(80)" "(25 KG)" "(1 millar)" → van a "unitats"
+        - ELIMINA completament qualsevol referència REF., Ref., ref. i el codi que la segueix.
+        - EXEMPLES CORRECTES:
+          · "CINTA ROJA (10KG)"         → nomMateriaPrimera: "CINTA ROJA",            unitats: "10KG"
+          · "ENSAIMADA GRAN SUPER (80) REF.400" → nomMateriaPrimera: "ENSAIMADA GRAN SUPER", unitats: "80u"
+          · "ENSAIMADA MINI SUPER (9Kg) REF.410" → nomMateriaPrimera: "ENSAIMADA MINI SUPER", unitats: "9KG"
+          · "HARINA INTEGRAL NATURAL IMPERIAL 2" → nomMateriaPrimera: "HARINA INTEGRAL NATURAL IMPERIAL 2", unitats: "KG"
+          · "L GRANEL CAT.A.RUBIO"      → nomMateriaPrimera: "L GRANEL CAT.A RUBIO",  unitats: "kg"
+
+        [unitats]
+        - Extreu la quantitat entre parèntesis del nom si existeix.
+        - Si hi ha unitats explícites a la línia (KG, L, u.), usa-les.
+        - Si no s'especifiquen, posa "kg" per defecte.
+
+        [idLot]
+        - Copia l'identificador EXACTE, però ELIMINA tots els guions i espais.
+        - NO afegeixis cap prefix: "LOT", "Lote", "L-", etc. estan PROHIBITS.
+        - Si el camp LOT conté data de caducitat (ex: "2609032 09/05/26"), agafa NOMÉS la part inicial: "2609032"
+        - EXEMPLES:
+          · "400251701M"        → idLot: "400251701M"
+          · "LOT41025177M"      → idLot: "41025177M"
+          · "020-1722-26113"    → idLot: "0201722261113"
+          · "2609032 09/05/26"  → idLot: "2609032"
+          · "2800120215 15/02/25" → idLot: "2800120215"
+
+        [quantitat]
+        - Valor numèric de la quantitat rebuda.
+        - Si apareix en sacs (SA) amb el pes equivalent en KG, usa el pes en KG.
+
+        [dataRecepcio]
+        - Format ISO 8601: YYYY-MM-DD.
+
+        Si no pots identificar un camp, deixa'l null.
+        """;
 
     @Value("${gemini.api.key:}")
     private String apiKey;

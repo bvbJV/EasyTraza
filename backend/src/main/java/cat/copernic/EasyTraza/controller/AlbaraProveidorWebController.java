@@ -209,7 +209,7 @@ public class AlbaraProveidorWebController {
             service.update(id, dto, fitxers);
             redirectAttributes.addFlashAttribute("missatgeOk",
                     "Albarà #" + id + " actualitzat correctament.");
-        } catch (EntityNotFoundException | IllegalArgumentException e) {
+        } catch (EntityNotFoundException | IllegalArgumentException | IllegalStateException e) {
             model.addAttribute("missatgeError", e.getMessage());
             model.addAttribute("accio", "Editar");
             omplirSelects(model);
@@ -232,7 +232,7 @@ public class AlbaraProveidorWebController {
             service.delete(id);
             redirectAttributes.addFlashAttribute("missatgeOk",
                     "Albarà #" + id + " eliminat correctament.");
-        } catch (EntityNotFoundException e) {
+        } catch (EntityNotFoundException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("missatgeError", e.getMessage());
         }
         return "redirect:/web/albara-proveidor";

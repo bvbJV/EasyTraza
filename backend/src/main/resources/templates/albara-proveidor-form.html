@@ -366,6 +366,28 @@
                 border: 1px solid #fecaca;
                 color: #991b1b;
             }
+
+            .ocr-preview {
+                display: none;
+                margin-top: 12px;
+                text-align: center;
+            }
+            .ocr-preview img {
+                max-height: 160px;
+                max-width: 100%;
+                border-radius: 8px;
+                border: 1px solid #fcd34d;
+                object-fit: contain;
+            }
+            .ocr-preview-pdf {
+                font-size: 2rem;
+                margin-bottom: 4px;
+            }
+            .ocr-preview-nom {
+                font-size: 0.78rem;
+                color: #6b7280;
+                margin-top: 4px;
+            }
         </style>
     </head>
     <body>
@@ -423,6 +445,11 @@
                     <input type="file" id="ocrFile" accept="image/*,application/pdf"
                            onchange="ocrFitxerSeleccionat(this)"/>
                     <div id="ocrFileName"></div>
+                    <div id="ocrPreview" class="ocr-preview">
+                        <img id="ocrPreviewImg" src="" alt="Previsualització albarà"/>
+                        <div id="ocrPreviewPdf" class="ocr-preview-pdf" style="display:none">📄</div>
+                        <div class="ocr-preview-nom" id="ocrPreviewNom"></div>
+                    </div>
                 </div>
 
                 <div class="ocr-actions">
@@ -467,9 +494,12 @@
                     <div class="form-group">
                         <label for="fitxers">Documents de l'albarà (imatges o PDF)</label>
                         <input type="file" id="fitxers" name="fitxers"
-                               accept="image/*,application/pdf"
-                               multiple/>
-                        <p class="form-hint">Pots seleccionar un o més fitxers (JPG, PNG, PDF).</p>
+                               accept="image/*,application/pdf" multiple/>
+                        <p class="form-hint"
+                           id="fitxersHint">
+                            Opcional. Si has escanejat l'albarà, la imatge es guardarà automàticament.
+                            Pots afegir documents addicionals (JPG, PNG, PDF).
+                        </p>
                     </div>
 
                     <div class="form-row">
@@ -727,9 +757,37 @@
              * Actualitza la UI quan l'usuari selecciona un fitxer per a l'OCR.
              */
             function ocrFitxerSeleccionat(input) {
-                const nom = input.files[0] ? input.files[0].name : '';
-                document.getElementById('ocrFileName').textContent = nom ? '📎 ' + nom : '';
-                document.getElementById('btnOcr').disabled = !input.files[0];
+                const fitxer = input.files[0];
+                document.getElementById('ocrFileName').textContent = fitxer ? '📎 ' + fitxer.name : '';
+                document.getElementById('btnOcr').disabled = !fitxer;
+
+                const preview = document.getElementById('ocrPreview');
+                const previewImg = document.getElementById('ocrPreviewImg');
+                const previewPdf = document.getElementById('ocrPreviewPdf');
+                const previewNom = document.getElementById('ocrPreviewNom');
+
+                if (!fitxer) {
+                    preview.style.display = 'none';
+                    return;
+                }
+
+                previewNom.textContent = fitxer.name;
+
+                if (fitxer.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        previewImg.src = e.target.result;
+                        previewImg.style.display = 'block';
+                        previewPdf.style.display = 'none';
+                        preview.style.display = 'block';
+                    };
+                    reader.readAsDataURL(fitxer);
+                } else {
+                    // PDF
+                    previewImg.style.display = 'none';
+                    previewPdf.style.display = 'block';
+                    preview.style.display = 'block';
+                }
             }
 
             /**
@@ -886,6 +944,20 @@
             function escAttr(s) {
                 return escHtml(s).replace(/'/g, '&#39;');
             }
+
+            document.getElementById('formPrincipal').addEventListener('submit', function () {
+                const ocrFitxer = document.getElementById('ocrFile').files[0];
+                const fitxersInput = document.getElementById('fitxers');
+
+                if (ocrFitxer) {
+                    const dt = new DataTransfer();
+                    dt.items.add(ocrFitxer);
+                    Array.from(fitxersInput.files).forEach(function (f) {
+                        dt.items.add(f);
+                    });
+                    fitxersInput.files = dt.files;
+                }
+            });
         </script>
     </body>
 </html>
