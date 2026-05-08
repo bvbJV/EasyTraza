@@ -10,23 +10,19 @@ import cat.copernic.easytraza.core.ViewModelFactory
 import cat.copernic.easytraza.ip.data.repository.SettingsRepository
 import cat.copernic.easytraza.ip.ui.view.ConfiguracioScreen
 import cat.copernic.easytraza.ip.ui.viewmodel.ConfiguracioViewModel
+import cat.copernic.easytraza.lot.ui.view.FinalitzarLotScreen
+import cat.copernic.easytraza.lot.ui.view.IniciarLotScreen
 
-/**
- * Rutes de navegació de l'aplicació.
- */
+/** Rutes de navegació de l'aplicació. */
 object Routes {
-    const val HOME = "home"
-    const val CONFIGURACIO = "configuracio"
+    const val HOME           = "home"
+    const val CONFIGURACIO   = "configuracio"
     const val ALBARA_PROVEIDOR = "albara_proveidor"
-    // Futures rutes: INICIAR_LOT, FINALITZAR_LOT, LOTS, CERCA
+    const val INICIAR_LOT    = "iniciar_lot"
+    const val FINALITZAR_LOT = "finalitzar_lot"
 }
 
-/**
- * Graf de navegació principal de l'app.
- *
- * @param navController controlador de navegació.
- * @param settingsRepository repositori de configuració (IP del servidor).
- */
+/** Graf de navegació principal de l'app. */
 @Composable
 fun AppNavGraph(
     navController: NavHostController,
@@ -36,16 +32,30 @@ fun AppNavGraph(
 
         composable(Routes.HOME) {
             HomeScreen(
-                onNouAlbara = { navController.navigate(Routes.ALBARA_PROVEIDOR) },
-                onIniciarLot = { /* TODO: RF10 */ },
-                onFinalitzarLot = { /* TODO: RF11 */ },
+                onNouAlbara    = { navController.navigate(Routes.ALBARA_PROVEIDOR) },
+                onIniciarLot   = { navController.navigate(Routes.INICIAR_LOT) },
+                onFinalitzarLot = { navController.navigate(Routes.FINALITZAR_LOT) },
                 onConfiguracio = { navController.navigate(Routes.CONFIGURACIO) },
-                onLogout = { /* TODO: logout */ }
+                onLogout       = { /* TODO: RF28 */ }
             )
         }
 
         composable(Routes.ALBARA_PROVEIDOR) {
             AlbaraProveidorScreen(
+                settingsRepository = settingsRepository,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Routes.INICIAR_LOT) {
+            IniciarLotScreen(
+                settingsRepository = settingsRepository,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Routes.FINALITZAR_LOT) {
+            FinalitzarLotScreen(
                 settingsRepository = settingsRepository,
                 onNavigateBack = { navController.popBackStack() }
             )
