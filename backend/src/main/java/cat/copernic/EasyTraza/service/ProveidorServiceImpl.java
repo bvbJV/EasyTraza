@@ -23,7 +23,6 @@ import java.util.stream.Collectors;
 public class ProveidorServiceImpl implements ProveidorService {
 
     private final ProveidorRepository repository;
-
     private static final Logger log = LoggerFactory.getLogger(ProveidorServiceImpl.class);
 
     /**
@@ -47,17 +46,17 @@ public class ProveidorServiceImpl implements ProveidorService {
     }
 
     /**
-     * Cerca un proveïdor per identificador.
-     * @param id l'identificador del proveïdor
+     * Cerca un proveïdor pel seu CIF.
+     * @param cif el CIF del proveïdor
      * @return el {@link ProveidorDTO} corresponent
-     * @throws EntityNotFoundException si no es troba cap proveïdor amb l'id indicat
+     * @throws EntityNotFoundException si no es troba cap proveïdor amb el CIF indicat
      */
     @Override
-    public ProveidorDTO findById(Long id) {
-        log.info("Cercant proveïdor amb id: {}", id);
-        Proveidor p = repository.findById(id)
+    public ProveidorDTO findById(String cif) {
+        log.info("Cercant proveïdor amb CIF: {}", cif);
+        Proveidor p = repository.findById(cif)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Proveïdor no trobat amb id: " + id));
+                        "Proveïdor no trobat amb CIF: " + cif));
         return toDTO(p);
     }
 
@@ -70,7 +69,7 @@ public class ProveidorServiceImpl implements ProveidorService {
     @Override
     public ProveidorDTO create(ProveidorDTO dto) {
         log.info("Creant proveïdor: {}", dto.getNom());
-        if (repository.existsByCif(dto.getCif())) {
+        if (repository.existsById(dto.getCif())) {
             throw new IllegalArgumentException(
                     "Ja existeix un proveïdor amb el CIF: " + dto.getCif());
         }
@@ -80,20 +79,20 @@ public class ProveidorServiceImpl implements ProveidorService {
 
     /**
      * Actualitza les dades d'un proveïdor existent.
-     * @param id  l'identificador del proveïdor a actualitzar
+     * @param cif el CIF del proveïdor a actualitzar
      * @param dto les noves dades
      * @return el {@link ProveidorDTO} actualitzat
-     * @throws EntityNotFoundException  si no es troba cap proveïdor amb l'id indicat
-     * @throws IllegalArgumentException si el CIF ja pertany a un altre proveïdor
+     * @throws EntityNotFoundException  si no es troba cap proveïdor amb el CIF indicat
+     * @throws IllegalArgumentException si el nou CIF ja pertany a un altre proveïdor
      */
     @Override
-    public ProveidorDTO update(Long id, ProveidorDTO dto) {
-        log.info("Actualitzant proveïdor amb id: {}", id);
-        Proveidor existing = repository.findById(id)
+    public ProveidorDTO update(String cif, ProveidorDTO dto) {
+        log.info("Actualitzant proveïdor amb CIF: {}", cif);
+        Proveidor existing = repository.findById(cif)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Proveïdor no trobat amb id: " + id));
+                        "Proveïdor no trobat amb CIF: " + cif));
 
-        if (repository.existsByCifAndIdNot(dto.getCif(), id)) {
+        if (!existing.getCif().equals(dto.getCif()) && repository.existsById(dto.getCif())) {
             throw new IllegalArgumentException(
                     "Ja existeix un altre proveïdor amb el CIF: " + dto.getCif());
         }
@@ -106,18 +105,18 @@ public class ProveidorServiceImpl implements ProveidorService {
     }
 
     /**
-     * Elimina un proveïdor per identificador.
-     * @param id l'identificador del proveïdor a eliminar
-     * @throws EntityNotFoundException si no es troba cap proveïdor amb l'id indicat
+     * Elimina un proveïdor pel seu CIF.
+     * @param cif el CIF del proveïdor a eliminar
+     * @throws EntityNotFoundException si no es troba cap proveïdor amb el CIF indicat
      */
     @Override
-    public void delete(Long id) {
-        log.info("Eliminant proveïdor amb id: {}", id);
-        if (!repository.existsById(id)) {
+    public void delete(String cif) {
+        log.info("Eliminant proveïdor amb CIF: {}", cif);
+        if (!repository.existsById(cif)) {
             throw new EntityNotFoundException(
-                    "Proveïdor no trobat amb id: " + id);
+                    "Proveïdor no trobat amb CIF: " + cif);
         }
-        repository.deleteById(id);
+        repository.deleteById(cif);
     }
 
     /**
@@ -126,7 +125,7 @@ public class ProveidorServiceImpl implements ProveidorService {
      * @return el DTO
      */
     private ProveidorDTO toDTO(Proveidor p) {
-        return new ProveidorDTO(p.getId(), p.getCif(), p.getNom(), p.getAdreca(), p.getRegistreSanitari());
+        return new ProveidorDTO(p.getCif(), p.getNom(), p.getAdreca(), p.getRegistreSanitari());
     }
 
     /**
@@ -135,6 +134,6 @@ public class ProveidorServiceImpl implements ProveidorService {
      * @return l'entitat
      */
     private Proveidor toEntity(ProveidorDTO dto) {
-        return new Proveidor(null, dto.getCif(), dto.getNom(), dto.getAdreca(), dto.getRegistreSanitari());
+        return new Proveidor(dto.getCif(), dto.getNom(), dto.getAdreca(), dto.getRegistreSanitari());
     }
 }

@@ -61,7 +61,6 @@ public class ProveidorWebController {
 
     /**
      * Processa el formulari de creació d'un nou proveïdor.
-     * Si hi ha errors de validació, torna al formulari amb els missatges d'error.
      * @param dto                les dades del formulari
      * @param bindingResult      resultat de la validació
      * @param model              el model Thymeleaf
@@ -79,7 +78,6 @@ public class ProveidorWebController {
             model.addAttribute("accio", "Crear");
             return "proveidor-form";
         }
-
         try {
             service.create(dto);
             redirectAttributes.addFlashAttribute("missatgeOk",
@@ -89,22 +87,21 @@ public class ProveidorWebController {
             model.addAttribute("accio", "Crear");
             return "proveidor-form";
         }
-
         return "redirect:/web/proveidors";
     }
 
     /**
      * Mostra el formulari per editar un proveïdor existent.
-     * @param id                 l'identificador del proveïdor
+     * @param cif                el CIF del proveïdor
      * @param model              el model Thymeleaf
      * @param redirectAttributes atributs per al redirect
      * @return la vista "proveidor-form", o redirect al llistat si no es troba
      */
-    @GetMapping("/{id}/editar")
-    public String showEditForm(@PathVariable Long id, Model model,
+    @GetMapping("/{cif}/editar")
+    public String showEditForm(@PathVariable String cif, Model model,
                                RedirectAttributes redirectAttributes) {
         try {
-            model.addAttribute("proveidor", service.findById(id));
+            model.addAttribute("proveidor", service.findById(cif));
             model.addAttribute("accio", "Editar");
             return "proveidor-form";
         } catch (EntityNotFoundException e) {
@@ -115,17 +112,16 @@ public class ProveidorWebController {
 
     /**
      * Processa el formulari d'edició d'un proveïdor.
-     * Si hi ha errors de validació, torna al formulari.
-     * @param id                 l'identificador del proveïdor
+     * @param cif                el CIF del proveïdor
      * @param dto                les noves dades
      * @param bindingResult      resultat de la validació
      * @param model              el model Thymeleaf
      * @param redirectAttributes atributs per al redirect
      * @return redirect al llistat si tot és correcte, o torna al formulari si hi ha errors
      */
-    @PostMapping("/{id}/editar")
+    @PostMapping("/{cif}/editar")
     public String update(
-            @PathVariable Long id,
+            @PathVariable String cif,
             @Valid @ModelAttribute("proveidor") ProveidorDTO dto,
             BindingResult bindingResult,
             Model model,
@@ -135,9 +131,8 @@ public class ProveidorWebController {
             model.addAttribute("accio", "Editar");
             return "proveidor-form";
         }
-
         try {
-            service.update(id, dto);
+            service.update(cif, dto);
             redirectAttributes.addFlashAttribute("missatgeOk",
                     "Proveïdor '" + dto.getNom() + "' actualitzat correctament.");
         } catch (EntityNotFoundException | IllegalArgumentException e) {
@@ -145,22 +140,20 @@ public class ProveidorWebController {
             model.addAttribute("accio", "Editar");
             return "proveidor-form";
         }
-
         return "redirect:/web/proveidors";
     }
 
     /**
-     * Elimina un proveïdor per id.
-     * Si no es troba, redirigeix al llistat amb missatge d'error.
-     * @param id                 l'identificador del proveïdor
+     * Elimina un proveïdor pel seu CIF.
+     * @param cif                el CIF del proveïdor
      * @param redirectAttributes atributs per al redirect
      * @return redirect al llistat
      */
-    @PostMapping("/{id}/eliminar")
-    public String delete(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    @PostMapping("/{cif}/eliminar")
+    public String delete(@PathVariable String cif, RedirectAttributes redirectAttributes) {
         try {
-            ProveidorDTO dto = service.findById(id);
-            service.delete(id);
+            ProveidorDTO dto = service.findById(cif);
+            service.delete(cif);
             redirectAttributes.addFlashAttribute("missatgeOk",
                     "Proveïdor '" + dto.getNom() + "' eliminat correctament.");
         } catch (EntityNotFoundException e) {

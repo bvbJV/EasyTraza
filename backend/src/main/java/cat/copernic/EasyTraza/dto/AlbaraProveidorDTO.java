@@ -34,7 +34,7 @@ public class AlbaraProveidorDTO {
      * Identificador del proveïdor associat.
      */
     @NotNull(message = "El proveïdor és obligatori")
-    private Long proveidorId;
+    private String proveidorId;
 
     /**
      * Nom del proveïdor (sols per a la vista).
@@ -55,7 +55,7 @@ public class AlbaraProveidorDTO {
         this.lots.add(new LiniaAlbaraProveidorDTO());
     }
 
-    public AlbaraProveidorDTO(Long id, LocalDate dataRecepcio, Long proveidorId, String proveidorNom) {
+    public AlbaraProveidorDTO(Long id, LocalDate dataRecepcio, String proveidorId, String proveidorNom) {
         this.id = id;
         this.dataRecepcio = dataRecepcio;
         this.proveidorId = proveidorId;
@@ -78,11 +78,11 @@ public class AlbaraProveidorDTO {
         this.dataRecepcio = dataRecepcio;
     }
 
-    public Long getProveidorId() {
+    public String getProveidorId() {
         return proveidorId;
     }
 
-    public void setProveidorId(Long proveidorId) {
+    public void setProveidorId(String proveidorId) {
         this.proveidorId = proveidorId;
     }
 

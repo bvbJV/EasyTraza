@@ -4,10 +4,8 @@ package cat.copernic.EasyTraza.dto;
  * @author bharr
  */
 
-import cat.copernic.EasyTraza.validation.ValidCIF;
 import cat.copernic.EasyTraza.validation.ValidNIFoCIF;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
@@ -17,7 +15,6 @@ import jakarta.validation.constraints.Size;
  */
 public class ProveidorDTO {
 
-    private Long id;
 
     /** CIF del proveïdor. Ha de començar per lletra i tenir exactament 9 caràcters. És únic. */
     @NotBlank(message = "El CIF és obligatori")
@@ -42,16 +39,12 @@ public class ProveidorDTO {
     public ProveidorDTO() {
     }
 
-    public ProveidorDTO(Long id, String cif, String nom, String adreca, String registreSanitari) {
-        this.id = id;
+    public ProveidorDTO(String cif, String nom, String adreca, String registreSanitari) {
         this.cif = cif;
         this.nom = nom;
         this.adreca = adreca;
         this.registreSanitari = registreSanitari;
     }
-
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
 
     public String getCif() { return cif; }
     public void setCif(String cif) { this.cif = cif; }

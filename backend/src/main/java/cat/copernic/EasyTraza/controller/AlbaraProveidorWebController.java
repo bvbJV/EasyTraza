@@ -282,7 +282,7 @@ public class AlbaraProveidorWebController {
             String cifProveidor = (String) resultat.get("cifProveidor");
             Proveidor proveidor = resoldreProveidor(cifProveidor, nomProveidor);
             if (proveidor != null) {
-                resultat.put("proveidorId", proveidor.getId());
+                resultat.put("proveidorId", proveidor.getCif());
                 resultat.put("proveidorNou", false);
             } else {
                 // No existeix — informem el frontend perquè ho mostri i ho creï al desar

@@ -15,11 +15,11 @@ public interface ProveidorService {
 
     List<ProveidorDTO> findAll();
 
-    ProveidorDTO findById(Long id);
+    ProveidorDTO findById(String cif);
 
     ProveidorDTO create(ProveidorDTO dto);
 
-    ProveidorDTO update(Long id, ProveidorDTO dto);
+    ProveidorDTO update(String cif, ProveidorDTO dto);
 
-    void delete(Long id);
+    void delete(String cif);
 }

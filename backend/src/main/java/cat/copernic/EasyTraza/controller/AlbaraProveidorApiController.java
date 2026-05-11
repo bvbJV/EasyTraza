@@ -164,9 +164,9 @@ public class AlbaraProveidorApiController {
             Proveidor proveidor = resoldreProveidor(
                     resposta.getCifProveidor(), resposta.getNomProveidor());
             if (proveidor != null) {
-                resposta.setProveidorId(proveidor.getId());
+                resposta.setProveidorId(proveidor.getCif());
                 resposta.setProveidorNou(false);
-                log.info("OCR API: proveïdor resolt → id={}", proveidor.getId());
+                log.info("OCR API: proveïdor resolt → id={}", proveidor.getCif());
             } else {
                 resposta.setProveidorId(null);
                 resposta.setProveidorNou(true);
@@ -347,7 +347,7 @@ public class AlbaraProveidorApiController {
     @GetMapping("/proveidors")
     public ResponseEntity<List<ProveidorDTO>> llistarProveidors() {
         List<ProveidorDTO> llista = proveidorRepository.findAll().stream()
-                .map(p -> new ProveidorDTO(p.getId(), p.getCif(), p.getNom(), p.getAdreca(), p.getRegistreSanitari()))
+                .map(p -> new ProveidorDTO(p.getCif(), p.getNom(), p.getAdreca(), p.getRegistreSanitari()))
                 .toList();
         return ResponseEntity.ok(llista);
     }

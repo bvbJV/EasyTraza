@@ -19,8 +19,8 @@ public interface AlbaraProveidorRepository extends JpaRepository<AlbaraProveidor
 
     /**
      * Cerca tots els albarans d'un proveïdor determinat.
-     * @param proveidorId l'identificador del proveïdor
+     * @param cif
      * @return llista d'albarans del proveïdor
      */
-    List<AlbaraProveidor> findByProveidorId(Long proveidorId);
+    List<AlbaraProveidor> findByProveidorCif(String cif);
 }
