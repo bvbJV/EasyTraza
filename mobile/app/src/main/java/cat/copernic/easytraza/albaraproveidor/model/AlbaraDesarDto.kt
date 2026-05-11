@@ -10,7 +10,7 @@ package cat.copernic.easytraza.albaraproveidor.model
  */
 data class AlbaraDesarRequestDto(
     val dataRecepcio: String,
-    val proveidorId: Long,
+    val proveidorId: String,
     val lots: List<LiniaDesarRequestDto>
 )
 

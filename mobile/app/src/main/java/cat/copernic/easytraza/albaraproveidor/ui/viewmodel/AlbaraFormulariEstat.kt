@@ -33,7 +33,7 @@ data class LiniaFormulariEstat(
  */
 data class AlbaraFormulariEstat(
     val dataRecepcio: String = "",
-    val proveidorId: Long? = null,
+    val proveidorId: String? = null,
     val proveidorNou: Boolean = false,
     val nomProveidorOcr: String = "",
     val linies: List<LiniaFormulariEstat> = emptyList(),

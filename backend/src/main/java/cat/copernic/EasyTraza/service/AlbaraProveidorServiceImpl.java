@@ -269,7 +269,7 @@ public class AlbaraProveidorServiceImpl implements AlbaraProveidorService {
         AlbaraProveidorDTO dto = new AlbaraProveidorDTO(
                 a.getId(),
                 a.getDataRecepcio(),
-                a.getProveidor().getId(),
+                a.getProveidor().getCif(),
                 a.getProveidor().getNom());
         dto.setLots(a.getLinies().stream()
                 .map(l -> new LiniaAlbaraProveidorDTO(

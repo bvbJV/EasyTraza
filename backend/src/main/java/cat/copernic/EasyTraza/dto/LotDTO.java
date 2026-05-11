@@ -20,7 +20,7 @@ public class LotDTO {
     private EstatLot estat;
     private Long materiaPrimeraId;
     private String materiaPrimeraNom;
-    private Long proveidorId;
+    private String proveidorId;
     private String proveidorNom;
     private LocalDate dataRecepcio;
     private LocalDate dataObertura;
@@ -45,7 +45,7 @@ public class LotDTO {
      */
     public LotDTO(Long id, String idLot, EstatLot estat,
                   Long materiaPrimeraId, String materiaPrimeraNom,
-                  Long proveidorId, String proveidorNom,
+                  String proveidorId, String proveidorNom,
                   LocalDate dataRecepcio, LocalDate dataObertura, LocalDate dataAcabament) {
         this.id = id;
         this.idLot = idLot;
@@ -74,8 +74,8 @@ public class LotDTO {
     public String getMateriaPrimeraNom() { return materiaPrimeraNom; }
     public void setMateriaPrimeraNom(String materiaPrimeraNom) { this.materiaPrimeraNom = materiaPrimeraNom; }
 
-    public Long getProveidorId() { return proveidorId; }
-    public void setProveidorId(Long proveidorId) { this.proveidorId = proveidorId; }
+    public String getProveidorId() { return proveidorId; }
+    public void setProveidorId(String proveidorId) { this.proveidorId = proveidorId; }
 
     public String getProveidorNom() { return proveidorNom; }
     public void setProveidorNom(String proveidorNom) { this.proveidorNom = proveidorNom; }

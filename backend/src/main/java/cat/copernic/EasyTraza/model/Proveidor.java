@@ -13,13 +13,10 @@ import jakarta.persistence.*;
  */
 @Entity
 @Table(name = "proveidors")
-public class Proveidor {
+public class Proveidor { 
  
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
- 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private String cif;
  
     @Column(nullable = false)
@@ -34,20 +31,11 @@ public class Proveidor {
     public Proveidor() {
     }
  
-    public Proveidor(Long id, String cif, String nom, String adreca, String registreSanitari) {
-        this.id = id;
+    public Proveidor(String cif, String nom, String adreca, String registreSanitari) {
         this.cif = cif;
         this.nom = nom;
         this.adreca = adreca;
         this.registreSanitari = registreSanitari;
-    }
- 
-    public Long getId() {
-        return id;
-    }
- 
-    public void setId(Long id) {
-        this.id = id;
     }
  
     public String getCif() {

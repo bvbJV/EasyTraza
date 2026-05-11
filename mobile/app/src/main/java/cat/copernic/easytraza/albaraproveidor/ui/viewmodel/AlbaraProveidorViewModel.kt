@@ -138,8 +138,8 @@ class AlbaraProveidorViewModel(
      * Actualitza el proveïdor seleccionat al desplegable.
      * Elimina automàticament el flag [AlbaraFormulariEstat.proveidorNou].
      */
-    fun onProveidorSeleccionat(id: Long) = editarFormulari {
-        it.copy(proveidorId = id, proveidorNou = false)
+    fun onProveidorSeleccionat(cif: String) = editarFormulari {
+        it.copy(proveidorId = cif, proveidorNou = false)
     }
 
     /**

@@ -215,7 +215,7 @@ private fun ContingutEditing(
     proveidors: List<ProviderResumDto>,
     materiesPrimeres: List<MaterialPrimeraResumDto>,
     onDataCanviada: (String) -> Unit,
-    onProveidorSeleccionat: (Long) -> Unit,
+    onProveidorSeleccionat: (String) -> Unit,
     onMpSeleccionada: (Int, Long) -> Unit,
     onLiniaCanviada: (Int, (LiniaFormulariEstat) -> LiniaFormulariEstat) -> Unit,
     onAfegirLinia: () -> Unit,
@@ -245,12 +245,12 @@ private fun ContingutEditing(
 
         // Desplegable de proveïdor
         item {
-            DropdownSeleccio(
+            DropdownSeleccioString(
                 label = "Proveïdor",
                 opcions = proveidors,
                 seleccionatId = formulari.proveidorId,
                 etiqueta = { p -> "${p.cif} — ${p.nom}" },
-                id = { p -> p.id },
+                id = { p -> p.cif },
                 hiHaError = formulari.proveidorId == null,
                 missatgeError = "Selecciona un proveïdor",
                 onSeleccio = onProveidorSeleccionat
@@ -440,6 +440,59 @@ private fun <T> DropdownSeleccio(
         }
     }
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun <T> DropdownSeleccioString(
+    label: String,
+    opcions: List<T>,
+    seleccionatId: String?,
+    etiqueta: (T) -> String,
+    id: (T) -> String,
+    hiHaError: Boolean,
+    missatgeError: String,
+    onSeleccio: (String) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val textSeleccionat = opcions.firstOrNull { id(it) == seleccionatId }
+        ?.let { etiqueta(it) }
+        ?: ""
+
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { expanded = !expanded },
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        OutlinedTextField(
+            value = textSeleccionat,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(label) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            isError = hiHaError,
+            modifier = Modifier.menuAnchor().fillMaxWidth(),
+            singleLine = true,
+            supportingText = if (hiHaError) {
+                { Text(missatgeError, color = ColorErrorText) }
+            } else null
+        )
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            opcions.forEach { opcio ->
+                DropdownMenuItem(
+                    text = { Text(etiqueta(opcio)) },
+                    onClick = {
+                        onSeleccio(id(opcio))
+                        expanded = false
+                    }
+                )
+            }
+        }
+    }
+}
+
 
 // ── Estats finals ─────────────────────────────────────────────────────────────
 

@@ -42,7 +42,7 @@ public class OcrRespostaDTO {
      * Identificador del proveïdor resolt a la base de dades.
      * {@code null} si {@link #proveidorNou} és {@code true}.
      */
-    private Long proveidorId;
+    private String proveidorId;
 
     /**
      * Indica si el proveïdor extret per l'OCR no existeix a la base de dades.
@@ -72,7 +72,7 @@ public class OcrRespostaDTO {
      * @param linies        llista de línies enriquides
      */
     public OcrRespostaDTO(String dataRecepcio, String nomProveidor, String cifProveidor,
-                          Long proveidorId, boolean proveidorNou,
+                          String proveidorId, boolean proveidorNou,
                           List<OcrLiniaRespostaDTO> linies) {
         this.dataRecepcio = dataRecepcio;
         this.nomProveidor = nomProveidor;
@@ -101,10 +101,10 @@ public class OcrRespostaDTO {
     public void setCifProveidor(String cifProveidor) { this.cifProveidor = cifProveidor; }
 
     /** @return ID del proveïdor a la BD, o {@code null} si no existeix */
-    public Long getProveidorId() { return proveidorId; }
+    public String getProveidorId() { return proveidorId; }
 
     /** @param proveidorId ID del proveïdor */
-    public void setProveidorId(Long proveidorId) { this.proveidorId = proveidorId; }
+    public void setProveidorId(String proveidorId) { this.proveidorId = proveidorId; }
 
     /** @return {@code true} si el proveïdor no existeix a la BD */
     public boolean isProveidorNou() { return proveidorNou; }

@@ -9,7 +9,7 @@ data class LotDto(
     @SerializedName("estat") val estat: String,
     @SerializedName("materiaPrimeraId") val materiaPrimeraId: Long,
     @SerializedName("materiaPrimeraNom") val materiaPrimeraNom: String,
-    @SerializedName("proveidorId") val proveidorId: Long,
+    @SerializedName("proveidorId") val proveidorId: String,
     @SerializedName("proveidorNom") val proveidorNom: String,
     @SerializedName("dataRecepcio") val dataRecepcio: String,
     @SerializedName("dataObertura") val dataObertura: String?,

@@ -16,13 +16,11 @@ import java.util.Optional;
  * Proporciona operacions CRUD sobre l'entitat {@link Proveidor}.
  */
 @Repository
-public interface ProveidorRepository extends JpaRepository<Proveidor, Long> {
+public interface ProveidorRepository extends JpaRepository<Proveidor, String> {
 
     Optional<Proveidor> findByCif(String cif);
 
     boolean existsByCif(String cif);
-
-    boolean existsByCifAndIdNot(String cif, Long id);
     
     List<Proveidor> findAllByOrderByNomAsc();
 }

@@ -247,7 +247,6 @@
         <table>
             <thead>
             <tr>
-                <th>#</th>
                 <th>CIF</th>
                 <th>Nom ↑</th>
                 <th>Adreça</th>
@@ -256,40 +255,37 @@
             </tr>
             </thead>
             <tbody>
-            <!-- Cas: llista buida -->
-            <tr th:if="${#lists.isEmpty(proveidors)}">
-                <td colspan="6">
-                    <div class="empty-state">
-                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
-                             stroke="#d1d5db" stroke-width="1.5">
-                            <rect x="1" y="3" width="15" height="13"/>
-                            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
-                            <circle cx="5.5" cy="18.5" r="2.5"/>
-                            <circle cx="18.5" cy="18.5" r="2.5"/>
-                        </svg>
-                        <p>No hi ha proveïdors registrats.</p>
-                    </div>
-                </td>
-            </tr>
-            <!-- Registres -->
-            <tr th:each="p : ${proveidors}">
-                <td><span class="badge-id" th:text="${p.id}"></span></td>
-                <td><strong th:text="${p.cif}"></strong></td>
-                <td th:text="${p.nom}"></td>
-                <td class="td-secondary" th:text="${p.adreca != null ? p.adreca : '—'}"></td>
-                <td class="td-secondary" th:text="${p.registreSanitari != null ? p.registreSanitari : '—'}"></td>
-                <td>
-                    <div class="actions">
-                        <a th:href="@{/web/proveidors/{id}/editar(id=${p.id})}"
-                           class="btn-edit">Editar</a>
-                        <button type="button" class="btn-delete"
-                                th:data-id="${p.id}"
-                                th:data-nom="${p.nom}"
-                                onclick="obreModal(this)">Eliminar</button>
-                    </div>
-                </td>
-            </tr>
-            </tbody>
+    <tr th:if="${#lists.isEmpty(proveidors)}">
+        <td colspan="5">
+            <div class="empty-state">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
+                     stroke="#d1d5db" stroke-width="1.5">
+                    <rect x="1" y="3" width="15" height="13"/>
+                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+                    <circle cx="5.5" cy="18.5" r="2.5"/>
+                    <circle cx="18.5" cy="18.5" r="2.5"/>
+                </svg>
+                <p>No hi ha proveïdors registrats.</p>
+            </div>
+        </td>
+    </tr>
+    <tr th:each="p : ${proveidors}">
+        <td><strong th:text="${p.cif}"></strong></td>
+        <td th:text="${p.nom}"></td>
+        <td class="td-secondary" th:text="${p.adreca != null ? p.adreca : '—'}"></td>
+        <td class="td-secondary" th:text="${p.registreSanitari != null ? p.registreSanitari : '—'}"></td>
+        <td>
+            <div class="actions">
+                <a th:href="@{/web/proveidors/{cif}/editar(cif=${p.cif})}"
+                   class="btn-edit">Editar</a>
+                <button type="button" class="btn-delete"
+                        th:data-id="${p.cif}"
+                        th:data-nom="${p.nom}"
+                        onclick="obreModal(this)">Eliminar</button>
+            </div>
+        </td>
+    </tr>
+</tbody>
         </table>
     </div>
 </main>
