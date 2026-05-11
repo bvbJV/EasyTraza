@@ -17,7 +17,7 @@ data class OcrRespostaDto(
     val cifProveidor: String?,
 
     @SerializedName("proveidorId")
-    val proveidorId: Long?,
+    val proveidorId: String?,
 
     @SerializedName("proveidorNou")
     val proveidorNou: Boolean,
