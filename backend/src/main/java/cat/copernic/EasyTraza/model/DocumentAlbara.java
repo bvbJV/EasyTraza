@@ -28,8 +28,7 @@ public class DocumentAlbara {
     private String tipusMime;
 
     /** Contingut binari del fitxer emmagatzemat a la BD. */
-    @Lob
-    @Column(nullable = false)
+    @Column(name = "contingut", columnDefinition = "LONGBLOB")
     private byte[] contingut;
 
     /** Albarà al qual pertany aquest document. */

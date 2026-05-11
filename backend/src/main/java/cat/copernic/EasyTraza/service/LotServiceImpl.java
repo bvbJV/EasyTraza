@@ -157,7 +157,7 @@ public class LotServiceImpl implements LotService {
                 lot.getMateriaPrimera().getNom(),
                 lot.getProveidor().getCif(),
                 lot.getProveidor().getNom(),
-                lot.getDataRecepcio(),
+                lot.getDataCaducitat(),
                 lot.getDataObertura(),
                 lot.getDataAcabament()
         );

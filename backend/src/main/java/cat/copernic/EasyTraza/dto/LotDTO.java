@@ -22,7 +22,7 @@ public class LotDTO {
     private String materiaPrimeraNom;
     private String proveidorId;
     private String proveidorNom;
-    private LocalDate dataRecepcio;
+    private LocalDate dataCaducitat;
     private LocalDate dataObertura;
     private LocalDate dataAcabament;
 
@@ -39,14 +39,14 @@ public class LotDTO {
      * @param materiaPrimeraNom nom de la matèria primera
      * @param proveidorId      id del proveïdor
      * @param proveidorNom     nom del proveïdor
-     * @param dataRecepcio     data de recepció
+     * @param dataCaducitat
      * @param dataObertura     data d'obertura (pot ser nul·la)
      * @param dataAcabament    data d'acabament (pot ser nul·la)
      */
     public LotDTO(Long id, String idLot, EstatLot estat,
                   Long materiaPrimeraId, String materiaPrimeraNom,
                   String proveidorId, String proveidorNom,
-                  LocalDate dataRecepcio, LocalDate dataObertura, LocalDate dataAcabament) {
+                  LocalDate dataCaducitat, LocalDate dataObertura, LocalDate dataAcabament) {
         this.id = id;
         this.idLot = idLot;
         this.estat = estat;
@@ -54,7 +54,7 @@ public class LotDTO {
         this.materiaPrimeraNom = materiaPrimeraNom;
         this.proveidorId = proveidorId;
         this.proveidorNom = proveidorNom;
-        this.dataRecepcio = dataRecepcio;
+        this.dataCaducitat = dataCaducitat;
         this.dataObertura = dataObertura;
         this.dataAcabament = dataAcabament;
     }
@@ -80,8 +80,8 @@ public class LotDTO {
     public String getProveidorNom() { return proveidorNom; }
     public void setProveidorNom(String proveidorNom) { this.proveidorNom = proveidorNom; }
 
-    public LocalDate getDataRecepcio() { return dataRecepcio; }
-    public void setDataRecepcio(LocalDate dataRecepcio) { this.dataRecepcio = dataRecepcio; }
+    public LocalDate getDataRecepcio() { return dataCaducitat; }
+    public void setDataRecepcio(LocalDate dataRecepcio) { this.dataCaducitat = dataRecepcio; }
 
     public LocalDate getDataObertura() { return dataObertura; }
     public void setDataObertura(LocalDate dataObertura) { this.dataObertura = dataObertura; }

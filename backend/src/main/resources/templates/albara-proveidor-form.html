@@ -533,7 +533,7 @@
                                     th:classappend="${#fields.hasErrors('proveidorId')} ? 'is-invalid'">
                                 <option value="">— Selecciona un proveïdor —</option>
                                 <option th:each="p : ${proveidors}"
-                                        th:value="${p.id}"
+                                        th:value="${p.cif}"
                                         th:text="${p.nom} + ' (' + ${p.cif} + ')'">
                                 </option>
                             </select>

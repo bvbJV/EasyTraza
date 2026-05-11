@@ -52,8 +52,8 @@ public class Lot {
     /**
      * Data en què es va recepcionar el lot (extreta de l'albarà de proveïdor).
      */
-    @Column(name = "data_recepcio", nullable = false)
-    private LocalDate dataRecepcio;
+    @Column(name = "data_caducitat")
+private LocalDate dataCaducitat;
 
     /**
      * Data en què es va iniciar el lot (passar a estat OBERT). Pot ser nul·la.
@@ -87,13 +87,13 @@ public class Lot {
      * @param estat estat inicial del lot
      * @param materiaPrimera matèria primera associada
      * @param proveidor proveïdor d'origen
-     * @param dataRecepcio data de recepció de l'albarà
+     * @param dataCaducitat
      * @param dataObertura data d'inici (pot ser nul·la)
      * @param dataAcabament data de finalització (pot ser nul·la)
      * @param albaraProveidor
      */
     public Lot(Long id, String idLot, EstatLot estat, MateriaPrimera materiaPrimera,
-            Proveidor proveidor, LocalDate dataRecepcio,
+            Proveidor proveidor, LocalDate dataCaducitat,
             LocalDate dataObertura, LocalDate dataAcabament,
             AlbaraProveidor albaraProveidor) {
         this.id = id;
@@ -101,7 +101,7 @@ public class Lot {
         this.estat = estat;
         this.materiaPrimera = materiaPrimera;
         this.proveidor = proveidor;
-        this.dataRecepcio = dataRecepcio;
+        this.dataCaducitat = dataCaducitat;
         this.dataObertura = dataObertura;
         this.dataAcabament = dataAcabament;
         this.albaraProveidor = albaraProveidor;
@@ -147,12 +147,12 @@ public class Lot {
         this.proveidor = proveidor;
     }
 
-    public LocalDate getDataRecepcio() {
-        return dataRecepcio;
+    public LocalDate getDataCaducitat() {
+        return dataCaducitat;
     }
 
-    public void setDataRecepcio(LocalDate dataRecepcio) {
-        this.dataRecepcio = dataRecepcio;
+    public void setDataCaducitat(LocalDate dataCaducitat) {
+        this.dataCaducitat = dataCaducitat;
     }
 
     public LocalDate getDataObertura() {
