@@ -958,6 +958,32 @@
                     fitxersInput.files = dt.files;
                 }
             });
+
+            /**
+             * Desactiva el botó de submit un cop premut per evitar l'enviament doble.
+             * La validació de duplicat al backend és la barrera definitiva; aquesta
+             * mesura millorar únicament l'experiència d'usuari.
+             */
+            document.getElementById('formPrincipal').addEventListener('submit', function (e) {
+                // Primer deixem que l'event OCR copii la imatge al camp fitxers (ja existia)
+                const ocrFitxer = document.getElementById('ocrFile').files[0];
+                const fitxersInput = document.getElementById('fitxers');
+                if (ocrFitxer) {
+                    const dt = new DataTransfer();
+                    dt.items.add(ocrFitxer);
+                    Array.from(fitxersInput.files).forEach(function (f) {
+                        dt.items.add(f);
+                    });
+                    fitxersInput.files = dt.files;
+                }
+
+                // Desactivem el botó per evitar el doble submit
+                const btnSubmit = this.querySelector('button[type="submit"].btn-primary');
+                if (btnSubmit) {
+                    btnSubmit.disabled = true;
+                    btnSubmit.textContent = 'Desant…';
+                }
+            }, {once: true}); // once:true garanteix que l'event s'elimina ell sol
         </script>
     </body>
 </html>

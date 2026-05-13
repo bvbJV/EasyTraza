@@ -13,9 +13,18 @@ import java.time.LocalDate;
  * recepció concreta de matèria primera provinent d'un proveïdor i permet la
  * traçabilitat des de l'origen fins al consumidor final. Pot trobar-se en tres
  * estats: EN_ESTOC, OBERT o ACABAT.
+ *
+ * <p>
+ * La clau de negoci és la combinació
+ * {@code (idLot, proveïdor, materiaPrimera)}: no pot existir dues vegades el
+ * mateix lot del mateix proveïdor per a la mateixa matèria primera.</p>
  */
 @Entity
-@Table(name = "lots")
+@Table(name = "lots",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_lot_proveidor_mp",
+                columnNames = {"id_lot", "proveidor_id", "materia_primera_id"}
+        ))
 public class Lot {
 
     @Id
@@ -50,10 +59,10 @@ public class Lot {
     private Proveidor proveidor;
 
     /**
-     * Data en què es va recepcionar el lot (extreta de l'albarà de proveïdor).
+     * Data de caducitat (extreta de l'albarà de proveïdor). Pot ser nul·la.
      */
     @Column(name = "data_caducitat")
-private LocalDate dataCaducitat;
+    private LocalDate dataCaducitat;
 
     /**
      * Data en què es va iniciar el lot (passar a estat OBERT). Pot ser nul·la.
@@ -68,11 +77,6 @@ private LocalDate dataCaducitat;
     @Column(name = "data_acabament")
     private LocalDate dataAcabament;
 
-    // Camp nou (afegir als existents)
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "albara_proveidor_id", nullable = false)
-    private AlbaraProveidor albaraProveidor;
-
     /**
      * Constructor per defecte requerit per JPA.
      */
@@ -80,22 +84,22 @@ private LocalDate dataCaducitat;
     }
 
     /**
-     * Constructor complet.
+     * Constructor complet. Ja no inclou la referència a AlbaraProveidor: la
+     * relació es gestiona a través de LiniaAlbaraProveidor.
      *
      * @param id identificador generat per la BD
      * @param idLot codi del lot de l'embalatge
      * @param estat estat inicial del lot
      * @param materiaPrimera matèria primera associada
      * @param proveidor proveïdor d'origen
-     * @param dataCaducitat
+     * @param dataCaducitat data de caducitat (pot ser nul·la)
      * @param dataObertura data d'inici (pot ser nul·la)
      * @param dataAcabament data de finalització (pot ser nul·la)
-     * @param albaraProveidor
      */
-    public Lot(Long id, String idLot, EstatLot estat, MateriaPrimera materiaPrimera,
-            Proveidor proveidor, LocalDate dataCaducitat,
-            LocalDate dataObertura, LocalDate dataAcabament,
-            AlbaraProveidor albaraProveidor) {
+    public Lot(Long id, String idLot, EstatLot estat,
+            MateriaPrimera materiaPrimera, Proveidor proveidor,
+            LocalDate dataCaducitat,
+            LocalDate dataObertura, LocalDate dataAcabament) {
         this.id = id;
         this.idLot = idLot;
         this.estat = estat;
@@ -104,7 +108,6 @@ private LocalDate dataCaducitat;
         this.dataCaducitat = dataCaducitat;
         this.dataObertura = dataObertura;
         this.dataAcabament = dataAcabament;
-        this.albaraProveidor = albaraProveidor;
     }
 
     public Long getId() {
@@ -135,47 +138,39 @@ private LocalDate dataCaducitat;
         return materiaPrimera;
     }
 
-    public void setMateriaPrimera(MateriaPrimera materiaPrimera) {
-        this.materiaPrimera = materiaPrimera;
+    public void setMateriaPrimera(MateriaPrimera m) {
+        this.materiaPrimera = m;
     }
 
     public Proveidor getProveidor() {
         return proveidor;
     }
 
-    public void setProveidor(Proveidor proveidor) {
-        this.proveidor = proveidor;
+    public void setProveidor(Proveidor p) {
+        this.proveidor = p;
     }
 
     public LocalDate getDataCaducitat() {
         return dataCaducitat;
     }
 
-    public void setDataCaducitat(LocalDate dataCaducitat) {
-        this.dataCaducitat = dataCaducitat;
+    public void setDataCaducitat(LocalDate d) {
+        this.dataCaducitat = d;
     }
 
     public LocalDate getDataObertura() {
         return dataObertura;
     }
 
-    public void setDataObertura(LocalDate dataObertura) {
-        this.dataObertura = dataObertura;
+    public void setDataObertura(LocalDate d) {
+        this.dataObertura = d;
     }
 
     public LocalDate getDataAcabament() {
         return dataAcabament;
     }
 
-    public void setDataAcabament(LocalDate dataAcabament) {
-        this.dataAcabament = dataAcabament;
-    }
-
-    public AlbaraProveidor getAlbaraProveidor() {
-        return albaraProveidor;
-    }
-
-    public void setAlbaraProveidor(AlbaraProveidor albaraProveidor) {
-        this.albaraProveidor = albaraProveidor;
+    public void setDataAcabament(LocalDate d) {
+        this.dataAcabament = d;
     }
 }
