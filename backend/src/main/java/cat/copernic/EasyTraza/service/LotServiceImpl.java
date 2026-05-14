@@ -4,7 +4,6 @@ package cat.copernic.EasyTraza.service;
  *
  * @author bharr
  */
-
 import cat.copernic.EasyTraza.dto.LotDTO;
 import cat.copernic.EasyTraza.enums.EstatLot;
 import cat.copernic.EasyTraza.model.Lot;
@@ -17,10 +16,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import cat.copernic.EasyTraza.dto.LlistatLotLiniaDTO;
 
 /**
- * Implementació del servei de gestió de lots.
- * Conté la lògica de negoci per a RF10 (iniciar lot) i RF11 (finalitzar lot).
+ * Implementació del servei de gestió de lots. Conté la lògica de negoci per a
+ * RF10 (iniciar lot) i RF11 (finalitzar lot).
  */
 @Service
 public class LotServiceImpl implements LotService {
@@ -86,8 +86,8 @@ public class LotServiceImpl implements LotService {
     }
 
     /**
-     * {@inheritDoc}
-     * Tanca automàticament qualsevol lot OBERT de la mateixa matèria primera.
+     * {@inheritDoc} Tanca automàticament qualsevol lot OBERT de la mateixa
+     * matèria primera.
      */
     @Override
     @Transactional
@@ -141,7 +141,6 @@ public class LotServiceImpl implements LotService {
     }
 
     // ── Helper ───────────────────────────────────────────────────────────────
-
     /**
      * Converteix una entitat {@link Lot} al seu {@link LotDTO} corresponent.
      *
@@ -161,5 +160,23 @@ public class LotServiceImpl implements LotService {
                 lot.getDataObertura(),
                 lot.getDataAcabament()
         );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public List<LlistatLotLiniaDTO> getLlistatPerLot(Long lotId) {
+        log.info("Obtenint llistat de producció per al lot amb id: {}", lotId);
+
+        // Comprovem que el lot existeix abans de fer la query
+        if (!lotRepository.existsById(lotId)) {
+            throw new EntityNotFoundException("Lot no trobat amb id: " + lotId);
+        }
+
+        List<LlistatLotLiniaDTO> resultat = lotRepository.findLlistatPerLot(lotId);
+        log.info("Llistat del lot #{}: {} línies trobades", lotId, resultat.size());
+        return resultat;
     }
 }

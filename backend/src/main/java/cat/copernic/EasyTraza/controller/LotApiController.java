@@ -4,7 +4,6 @@ package cat.copernic.EasyTraza.controller;
  *
  * @author bharr
  */
-
 import cat.copernic.EasyTraza.dto.LotDTO;
 import cat.copernic.EasyTraza.enums.EstatLot;
 import cat.copernic.EasyTraza.service.LotService;
@@ -14,11 +13,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import cat.copernic.EasyTraza.dto.LlistatLotLiniaDTO;
 
 /**
- * Controlador REST per a la gestió de lots.
- * Exposa els endpoints de consulta (RF20/RF22) i de canvi d'estat (RF10, RF11).
- * Base path: /api/lots
+ * Controlador REST per a la gestió de lots. Exposa els endpoints de consulta
+ * (RF20/RF22) i de canvi d'estat (RF10, RF11). Base path: /api/lots
  */
 @RestController
 @RequestMapping("/api/lots")
@@ -38,9 +37,10 @@ public class LotApiController {
     }
 
     /**
-     * Retorna la llista de lots, opcionalment filtrada per estat i/o matèria primera.
+     * Retorna la llista de lots, opcionalment filtrada per estat i/o matèria
+     * primera.
      *
-     * @param estat            filtre opcional per estat (EN_ESTOC, OBERT, ACABAT)
+     * @param estat filtre opcional per estat (EN_ESTOC, OBERT, ACABAT)
      * @param materiaPrimeraId filtre opcional per id de matèria primera
      * @return 200 OK amb la llista de {@link LotDTO}
      */
@@ -77,11 +77,12 @@ public class LotApiController {
     }
 
     /**
-     * Inicia un lot (EN_ESTOC → OBERT). RF10.
-     * Si existeix un lot OBERT de la mateixa matèria primera, el tanca automàticament.
+     * Inicia un lot (EN_ESTOC → OBERT). RF10. Si existeix un lot OBERT de la
+     * mateixa matèria primera, el tanca automàticament.
      *
      * @param id l'identificador del lot a iniciar
-     * @return 200 OK amb el lot actualitzat, 404 si no existeix, 400 si l'estat és incorrecte
+     * @return 200 OK amb el lot actualitzat, 404 si no existeix, 400 si l'estat
+     * és incorrecte
      */
     @PostMapping("/{id}/iniciar")
     public ResponseEntity<?> iniciar(@PathVariable Long id) {
@@ -100,7 +101,8 @@ public class LotApiController {
      * Finalitza un lot (OBERT → ACABAT). RF11.
      *
      * @param id l'identificador del lot a finalitzar
-     * @return 200 OK amb el lot actualitzat, 404 si no existeix, 400 si l'estat és incorrecte
+     * @return 200 OK amb el lot actualitzat, 404 si no existeix, 400 si l'estat
+     * és incorrecte
      */
     @PostMapping("/{id}/finalitzar")
     public ResponseEntity<?> finalitzar(@PathVariable Long id) {
@@ -114,4 +116,6 @@ public class LotApiController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
-}
+  }
+    
+

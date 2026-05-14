@@ -10,6 +10,8 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Entitat que representa un albarà de client del sistema EasyTraza.
@@ -47,6 +49,19 @@ public class AlbaraClient {
                cascade = CascadeType.ALL,
                orphanRemoval = true)
     private List<LiniaAlbaraClient> linies = new ArrayList<>();
+    
+    /**
+ * Lots oberts en el moment del lliurament d'aquest albarà.
+ * Aquesta relació és la base de la traçabilitat (RF20).
+ * S'omple automàticament quan l'albarà passa a estat LLIURAT.
+ */
+@ManyToMany
+@JoinTable(
+    name = "albara_client_lots",
+    joinColumns = @JoinColumn(name = "albara_client_id"),
+    inverseJoinColumns = @JoinColumn(name = "lot_id")
+)
+private Set<Lot> lots = new HashSet<>();
 
     /** Constructor per defecte requerit per JPA. */
     public AlbaraClient() {
@@ -78,4 +93,6 @@ public class AlbaraClient {
     public void setEstat(EstatAlbaraClient e)     { this.estat = e; }
     public List<LiniaAlbaraClient> getLinies()    { return linies; }
     public void setLinies(List<LiniaAlbaraClient> l) { this.linies = l; }
+    public Set<Lot> getLots() { return lots; }
+public void setLots(Set<Lot> lots) { this.lots = lots; }
 }
