@@ -97,7 +97,7 @@ private fun LotCard(lot: LotDto, color: Color, onClick: () -> Unit) {
                 Text(lot.proveidorNom, fontSize = 12.sp, color = Color.Gray)
             }
             Text(
-                text = lot.dataRecepcio,
+                text = lot.dataCaducitat ?: "-",
                 fontSize = 12.sp,
                 color = color
             )
@@ -117,7 +117,7 @@ fun LotDetallCard(lot: LotDto, color: Color) {
             FilaDetall("Codi lot", lot.idLot, color)
             FilaDetall("Matèria primera", lot.materiaPrimeraNom)
             FilaDetall("Proveïdor", lot.proveidorNom)
-            FilaDetall("Data recepció", lot.dataRecepcio)
+            FilaDetall("Data Caducitat", lot.dataCaducitat ?: "—")
         }
     }
 }

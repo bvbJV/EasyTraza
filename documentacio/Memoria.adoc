@@ -236,3 +236,79 @@ image:imatges/BFP4S3.png[Board final Sprint 3, width=600]
 |Potser podria haber repartit millor la feina en els dies que tenia disponibles i no fer tanta cosa al final
 |Repartir millor la feina
 |===
+
+
+=== SPRINT 4
+
+==== Captures de pantalla
+
+===== Planificació inicial (primer dia)
+image:imatges/BIP4S4.png[Board inicial Sprint 4, width=600]
+
+===== Planificació final (últim dia)
+image:imatges/BFP4S4.1.png[Board final Sprint 4, width=600]
+
+image:imatges/BFP4S4.2.png[Board final Sprint 4, width=600]
+
+
+==== Daily Stand Up
+
+===== Divendres 08/05/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|-
+|Ara pot arribar el mateix lot dues vegades i dos albarans poden apuntar al mateix lot i he afegit validacio al CRUD clients, a mes d'arreglar el error d'eliminar proveidor
+|No se si m'ha quedat del tot clar encara el tema de les regles dels lots
+|4H - 0H
+|===
+
+===== Dilluns 11/05/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|Arreglar coses de l'anterior sprint
+|Arreglar interficie en tema de modificar/eliminar proveidor o albarans i implementar el CRUD d'albara client
+| -
+|6H - 0H
+|===
+
+===== Dimarts 12/05/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|Arreglar inteficie i implementar CRUD albara clients
+|Començaré amb el tema de la traçabilitat del RF20
+|-
+|0H - 2H
+|===
+
+===== Dimecres 13/05/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|Començar amb el tema de traçabilitat
+|Acabar el RF20 de llistat per lots
+|No se si el RF20, RF21 i RF22 han de ser tots a la mateixa pantalla, o el RF21/RF22 han de ser a una altre
+|2H - 0H
+|===
+
+===== Dijous 14/05/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|Acabar el RF20
+|Acabar el RF21 de ordenar lots, RF22 de filtrar lots i RF23 de la gràfica
+|He fet una pantalla per el RF20 i altre per als RF21 i RF22, pero encara no tenc 100% clar si es fa així
+|3H - 4H
+|===
+
+==== Retrospective Meeting
+
+[cols="3,3,3", options="header"]
+|===
+|Aspectes positius |Aspectes a millorar |Accions concretes
+|He pogut acabar i revisar la part d'explotació de dades, i ja he entès el tema dels lots i he pogut tancar aquest tema
+|Potser podria haver començat ja amb el tema d'identifcació i hauria d'haver preguntat abans sobre el tema de la traçabilitat
+|Resoldre dubtes abans de començar a implementar
+|===

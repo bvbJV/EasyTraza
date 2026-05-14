@@ -11,7 +11,7 @@ data class LotDto(
     @SerializedName("materiaPrimeraNom") val materiaPrimeraNom: String,
     @SerializedName("proveidorId") val proveidorId: String,
     @SerializedName("proveidorNom") val proveidorNom: String,
-    @SerializedName("dataRecepcio") val dataRecepcio: String,
+    @SerializedName("dataCaducitat") val dataCaducitat: String?,
     @SerializedName("dataObertura") val dataObertura: String?,
     @SerializedName("dataAcabament") val dataAcabament: String?
 )
