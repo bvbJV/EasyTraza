@@ -116,21 +116,6 @@ public class LotApiController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+  }
+    
 
-    /**
-     * Retorna el llistat de traçabilitat d'un lot (RF20). Inclou: producte
-     * fabricat, quantitat, client, número d'albarà i data.
-     *
-     * @param id identificador intern del lot
-     * @return 200 OK amb la llista de línies, o 404 si el lot no existeix
-     */
-    @GetMapping("/{id}/llistat")
-    public ResponseEntity<List<LlistatLotLiniaDTO>> llistatPerLot(@PathVariable Long id) {
-        try {
-            return ResponseEntity.ok(lotService.getLlistatPerLot(id));
-        } catch (EntityNotFoundException e) {
-            log.warn("Lot no trobat per al llistat: {}", e.getMessage());
-            return ResponseEntity.notFound().build();
-        }
-    }
-}

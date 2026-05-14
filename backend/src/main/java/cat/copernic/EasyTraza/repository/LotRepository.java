@@ -82,6 +82,7 @@ public interface LotRepository extends JpaRepository<Lot, Long> {
     JOIN ac.linies lac
     JOIN ac.lots lot
     WHERE lot.id = :lotId
+    AND ac.estat = cat.copernic.EasyTraza.enums.EstatAlbaraClient.LLIURAT
     ORDER BY ac.dataHora ASC
     """)
 List<LlistatLotLiniaDTO> findLlistatPerLot(@Param("lotId") Long lotId);
