@@ -8,6 +8,8 @@ package cat.copernic.EasyTraza.service;
 import cat.copernic.EasyTraza.dto.LotDTO;
 import cat.copernic.EasyTraza.enums.EstatLot;
 import java.util.List;
+import cat.copernic.EasyTraza.dto.LlistatLotLiniaDTO;
+
 
 /**
  * Interfície del servei de gestió de lots.
@@ -67,4 +69,14 @@ public interface LotService {
      * @throws IllegalStateException si el lot no es troba en estat OBERT
      */
     LotDTO finalitzarLot(Long id);
+    
+    /**
+ * Retorna el llistat de traçabilitat per a un lot determinat (RF20).
+ * Inclou tots els productes lliurats a clients en albarans associats al lot.
+ *
+ * @param lotId identificador intern del lot
+ * @return llista de {@link LlistatLotLineaDTO} amb la producció del lot
+ * @throws jakarta.persistence.EntityNotFoundException si el lot no existeix
+ */
+List<LlistatLotLiniaDTO> getLlistatPerLot(Long lotId);
 }

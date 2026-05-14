@@ -17,6 +17,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import cat.copernic.EasyTraza.enums.EstatLot;
+import cat.copernic.EasyTraza.repository.LotRepository;
+import java.util.HashSet;
 
 /**
  * Implementació del servei d'albarans de client. Conté la lògica de negoci
@@ -41,6 +44,7 @@ public class AlbaraClientServiceImpl implements AlbaraClientService {
     private final ClientRepository clientRepository;
     private final ProducteRepository producteRepository;
     private final UsuariRepository usuariRepository;
+    private final LotRepository lotRepository;
 
     /**
      * Constructor amb injecció de dependències.
@@ -49,16 +53,19 @@ public class AlbaraClientServiceImpl implements AlbaraClientService {
      * @param clientRepository   repositori de clients
      * @param producteRepository repositori de productes
      * @param usuariRepository   repositori d'usuaris (operaris)
+     * @param lotRepository
      */
     public AlbaraClientServiceImpl(AlbaraClientRepository repository,
-                                    ClientRepository clientRepository,
-                                    ProducteRepository producteRepository,
-                                    UsuariRepository usuariRepository) {
-        this.repository         = repository;
-        this.clientRepository   = clientRepository;
-        this.producteRepository = producteRepository;
-        this.usuariRepository   = usuariRepository;
-    }
+                                ClientRepository clientRepository,
+                                ProducteRepository producteRepository,
+                                UsuariRepository usuariRepository,
+                                LotRepository lotRepository) {
+    this.repository         = repository;
+    this.clientRepository   = clientRepository;
+    this.producteRepository = producteRepository;
+    this.usuariRepository   = usuariRepository;
+    this.lotRepository      = lotRepository;
+}
 
     // ── Lectura ───────────────────────────────────────────────────────────────
 
@@ -166,27 +173,39 @@ public class AlbaraClientServiceImpl implements AlbaraClientService {
     // ── Lliurament ────────────────────────────────────────────────────────────
 
     /**
-     * {@inheritDoc}
-     */
-    @Override
-    @Transactional
-    public AlbaraClientDTO lliurar(Long id) {
-        log.info("Lliurant albarà de client amb id: {}", id);
+ * {@inheritDoc}
+ *
+ * <p>En el moment del lliurament, tots els lots en estat
+ * {@link EstatLot#OBERT} queden associats a aquest albarà.
+ * Aquesta associació és la base de la traçabilitat (RF20):
+ * permet saber quins clients van rebre producte fabricat
+ * amb un lot concret.</p>
+ */
+@Override
+@Transactional
+public AlbaraClientDTO lliurar(Long id) {
+    log.info("Lliurant albarà de client amb id: {}", id);
 
-        AlbaraClient albara = repository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "Albarà de client no trobat amb id: " + id));
+    AlbaraClient albara = repository.findById(id)
+            .orElseThrow(() -> new EntityNotFoundException(
+                    "Albarà de client no trobat amb id: " + id));
 
-        if (albara.getEstat() == EstatAlbaraClient.LLIURAT) {
-            throw new IllegalStateException(
-                    "L'albarà #" + id + " ja ha estat lliurat prèviament.");
-        }
-
-        albara.setEstat(EstatAlbaraClient.LLIURAT);
-        AlbaraClient saved = repository.save(albara);
-        log.info("Albarà de client #{} marcat com a LLIURAT", id);
-        return toDTO(saved);
+    if (albara.getEstat() == EstatAlbaraClient.LLIURAT) {
+        throw new IllegalStateException(
+                "L'albarà #" + id + " ja ha estat lliurat prèviament.");
     }
+
+    // RF20: associar tots els lots oberts en aquest moment
+    List<Lot> lotsOberts = lotRepository.findByEstat(EstatLot.OBERT);
+    albara.setLots(new HashSet<>(lotsOberts));
+    log.info("Albarà #{}: associats {} lots oberts per a traçabilitat",
+             id, lotsOberts.size());
+
+    albara.setEstat(EstatAlbaraClient.LLIURAT);
+    AlbaraClient saved = repository.save(albara);
+    log.info("Albarà de client #{} marcat com a LLIURAT", id);
+    return toDTO(saved);
+}
 
     // ── Helpers privats ───────────────────────────────────────────────────────
 

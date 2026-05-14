@@ -10,6 +10,10 @@ import cat.copernic.EasyTraza.model.Lot;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import cat.copernic.EasyTraza.dto.LlistatLotLiniaDTO;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
 
 /**
  * Repositori JPA per a l'entitat {@link Lot}. La relació amb AlbaraProveidor
@@ -57,4 +61,30 @@ public interface LotRepository extends JpaRepository<Lot, Long> {
      */
     Optional<Lot> findByIdLotAndProveidorCifAndMateriaPrimeraId(
             String idLot, String proveidorCif, Long materiaPrimeraId);
+    
+    /**
+ * Retorna el llistat de producció associat a un lot concret (RF20).
+ * Recorre la relació ManyToMany albara_client_lots per obtenir totes les
+ * línies de client dels albarans lliurats que van tenir aquell lot obert.
+ *
+ * @param lotId identificador intern del lot
+ * @return llista de línies de traçabilitat
+ */
+@Query("""
+    SELECT new cat.copernic.EasyTraza.dto.LlistatLotLineaDTO(
+        lac.producte.nom,
+        lac.quantitat,
+        CONCAT(ac.client.nom, ' ', ac.client.cognoms),
+        ac.id,
+        ac.dataHora
+    )
+    FROM AlbaraClient ac
+    JOIN ac.linies lac
+    JOIN ac.lots lot
+    WHERE lot.id = :lotId
+    ORDER BY ac.dataHora ASC
+    """)
+List<LlistatLotLiniaDTO> findLlistatPerLot(@Param("lotId") Long lotId);
 }
+
+
