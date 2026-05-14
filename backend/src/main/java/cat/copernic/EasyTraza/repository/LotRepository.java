@@ -71,7 +71,7 @@ public interface LotRepository extends JpaRepository<Lot, Long> {
  * @return llista de línies de traçabilitat
  */
 @Query("""
-    SELECT new cat.copernic.EasyTraza.dto.LlistatLotLineaDTO(
+    SELECT new cat.copernic.EasyTraza.dto.LlistatLotLiniaDTO(
         lac.producte.nom,
         lac.quantitat,
         CONCAT(ac.client.nom, ' ', ac.client.cognoms),
