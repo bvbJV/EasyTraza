@@ -1,390 +1,280 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="ca">
-    <head>
-        <meta charset="UTF-8"/>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-        <title>Traçabilitat – EasyTraza</title>
-        <link rel="stylesheet" th:href="@{/css/shared.css}"/>
-        <style>
-            .page-header {
-                display: flex;
-                align-items: flex-start;
-                justify-content: space-between;
-                margin-bottom: 24px;
-            }
-            .page-header h1 {
-                font-size: 1.5rem;
-                color: #111827;
-            }
-            .page-header p  {
-                font-size: 0.875rem;
-                color: #6b7280;
-                margin-top: 2px;
-            }
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Traçabilitat – EasyTraza</title>
+    <link rel="stylesheet" th:href="@{/css/shared.css}"/>
+    <style>
+        .page-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+        .page-header h1 { font-size: 1.5rem; color: #111827; }
+        .page-header p  { font-size: 0.875rem; color: #6b7280; margin-top: 2px; }
 
-            /* ── Alertes ── */
-            .alert {
-                padding: 12px 16px;
-                border-radius: 10px;
-                font-size: 0.875rem;
-                margin-bottom: 20px;
-                display: flex;
-                align-items: center;
-                gap: 10px;
-            }
-            .alert-error {
-                background: #fef2f2;
-                border: 1px solid #fecaca;
-                color: #991b1b;
-            }
+        /* ── Alertes ── */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
 
-            /* ── Selector lot ── */
-            .filter-bar {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                margin-bottom: 24px;
-                flex-wrap: wrap;
-            }
-            .filter-bar label {
-                font-size: 0.875rem;
-                font-weight: 500;
-                color: #374151;
-                white-space: nowrap;
-            }
-            .filter-bar select {
-                padding: 9px 14px;
-                border: 1px solid #e5e7eb;
-                border-radius: 8px;
-                font-size: 0.875rem;
-                color: #374151;
-                outline: none;
-                min-width: 280px;
-                transition: border-color 0.15s;
-            }
-            .filter-bar select:focus {
-                border-color: #78350f;
-            }
+        /* ── Selector lot ── */
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .filter-bar label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+            white-space: nowrap;
+        }
+        .filter-bar select {
+            padding: 9px 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            color: #374151;
+            outline: none;
+            min-width: 280px;
+            transition: border-color 0.15s;
+        }
+        .filter-bar select:focus { border-color: #78350f; }
 
-            .btn-primary {
-                display: inline-flex;
-                align-items: center;
-                gap: 6px;
-                background: #78350f;
-                color: #fff;
-                padding: 10px 20px;
-                border: none;
-                border-radius: 10px;
-                font-size: 0.875rem;
-                font-weight: 500;
-                cursor: pointer;
-                text-decoration: none;
-                transition: background 0.15s;
-            }
-            .btn-primary:hover {
-                background: #92400e;
-            }
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #78350f;
+            color: #fff;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.15s;
+        }
+        .btn-primary:hover { background: #92400e; }
 
-            /* ── Resum total ── */
-            .resum-card {
-                display: inline-flex;
-                align-items: center;
-                gap: 10px;
-                background: #fef3c7;
-                border: 1px solid #fde68a;
-                border-radius: 10px;
-                padding: 10px 18px;
-                margin-bottom: 20px;
-                font-size: 0.875rem;
-                color: #92400e;
-                font-weight: 500;
-            }
-
-            /* ── Taula ── */
-            .card {
-                background: #fff;
-                border: 1px solid #e5e7eb;
-                border-radius: 12px;
-                box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-                overflow: hidden;
-            }
-            table {
-                width: 100%;
-                border-collapse: collapse;
-            }
-            thead tr {
-                border-bottom: 1px solid #e5e7eb;
-            }
-            thead th {
-                padding: 12px 16px;
-                text-align: left;
-                font-size: 0.65rem;
-                font-weight: 700;
-                text-transform: uppercase;
-                letter-spacing: 0.07em;
-                color: #9ca3af;
-            }
-            tbody tr {
-                border-bottom: 1px solid #f3f4f6;
-                transition: background 0.12s;
-            }
-            tbody tr:last-child {
-                border-bottom: none;
-            }
-            tbody tr:hover {
-                background: #fafafa;
-            }
-            tbody td {
-                padding: 14px 16px;
-                font-size: 0.9rem;
-                color: #374151;
-            }
-
-            .badge-albara {
-                display: inline-block;
-                background: #eff6ff;
-                color: #1d4ed8;
-                border-radius: 6px;
-                padding: 2px 8px;
-                font-size: 0.75rem;
-                font-weight: 600;
-                font-family: monospace;
-            }
-            .badge-quantitat {
-                display: inline-block;
-                background: #f0fdf4;
-                color: #166534;
-                border-radius: 6px;
-                padding: 2px 8px;
-                font-size: 0.8rem;
-                font-weight: 600;
-            }
-            .td-secondary {
-                color: #6b7280;
-                font-size: 0.85rem;
-            }
-
-            .empty-state {
-                padding: 48px;
-                text-align: center;
-                color: #9ca3af;
-            }
-            .empty-state p {
-                font-size: 0.9rem;
-                margin-top: 8px;
-            }
-
-            /* ── Placeholder inicial ── */
-            .placeholder-info {
-                padding: 40px;
-                text-align: center;
-                color: #9ca3af;
-                border: 2px dashed #e5e7eb;
-                border-radius: 12px;
-            }
-            .placeholder-info p {
-                font-size: 0.9rem;
-                margin-top: 8px;
-            }
-
-            thead th {
-                cursor: pointer;
-                user-select: none;
-            }
-            thead th:hover {
-                color: #78350f;
-            }
-
-            .sort-icon {
-                margin-left: 4px;
-                opacity: 0.4;
-            }
-            .sort-icon.actiu {
-                opacity: 1;
-                color: #78350f;
-            }
-        </style>
-    </head>
-    <body>
-
-        <!-- ═══════════════════ SIDEBAR ═══════════════════ -->
-        <aside th:replace="~{fragments :: sidebar('tracabilitat')}"></aside>
-
-        <!-- ═══════════════════ MAIN ═══════════════════ -->
-        <main class="main">
-
-            <div class="page-header">
-                <div>
-                    <h1>Traçabilitat per lot</h1>
-                    <p>Consulta la producció generada amb un lot determinat</p>
-                </div>
-            </div>
-
-            <!-- Missatge d'error -->
-            <div class="alert alert-error" th:if="${missatgeError}">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"/>
-                <line x1="12" y1="8" x2="12" y2="12"/>
-                <line x1="12" y1="16" x2="12.01" y2="16"/>
-                </svg>
-                <span th:text="${missatgeError}"></span>
-            </div>
-
-            <!-- Selector de lot -->
-            <form method="get" th:action="@{/web/tracabilitat}">
-                <div class="filter-bar">
-                    <label for="lotId">Selecciona un lot:</label>
-                    <select id="lotId" name="lotId" onchange="this.form.submit()">
-                        <option value="">— Selecciona un lot —</option>
-                        <option th:each="lot : ${lots}"
-                                th:value="${lot.id}"
-                                th:selected="${lot.id == lotIdSeleccionat}"
-                                th:text="${lot.idLot + ' · ' + lot.materiaPrimeraNom
-                                + ' (' + lot.estat + ')'}">
-                        </option>
-                    </select>
-                </div>
-            </form>
-
-            <!-- Cas: cap lot seleccionat -->
-            <div class="placeholder-info" th:if="${lotIdSeleccionat == null}">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
-                     stroke="#d1d5db" stroke-width="1.5">
-                <circle cx="11" cy="11" r="8"/>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                </svg>
-                <p>Selecciona un lot per veure la seva producció associada.</p>
-            </div>
-
-            <!-- Cas: lot seleccionat → mostrar resultats -->
-            <th:block th:if="${lotIdSeleccionat != null}">
-
-                <!-- Resum total -->
-                <div class="resum-card" th:if="${linies != null and !#lists.isEmpty(linies)}">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="2">
-                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-                    </svg>
-                    Total unitats lliurades:
-                    <strong th:text="${#aggregates.sum(linies.![quantitat])}"></strong>
-                </div>
-
-                <!-- Taula de línies -->
-                <div class="card">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th onclick="ordenar(0)">Producte fabricat <span class="sort-icon" id="icon-0">↕</span></th>
-                                <th onclick="ordenar(1)">Quantitat <span class="sort-icon" id="icon-1">↕</span></th>
-                                <th onclick="ordenar(2)">Client <span class="sort-icon" id="icon-2">↕</span></th>
-                                <th onclick="ordenar(3)">Núm. albarà <span class="sort-icon" id="icon-3">↕</span></th>
-                                <th onclick="ordenar(4)">Data albarà <span class="sort-icon" id="icon-4">↕</span></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-
-                            <!-- Cas: sense resultats -->
-                            <tr th:if="${linies == null or #lists.isEmpty(linies)}">
-                                <td colspan="5">
-                                    <div class="empty-state">
-                                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
-                                             stroke="#d1d5db" stroke-width="1.5">
-                                        <circle cx="11" cy="11" r="8"/>
-                                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                                        </svg>
-                                        <p>No hi ha producció registrada per a aquest lot.</p>
-                                    </div>
-                                </td>
-                            </tr>
-
-                            <!-- Línies de traçabilitat -->
-                            <tr th:each="linia : ${linies}">
-                                <td><strong th:text="${linia.producteNom}"></strong></td>
-                                <td>
-                                    <span class="badge-quantitat"
-                                          th:text="${linia.quantitat}"></span>
-                                </td>
-                                <td th:text="${linia.clientNom}"></td>
-                                <td>
-                                    <span class="badge-albara"
-                                          th:text="'#' + ${linia.numeroAlbara}"></span>
-                                </td>
-                                <td class="td-secondary"
-                                    th:text="${#temporals.format(linia.dataAlbara,
-                                    'dd/MM/yyyy HH:mm')}"></td>
-                            </tr>
-
-                        </tbody>
-                    </table>
-                </div>
-
-            </th:block>
-
-        </main>
-        
-        <script>
-    let columnaActual = -1;
-    let direccioAsc = true;
-
-    function ordenar(columna) {
-        const taula = document.querySelector('tbody');
-        const files = Array.from(taula.querySelectorAll('tr'))
-            .filter(tr => !tr.querySelector('.empty-state'));
-
-        if (files.length === 0) return;
-
-        // Alternar direcció si és la mateixa columna
-        if (columnaActual === columna) {
-            direccioAsc = !direccioAsc;
-        } else {
-            direccioAsc = true;
-            columnaActual = columna;
+        /* ── Resum total ── */
+        .resum-card {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #fef3c7;
+            border: 1px solid #fde68a;
+            border-radius: 10px;
+            padding: 10px 18px;
+            margin-bottom: 20px;
+            font-size: 0.875rem;
+            color: #92400e;
+            font-weight: 500;
         }
 
-        files.sort((a, b) => {
-            const textA = a.cells[columna]?.textContent.trim() ?? '';
-            const textB = b.cells[columna]?.textContent.trim() ?? '';
+        /* ── Taula ── */
+        .card {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            overflow: hidden;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        thead tr { border-bottom: 1px solid #e5e7eb; }
+        thead th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: #9ca3af;
+        }
+        tbody tr {
+            border-bottom: 1px solid #f3f4f6;
+            transition: background 0.12s;
+        }
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: #fafafa; }
+        tbody td {
+            padding: 14px 16px;
+            font-size: 0.9rem;
+            color: #374151;
+        }
 
-            // Columna 1 (quantitat) i 3 (núm albarà) → ordenació numèrica
-            if (columna === 1 || columna === 3) {
-                const numA = parseFloat(textA.replace('#', '')) || 0;
-                const numB = parseFloat(textB.replace('#', '')) || 0;
-                return direccioAsc ? numA - numB : numB - numA;
-            }
+        .badge-albara {
+            display: inline-block;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            font-family: monospace;
+        }
+        .badge-quantitat {
+            display: inline-block;
+            background: #f0fdf4;
+            color: #166534;
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .td-secondary {
+            color: #6b7280;
+            font-size: 0.85rem;
+        }
 
-            // Columna 4 (data) → ordenació per text ISO (dd/MM/yyyy HH:mm)
-            // Convertim a comparable: "25/12/2025 10:30" → "2025-12-25 10:30"
-            if (columna === 4) {
-                const toComparable = t => {
-                    const [data, hora] = t.split(' ');
-                    const [d, m, y] = data.split('/');
-                    return `${y}-${m}-${d} ${hora ?? ''}`;
-                };
-                return direccioAsc
-                    ? toComparable(textA).localeCompare(toComparable(textB))
-                    : toComparable(textB).localeCompare(toComparable(textA));
-            }
+        .empty-state {
+            padding: 48px;
+            text-align: center;
+            color: #9ca3af;
+        }
+        .empty-state p { font-size: 0.9rem; margin-top: 8px; }
 
-            // La resta → ordenació alfabètica
-            return direccioAsc
-                ? textA.localeCompare(textB, 'ca')
-                : textB.localeCompare(textA, 'ca');
-        });
+        /* ── Placeholder inicial ── */
+        .placeholder-info {
+            padding: 40px;
+            text-align: center;
+            color: #9ca3af;
+            border: 2px dashed #e5e7eb;
+            border-radius: 12px;
+        }
+        .placeholder-info p { font-size: 0.9rem; margin-top: 8px; }
+    </style>
+</head>
+<body>
 
-        // Actualitzar icones
-        document.querySelectorAll('.sort-icon').forEach((icon, i) => {
-            icon.classList.remove('actiu');
-            icon.textContent = '↕';
-        });
-        const iconActiu = document.getElementById(`icon-${columna}`);
-        iconActiu.classList.add('actiu');
-        iconActiu.textContent = direccioAsc ? '↑' : '↓';
+<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+<aside th:replace="~{fragments :: sidebar('tracabilitat')}"></aside>
 
-        // Reinsertar files ordenades
-        files.forEach(tr => taula.appendChild(tr));
-    }
-</script>
+<!-- ═══════════════════ MAIN ═══════════════════ -->
+<main class="main">
 
-    </body>
+    <div class="page-header">
+        <div>
+            <h1>Traçabilitat per lot</h1>
+            <p>Consulta la producció generada amb un lot determinat</p>
+        </div>
+    </div>
+
+    <!-- Missatge d'error -->
+    <div class="alert alert-error" th:if="${missatgeError}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <span th:text="${missatgeError}"></span>
+    </div>
+
+    <!-- Selector de lot -->
+    <form method="get" th:action="@{/web/tracabilitat}">
+        <div class="filter-bar">
+            <label for="lotId">Selecciona un lot:</label>
+            <select id="lotId" name="lotId" onchange="this.form.submit()">
+                <option value="">— Selecciona un lot —</option>
+                <option th:each="lot : ${lots}"
+                        th:value="${lot.id}"
+                        th:selected="${lot.id == lotIdSeleccionat}"
+                        th:text="${lot.idLot + ' · ' + lot.materiaPrimeraNom
+                                  + ' (' + lot.estat + ')'}">
+                </option>
+            </select>
+        </div>
+    </form>
+
+    <!-- Cas: cap lot seleccionat -->
+    <div class="placeholder-info" th:if="${lotIdSeleccionat == null}">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
+             stroke="#d1d5db" stroke-width="1.5">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <p>Selecciona un lot per veure la seva producció associada.</p>
+    </div>
+
+    <!-- Cas: lot seleccionat → mostrar resultats -->
+    <th:block th:if="${lotIdSeleccionat != null}">
+
+        <!-- Resum total -->
+        <div class="resum-card" th:if="${linies != null and !#lists.isEmpty(linies)}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+            Total unitats lliurades:
+            <strong th:text="${#aggregates.sum(linies.![quantitat])}"></strong>
+        </div>
+
+        <!-- Taula de línies -->
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Producte fabricat</th>
+                        <th>Quantitat</th>
+                        <th>Client</th>
+                        <th>Núm. albarà</th>
+                        <th>Data albarà</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <!-- Cas: sense resultats -->
+                    <tr th:if="${linies == null or #lists.isEmpty(linies)}">
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
+                                     stroke="#d1d5db" stroke-width="1.5">
+                                    <circle cx="11" cy="11" r="8"/>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                                </svg>
+                                <p>No hi ha producció registrada per a aquest lot.</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Línies de traçabilitat -->
+                    <tr th:each="linia : ${linies}">
+                        <td><strong th:text="${linia.producteNom}"></strong></td>
+                        <td>
+                            <span class="badge-quantitat"
+                                  th:text="${linia.quantitat}"></span>
+                        </td>
+                        <td th:text="${linia.clientNom}"></td>
+                        <td>
+                            <span class="badge-albara"
+                                  th:text="'#' + ${linia.numeroAlbara}"></span>
+                        </td>
+                        <td class="td-secondary"
+                            th:text="${#temporals.format(linia.dataAlbara,
+                                       'dd/MM/yyyy HH:mm')}"></td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+    </th:block>
+
+</main>
+
+</body>
 </html>

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ca">
+    <head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title>Lots – EasyTraza</title>
+        <link rel="stylesheet" th:href="@{/css/shared.css}"/>
+        <style>
+            .page-header {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                margin-bottom: 24px;
+            }
+            .page-header h1 {
+                font-size: 1.5rem;
+                color: #111827;
+            }
+            .page-header p  {
+                font-size: 0.875rem;
+                color: #6b7280;
+                margin-top: 2px;
+            }
+
+            /* ── Filtres ── */
+            .filter-bar {
+                display: flex;
+                align-items: flex-end;
+                gap: 12px;
+                margin-bottom: 20px;
+                flex-wrap: wrap;
+                background: #fff;
+                border: 1px solid #e5e7eb;
+                border-radius: 12px;
+                padding: 16px;
+            }
+            .filter-group {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+            }
+            .filter-group label {
+                font-size: 0.75rem;
+                font-weight: 600;
+                color: #6b7280;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+            }
+            .filter-group input,
+            .filter-group select {
+                padding: 8px 12px;
+                border: 1px solid #e5e7eb;
+                border-radius: 8px;
+                font-size: 0.875rem;
+                color: #374151;
+                outline: none;
+                transition: border-color 0.15s;
+                min-width: 160px;
+            }
+            .filter-group input:focus,
+            .filter-group select:focus {
+                border-color: #78350f;
+            }
+
+            .btn-reset {
+                padding: 8px 16px;
+                border: 1px solid #e5e7eb;
+                border-radius: 8px;
+                background: #fff;
+                color: #6b7280;
+                font-size: 0.875rem;
+                cursor: pointer;
+                transition: all 0.15s;
+                align-self: flex-end;
+            }
+            .btn-reset:hover {
+                border-color: #78350f;
+                color: #78350f;
+            }
+
+            /* ── Taula ── */
+            .card {
+                background: #fff;
+                border: 1px solid #e5e7eb;
+                border-radius: 12px;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+                overflow: hidden;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+            thead tr {
+                border-bottom: 1px solid #e5e7eb;
+            }
+            thead th {
+                padding: 12px 16px;
+                text-align: left;
+                font-size: 0.65rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.07em;
+                color: #9ca3af;
+                cursor: pointer;
+                user-select: none;
+                white-space: nowrap;
+            }
+            thead th:hover {
+                color: #78350f;
+            }
+            .sort-icon {
+                margin-left: 4px;
+                opacity: 0.4;
+            }
+            .sort-icon.actiu {
+                opacity: 1;
+                color: #78350f;
+            }
+
+            tbody tr {
+                border-bottom: 1px solid #f3f4f6;
+                transition: background 0.12s;
+            }
+            tbody tr:last-child {
+                border-bottom: none;
+            }
+            tbody tr:hover {
+                background: #fafafa;
+            }
+            tbody td {
+                padding: 14px 16px;
+                font-size: 0.9rem;
+                color: #374151;
+            }
+
+            /* ── Badges ── */
+            .badge-id {
+                display: inline-block;
+                background: #fef3c7;
+                color: #92400e;
+                border-radius: 6px;
+                padding: 2px 8px;
+                font-size: 0.75rem;
+                font-weight: 600;
+                font-family: monospace;
+            }
+            .badge-estat {
+                display: inline-block;
+                border-radius: 20px;
+                padding: 3px 10px;
+                font-size: 0.75rem;
+                font-weight: 600;
+            }
+            .badge-EN_ESTOC  {
+                background: #eff6ff;
+                color: #1d4ed8;
+            }
+            .badge-OBERT     {
+                background: #f0fdf4;
+                color: #166534;
+            }
+            .badge-ACABAT    {
+                background: #f3f4f6;
+                color: #6b7280;
+            }
+
+            .td-secondary {
+                color: #6b7280;
+                font-size: 0.85rem;
+            }
+
+            .empty-state {
+                padding: 48px;
+                text-align: center;
+                color: #9ca3af;
+            }
+            .empty-state p {
+                font-size: 0.9rem;
+                margin-top: 8px;
+            }
+
+            /* ── Comptador ── */
+            .comptador {
+                font-size: 0.8rem;
+                color: #6b7280;
+                margin-bottom: 10px;
+            }
+            .comptador strong {
+                color: #374151;
+            }
+        </style>
+    </head>
+    <body>
+
+        <!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+        <aside th:replace="~{fragments :: sidebar('lots')}"></aside>
+
+        <!-- ═══════════════════ MAIN ═══════════════════ -->
+        <main class="main">
+
+            <div class="page-header">
+                <div>
+                    <h1>Lots</h1>
+                    <p>Llistat i gestió de tots els lots del sistema</p>
+                </div>
+            </div>
+
+            <!-- ── Filtres RF22 ── -->
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label for="filtreId">Identificador</label>
+                    <input type="text" id="filtreId"
+                           placeholder="Cerca per ID de lot…"
+                           oninput="aplicarFiltres()"/>
+                </div>
+                <div class="filter-group">
+                    <label for="filtreEstat">Estat</label>
+                    <select id="filtreEstat" onchange="aplicarFiltres()">
+                        <option value="">Tots els estats</option>
+                        <option value="EN_ESTOC">En estoc</option>
+                        <option value="OBERT">Obert</option>
+                        <option value="ACABAT">Acabat</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filtreMateria">Matèria primera</label>
+                    <select id="filtreMateria" onchange="aplicarFiltres()">
+                        <option value="">Totes les matèries</option>
+                        <option th:each="mp : ${materiesPrimeres}"
+                                th:value="${mp.nom}"
+                                th:text="${mp.nom}">
+                        </option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filtreDataDes">Data obertura des de</label>
+                    <input type="date" id="filtreDataDes" onchange="aplicarFiltres()"/>
+                </div>
+                <div class="filter-group">
+                    <label for="filtreDataFins">Data obertura fins a</label>
+                    <input type="date" id="filtreDataFins" onchange="aplicarFiltres()"/>
+                </div>
+                <button class="btn-reset" onclick="resetFiltres()">
+                    ✕ Netejar filtres
+                </button>
+            </div>
+
+            <!-- Comptador de resultats -->
+            <p class="comptador">
+                Mostrant <strong id="comptador">0</strong> lots
+            </p>
+
+            <!-- Taula RF21 + RF22 -->
+            <div class="card">
+                <table id="taulaLots">
+                    <thead>
+                        <tr>
+                            <th onclick="ordenar(0)">Identificador <span class="sort-icon" id="icon-0">↕</span></th>
+                            <th onclick="ordenar(1)">Estat <span class="sort-icon" id="icon-1">↕</span></th>
+                            <th onclick="ordenar(2)">Matèria primera <span class="sort-icon" id="icon-2">↕</span></th>
+                            <th onclick="ordenar(3)">Proveïdor <span class="sort-icon" id="icon-3">↕</span></th>
+                            <th onclick="ordenar(4)">Data caducitat <span class="sort-icon" id="icon-4">↕</span></th>
+                            <th onclick="ordenar(5)">Data obertura <span class="sort-icon" id="icon-5">↕</span></th>
+                            <th onclick="ordenar(6)">Data acabament <span class="sort-icon" id="icon-6">↕</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(lots)}">
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
+                                         stroke="#d1d5db" stroke-width="1.5">
+                                    <rect x="2" y="7" width="20" height="14" rx="2"/>
+                                    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+                                    </svg>
+                                    <p>No hi ha lots registrats.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:each="lot : ${lots}"
+                            th:data-id="${lot.idLot}"
+                            th:data-estat="${lot.estat}"
+                            th:data-materia="${lot.materiaPrimeraNom}"
+                            th:data-obertura="${lot.dataObertura != null ? lot.dataObertura : ''}">
+                            <td>
+                                <span class="badge-id" th:text="${lot.idLot}"></span>
+                            </td>
+                            <td>
+                                <span class="badge-estat"
+                                      th:classappend="'badge-' + ${lot.estat}"
+                                      th:text="${lot.estat.name() == 'EN_ESTOC' ? 'En estoc'
+                                      : (lot.estat.name() == 'OBERT' ? 'Obert' : 'Acabat')}">
+                                </span>
+                            </td>
+                            <td th:text="${lot.materiaPrimeraNom}"></td>
+                            <td th:text="${lot.proveidorNom}"></td>
+                            <td class="td-secondary"
+                                th:text="${lot.dataCaducitat != null}
+                                ? ${#temporals.format(lot.dataCaducitat, 'dd/MM/yyyy')}
+                                : '—'">
+                            </td>
+                            <td class="td-secondary"
+                                th:text="${lot.dataObertura != null}
+                                ? ${#temporals.format(lot.dataObertura, 'dd/MM/yyyy')}
+                                : '—'">
+                            </td>
+                            <td class="td-secondary"
+                                th:text="${lot.dataAcabament != null}
+                                ? ${#temporals.format(lot.dataAcabament, 'dd/MM/yyyy')}
+                                : '—'">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </main>
+
+        <script>
+            let columnaActual = -1;
+            let direccioAsc = true;
+
+            // ── RF22: Filtres ─────────────────────────────────────────────────────────
+
+            function aplicarFiltres() {
+                const filtreId = document.getElementById('filtreId').value.trim().toLowerCase();
+                const filtreEstat = document.getElementById('filtreEstat').value;
+                const filtreMateria = document.getElementById('filtreMateria').value.toLowerCase();
+                const filtreDes = document.getElementById('filtreDataDes').value;
+                const filtreFins = document.getElementById('filtreDataFins').value;
+
+                let visibles = 0;
+
+                document.querySelectorAll('#taulaLots tbody tr').forEach(tr => {
+                    if (tr.querySelector('.empty-state'))
+                        return;
+
+                    const id = (tr.dataset.id || '').toLowerCase();
+                    const estat = (tr.dataset.estat || '');
+                    const materia = (tr.dataset.materia || '').toLowerCase();
+                    const obertura = (tr.dataset.obertura || ''); // format yyyy-MM-dd
+
+                    const okId = !filtreId || id.includes(filtreId);
+                    const okEstat = !filtreEstat || estat === filtreEstat;
+                    const okMateria = !filtreMateria || materia === filtreMateria;
+                    const okDes = !filtreDes || obertura >= filtreDes;
+                    const okFins = !filtreFins || obertura <= filtreFins;
+
+                    const visible = okId && okEstat && okMateria && okDes && okFins;
+                    tr.style.display = visible ? '' : 'none';
+                    if (visible)
+                        visibles++;
+                });
+
+                document.getElementById('comptador').textContent = visibles;
+            }
+
+            function resetFiltres() {
+                document.getElementById('filtreId').value = '';
+                document.getElementById('filtreEstat').value = '';
+                document.getElementById('filtreMateria').value = '';
+                document.getElementById('filtreDataDes').value = '';
+                document.getElementById('filtreDataFins').value = '';
+                aplicarFiltres();
+            }
+
+            // ── RF21: Ordenació ───────────────────────────────────────────────────────
+
+            function ordenar(columna) {
+                const taula = document.querySelector('#taulaLots tbody');
+                const files = Array.from(taula.querySelectorAll('tr'))
+                        .filter(tr => !tr.querySelector('.empty-state') && tr.style.display !== 'none');
+
+                if (files.length === 0)
+                    return;
+
+                if (columnaActual === columna) {
+                    direccioAsc = !direccioAsc;
+                } else {
+                    direccioAsc = true;
+                    columnaActual = columna;
+                }
+
+                // Inclou també les files ocultes per mantenir l'ordre quan es treu el filtre
+                const totes = Array.from(taula.querySelectorAll('tr'))
+                        .filter(tr => !tr.querySelector('.empty-state'));
+
+                totes.sort((a, b) => {
+                    const textA = a.cells[columna]?.textContent.trim() ?? '';
+                    const textB = b.cells[columna]?.textContent.trim() ?? '';
+
+                    // Columnes de data (4, 5, 6) → convertir dd/MM/yyyy a comparable
+                    if (columna >= 4) {
+                        const toComp = t => {
+                            if (t === '—' || t === '')
+                                return '';
+                            const [d, m, y] = t.split('/');
+                            return `${y}-${m}-${d}`;
+                        };
+                        const ca = toComp(textA);
+                        const cb = toComp(textB);
+                        // Els valors buits van al final sempre
+                        if (!ca)
+                            return 1;
+                        if (!cb)
+                            return -1;
+                        return direccioAsc ? ca.localeCompare(cb) : cb.localeCompare(ca);
+                    }
+
+                    // Resta → alfabètic
+                    return direccioAsc
+                            ? textA.localeCompare(textB, 'ca')
+                            : textB.localeCompare(textA, 'ca');
+                });
+
+                // Actualitzar icones
+                document.querySelectorAll('.sort-icon').forEach(icon => {
+                    icon.classList.remove('actiu');
+                    icon.textContent = '↕';
+                });
+                const iconActiu = document.getElementById(`icon-${columna}`);
+                iconActiu.classList.add('actiu');
+                iconActiu.textContent = direccioAsc ? '↑' : '↓';
+
+                totes.forEach(tr => taula.appendChild(tr));
+            }
+
+            // Inicialitzar comptador en carregar la pàgina
+            document.addEventListener('DOMContentLoaded', aplicarFiltres);
+        </script>
+
+    </body>
+</html>
