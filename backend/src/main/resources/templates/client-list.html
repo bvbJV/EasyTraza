@@ -1,345 +1,419 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="ca">
-<head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Clients – EasyTraza</title>
-    <link rel="stylesheet" th:href="@{/css/shared.css}"/>
-    <style>
-        .page-header {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            margin-bottom: 24px;
-        }
-        .page-header h1 { font-size: 1.5rem; color: #111827; }
-        .page-header p  { font-size: 0.875rem; color: #6b7280; margin-top: 2px; }
+    <head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title>Clients – EasyTraza</title>
+        <link rel="stylesheet" th:href="@{/css/shared.css}"/>
+        <style>
+            .page-header {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                margin-bottom: 24px;
+            }
+            .page-header h1 {
+                font-size: 1.5rem;
+                color: #111827;
+            }
+            .page-header p  {
+                font-size: 0.875rem;
+                color: #6b7280;
+                margin-top: 2px;
+            }
 
-        .btn-primary {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: #78350f;
-            color: #fff;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 10px;
-            font-size: 0.875rem;
-            font-weight: 500;
-            cursor: pointer;
-            text-decoration: none;
-            transition: background 0.15s;
-        }
-        .btn-primary:hover { background: #92400e; }
+            .btn-primary {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                background: #78350f;
+                color: #fff;
+                padding: 10px 20px;
+                border: none;
+                border-radius: 10px;
+                font-size: 0.875rem;
+                font-weight: 500;
+                cursor: pointer;
+                text-decoration: none;
+                transition: background 0.15s;
+            }
+            .btn-primary:hover {
+                background: #92400e;
+            }
 
-        /* ── Alertes ── */
-        .alert {
-            padding: 12px 16px;
-            border-radius: 10px;
-            font-size: 0.875rem;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .alert-ok    { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
-        .alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+            /* ── Alertes ── */
+            .alert {
+                padding: 12px 16px;
+                border-radius: 10px;
+                font-size: 0.875rem;
+                margin-bottom: 20px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            .alert-ok    {
+                background: #f0fdf4;
+                border: 1px solid #bbf7d0;
+                color: #166534;
+            }
+            .alert-error {
+                background: #fef2f2;
+                border: 1px solid #fecaca;
+                color: #991b1b;
+            }
 
-        /* ── Taula ── */
-        .card {
-            background: #fff;
-            border: 1px solid #e5e7eb;
-            border-radius: 12px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-            overflow: hidden;
-        }
-        table { width: 100%; border-collapse: collapse; }
-        thead tr { border-bottom: 1px solid #e5e7eb; }
-        thead th {
-            padding: 12px 16px;
-            text-align: left;
-            font-size: 0.65rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.07em;
-            color: #9ca3af;
-        }
-        tbody tr {
-            border-bottom: 1px solid #f3f4f6;
-            transition: background 0.12s;
-        }
-        tbody tr:last-child { border-bottom: none; }
-        tbody tr:hover { background: #fafafa; }
-        tbody td {
-            padding: 14px 16px;
-            font-size: 0.9rem;
-            color: #374151;
-        }
+            /* ── Taula ── */
+            .card {
+                background: #fff;
+                border: 1px solid #e5e7eb;
+                border-radius: 12px;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+                overflow: hidden;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+            thead tr {
+                border-bottom: 1px solid #e5e7eb;
+            }
+            thead th {
+                padding: 12px 16px;
+                text-align: left;
+                font-size: 0.65rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.07em;
+                color: #9ca3af;
+            }
+            tbody tr {
+                border-bottom: 1px solid #f3f4f6;
+                transition: background 0.12s;
+            }
+            tbody tr:last-child {
+                border-bottom: none;
+            }
+            tbody tr:hover {
+                background: #fafafa;
+            }
+            tbody td {
+                padding: 14px 16px;
+                font-size: 0.9rem;
+                color: #374151;
+            }
 
-        .badge-nif {
-            display: inline-block;
-            background: #fef3c7;
-            color: #92400e;
-            border-radius: 6px;
-            padding: 2px 8px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            font-family: monospace;
-        }
-        .td-secondary {
-            color: #6b7280;
-            font-size: 0.85rem;
-            max-width: 200px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
+            .badge-nif {
+                display: inline-block;
+                background: #fef3c7;
+                color: #92400e;
+                border-radius: 6px;
+                padding: 2px 8px;
+                font-size: 0.75rem;
+                font-weight: 600;
+                font-family: monospace;
+            }
+            .td-secondary {
+                color: #6b7280;
+                font-size: 0.85rem;
+                max-width: 200px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
 
-        .actions { display: flex; gap: 8px; }
-        .btn-edit, .btn-delete {
-            padding: 6px 14px;
-            border-radius: 8px;
-            font-size: 0.78rem;
-            font-weight: 500;
-            cursor: pointer;
-            border: none;
-            text-decoration: none;
-            transition: background 0.12s;
-        }
-        .btn-edit   { background: #eff6ff; color: #1d4ed8; }
-        .btn-edit:hover   { background: #dbeafe; }
-        .btn-delete { background: #fef2f2; color: #dc2626; }
-        .btn-delete:hover { background: #fee2e2; }
+            .actions {
+                display: flex;
+                gap: 8px;
+            }
+            .btn-edit, .btn-delete {
+                padding: 6px 14px;
+                border-radius: 8px;
+                font-size: 0.78rem;
+                font-weight: 500;
+                cursor: pointer;
+                border: none;
+                text-decoration: none;
+                transition: background 0.12s;
+            }
+            .btn-edit   {
+                background: #eff6ff;
+                color: #1d4ed8;
+            }
+            .btn-edit:hover   {
+                background: #dbeafe;
+            }
+            .btn-delete {
+                background: #fef2f2;
+                color: #dc2626;
+            }
+            .btn-delete:hover {
+                background: #fee2e2;
+            }
 
-        .empty-state {
-            padding: 48px;
-            text-align: center;
-            color: #9ca3af;
-        }
-        .empty-state p { font-size: 0.9rem; margin-top: 8px; }
+            .empty-state {
+                padding: 48px;
+                text-align: center;
+                color: #9ca3af;
+            }
+            .empty-state p {
+                font-size: 0.9rem;
+                margin-top: 8px;
+            }
 
-        /* ── Filtre ── */
-        .filter-bar {
-            display: flex; align-items: center; gap: 8px;
-            margin-bottom: 16px; flex-wrap: wrap;
-        }
-        .filter-bar input {
-            flex: 1; max-width: 280px;
-            padding: 8px 12px; border: 1px solid #e5e7eb;
-            border-radius: 8px; font-size: 0.875rem;
-            outline: none; transition: border-color 0.15s;
-        }
-        .filter-bar input:focus { border-color: #78350f; }
-        .filter-bar label { font-size: 0.85rem; color: #6b7280; white-space: nowrap; }
+            /* ── Filtre ── */
+            .filter-bar {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 16px;
+                flex-wrap: wrap;
+            }
+            .filter-bar input {
+                flex: 1;
+                max-width: 280px;
+                padding: 8px 12px;
+                border: 1px solid #e5e7eb;
+                border-radius: 8px;
+                font-size: 0.875rem;
+                outline: none;
+                transition: border-color 0.15s;
+            }
+            .filter-bar input:focus {
+                border-color: #78350f;
+            }
+            .filter-bar label {
+                font-size: 0.85rem;
+                color: #6b7280;
+                white-space: nowrap;
+            }
 
-        /* ── Modal confirmació ── */
-        .modal-overlay {
-            display: none;
-            position: fixed; inset: 0;
-            background: rgba(0,0,0,0.4);
-            z-index: 50;
-            align-items: center;
-            justify-content: center;
-        }
-        .modal-overlay.open { display: flex; }
-        .modal {
-            background: #fff;
-            border-radius: 14px;
-            padding: 28px;
-            width: 380px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-        }
-        .modal h3 { font-size: 1.05rem; color: #111827; margin-bottom: 8px; }
-        .modal p  { font-size: 0.875rem; color: #6b7280; margin-bottom: 20px; }
-        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
-        .btn-cancel {
-            padding: 8px 18px;
-            border-radius: 8px;
-            border: 1px solid #e5e7eb;
-            background: #fff;
-            color: #374151;
-            font-size: 0.85rem;
-            cursor: pointer;
-        }
-        .btn-confirm-delete {
-            padding: 8px 18px;
-            border-radius: 8px;
-            border: none;
-            background: #dc2626;
-            color: #fff;
-            font-size: 0.85rem;
-            cursor: pointer;
-        }
-        .btn-confirm-delete:hover { background: #b91c1c; }
-    </style>
-</head>
-<body>
+            /* ── Modal confirmació ── */
+            .modal-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,0.4);
+                z-index: 50;
+                align-items: center;
+                justify-content: center;
+            }
+            .modal-overlay.open {
+                display: flex;
+            }
+            .modal {
+                background: #fff;
+                border-radius: 14px;
+                padding: 28px;
+                width: 380px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            }
+            .modal h3 {
+                font-size: 1.05rem;
+                color: #111827;
+                margin-bottom: 8px;
+            }
+            .modal p  {
+                font-size: 0.875rem;
+                color: #6b7280;
+                margin-bottom: 20px;
+            }
+            .modal-actions {
+                display: flex;
+                gap: 10px;
+                justify-content: flex-end;
+            }
+            .btn-cancel {
+                padding: 8px 18px;
+                border-radius: 8px;
+                border: 1px solid #e5e7eb;
+                background: #fff;
+                color: #374151;
+                font-size: 0.85rem;
+                cursor: pointer;
+            }
+            .btn-confirm-delete {
+                padding: 8px 18px;
+                border-radius: 8px;
+                border: none;
+                background: #dc2626;
+                color: #fff;
+                font-size: 0.85rem;
+                cursor: pointer;
+            }
+            .btn-confirm-delete:hover {
+                background: #b91c1c;
+            }
+        </style>
+    </head>
+    <body>
 
-<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
-<aside th:replace="~{fragments :: sidebar('clients')}"></aside>
+        <!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+        <aside th:replace="~{fragments :: sidebar('clients')}"></aside>
 
-<!-- ═══════════════════ MAIN ═══════════════════ -->
-<main class="main">
+        <!-- ═══════════════════ MAIN ═══════════════════ -->
+        <main class="main">
 
-    <div class="page-header">
-        <div>
-            <h1>Clients</h1>
-            <p>Gestiona els clients del sistema</p>
+            <div class="page-header">
+                <div>
+                    <h1>Clients</h1>
+                    <p>Gestiona els clients del sistema</p>
+                </div>
+                <a th:href="@{/web/clients/nou}" class="btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5"  y1="12" x2="19" y2="12"/>
+                    </svg>
+                    Nou client
+                </a>
+            </div>
+
+            <!-- Missatge d'èxit -->
+            <div class="alert alert-ok" th:if="${missatgeOk}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                <span th:text="${missatgeOk}"></span>
+            </div>
+
+            <!-- Missatge d'error -->
+            <div class="alert alert-error" th:if="${missatgeError}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                <span th:text="${missatgeError}"></span>
+            </div>
+
+            <!-- Filtre -->
+            <div class="filter-bar">
+                <label for="filtreNif">Filtre NIF:</label>
+                <input type="text" id="filtreNif"
+                       placeholder="Cerca per NIF…"
+                       oninput="filtrarTaula()"/>
+                <label for="filtreNom" style="margin-left:8px">Filtre nom:</label>
+                <input type="text" id="filtreNom"
+                       placeholder="Cerca per nom o cognoms…"
+                       oninput="filtrarTaula()"/>
+            </div>
+
+            <!-- Taula -->
+            <div class="card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>NIF</th>
+                            <th>Nom ↑</th>
+                            <th>Cognoms</th>
+                            <th>Telèfon</th>
+                            <th>Correu electrònic</th>
+                            <th>Reg. Sanitari</th>
+                            <th>Accions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Cas: llista buida -->
+                        <tr th:if="${#lists.isEmpty(clients)}">
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
+                                         stroke="#d1d5db" stroke-width="1.5">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="9" cy="7" r="4"/>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                    </svg>
+                                    <p>No hi ha clients registrats.</p>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Registres -->
+                        <tr th:each="c : ${clients}">
+                            <td><strong th:text="${c.nif}"></strong></td>
+                            <td th:text="${c.nom}"></td>
+                            <td th:text="${c.cognoms}"></td>
+                            <td class="td-secondary"
+                                th:text="${c.telefon != null and !c.telefon.isEmpty()} ? ${c.telefon} : '—'"></td>
+                            <td class="td-secondary"
+                                th:text="${c.correuElectronic != null and !c.correuElectronic.isEmpty()} ? ${c.correuElectronic} : '—'"></td>
+                            <td class="td-secondary"
+                                th:text="${c.registreSanitari != null and !c.registreSanitari.isEmpty()} ? ${c.registreSanitari} : '—'"></td>
+                            <td>
+                                <div class="actions">
+                                    <a th:href="@{/web/clients/{nif}/editar(nif=${c.nif})}"
+                                       class="btn-edit">Editar</a>
+                                    <button type="button" class="btn-delete"
+                                            th:data-nif="${c.nif}"
+                                            th:data-nom="${c.nom + ' ' + c.cognoms}"
+                                            onclick="obreModal(this)">Eliminar</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </main>
+
+        <!-- ═══════════════════ MODAL confirmació eliminació ═══════════════════ -->
+        <div class="modal-overlay" id="modalConfirm">
+            <div class="modal">
+                <h3>Confirmar eliminació</h3>
+                <p>Estàs a punt d'eliminar el client <strong id="modalNom"></strong>.
+                    Aquesta acció no es pot desfer.</p>
+                <div class="modal-actions">
+                    <button class="btn-cancel" onclick="tancaModal()">Cancel·lar</button>
+                    <form id="formEliminar" method="post">
+                        <input type="hidden" name="_method" value="post"/>
+                        <button type="submit" class="btn-confirm-delete">Eliminar</button>
+                    </form>
+                </div>
+            </div>
         </div>
-        <a th:href="@{/web/clients/nou}" class="btn-primary">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="2">
-                <line x1="12" y1="5" x2="12" y2="19"/>
-                <line x1="5"  y1="12" x2="19" y2="12"/>
-            </svg>
-            Nou client
-        </a>
-    </div>
 
-    <!-- Missatge d'èxit -->
-    <div class="alert alert-ok" th:if="${missatgeOk}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2">
-            <polyline points="20 6 9 17 4 12"/>
-        </svg>
-        <span th:text="${missatgeOk}"></span>
-    </div>
+        <script>
+            function filtrarTaula() {
+                const cercaNif = document.getElementById('filtreNif').value.trim().toLowerCase();
+                const cercaNom = document.getElementById('filtreNom').value.trim().toLowerCase();
 
-    <!-- Missatge d'error -->
-    <div class="alert alert-error" th:if="${missatgeError}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="12" y1="8" x2="12" y2="12"/>
-            <line x1="12" y1="16" x2="12.01" y2="16"/>
-        </svg>
-        <span th:text="${missatgeError}"></span>
-    </div>
+                document.querySelectorAll('tbody tr').forEach(function (tr) {
+                    if (tr.querySelector('.empty-state'))
+                        return;
 
-    <!-- Filtre -->
-    <div class="filter-bar">
-        <label for="filtreNif">Filtre NIF:</label>
-        <input type="text" id="filtreNif"
-               placeholder="Cerca per NIF…"
-               oninput="filtrarTaula()"/>
-        <label for="filtreNom" style="margin-left:8px">Filtre nom:</label>
-        <input type="text" id="filtreNom"
-               placeholder="Cerca per nom o cognoms…"
-               oninput="filtrarTaula()"/>
-    </div>
+                    // col 0 → NIF, col 1 → Nom, col 2 → Cognoms
+                    const nif = (tr.cells[0] ? tr.cells[0].textContent : '').toLowerCase();
+                    const nom = (tr.cells[1] ? tr.cells[1].textContent : '').toLowerCase();
+                    const cognoms = (tr.cells[2] ? tr.cells[2].textContent : '').toLowerCase();
 
-    <!-- Taula -->
-    <div class="card">
-        <table>
-            <thead>
-                <tr>
-                    <th>NIF</th>
-                    <th>Nom ↑</th>
-                    <th>Cognoms</th>
-                    <th>Telèfon</th>
-                    <th>Correu electrònic</th>
-                    <th>Reg. Sanitari</th>
-                    <th>Accions</th>
-                </tr>
-            </thead>
-            <tbody>
-                <!-- Cas: llista buida -->
-                <tr th:if="${#lists.isEmpty(clients)}">
-                    <td colspan="7">
-                        <div class="empty-state">
-                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
-                                 stroke="#d1d5db" stroke-width="1.5">
-                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                                <circle cx="9" cy="7" r="4"/>
-                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                            </svg>
-                            <p>No hi ha clients registrats.</p>
-                        </div>
-                    </td>
-                </tr>
+                    const coincideixNif = nif.includes(cercaNif);
+                    const coincideixNom = nom.includes(cercaNom) || cognoms.includes(cercaNom);
 
-                <!-- Registres -->
-                <tr th:each="c : ${clients}">
-                    <td><span class="badge-nif" th:text="${c.nif}"></span></td>
-                    <td><strong th:text="${c.nom}"></strong></td>
-                    <td th:text="${c.cognoms}"></td>
-                    <td class="td-secondary"
-                        th:text="${c.telefon != null and !c.telefon.isEmpty()} ? ${c.telefon} : '—'"></td>
-                    <td class="td-secondary"
-                        th:text="${c.correuElectronic != null and !c.correuElectronic.isEmpty()} ? ${c.correuElectronic} : '—'"></td>
-                    <td class="td-secondary"
-                        th:text="${c.registreSanitari != null and !c.registreSanitari.isEmpty()} ? ${c.registreSanitari} : '—'"></td>
-                    <td>
-                        <div class="actions">
-                            <a th:href="@{/web/clients/{nif}/editar(nif=${c.nif})}"
-                               class="btn-edit">Editar</a>
-                            <button type="button" class="btn-delete"
-                                    th:data-nif="${c.nif}"
-                                    th:data-nom="${c.nom + ' ' + c.cognoms}"
-                                    onclick="obreModal(this)">Eliminar</button>
-                        </div>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+                    tr.style.display = (coincideixNif && coincideixNom) ? '' : 'none';
+                });
+            }
 
-</main>
+            function obreModal(btn) {
+                const nif = btn.getAttribute('data-nif');
+                const nom = btn.getAttribute('data-nom');
+                document.getElementById('modalNom').textContent = nom;
+                document.getElementById('formEliminar').action = `/web/clients/${nif}/eliminar`;
+                document.getElementById('modalConfirm').classList.add('open');
+            }
 
-<!-- ═══════════════════ MODAL confirmació eliminació ═══════════════════ -->
-<div class="modal-overlay" id="modalConfirm">
-    <div class="modal">
-        <h3>Confirmar eliminació</h3>
-        <p>Estàs a punt d'eliminar el client <strong id="modalNom"></strong>.
-           Aquesta acció no es pot desfer.</p>
-        <div class="modal-actions">
-            <button class="btn-cancel" onclick="tancaModal()">Cancel·lar</button>
-            <form id="formEliminar" method="post">
-                <input type="hidden" name="_method" value="post"/>
-                <button type="submit" class="btn-confirm-delete">Eliminar</button>
-            </form>
-        </div>
-    </div>
-</div>
+            function tancaModal() {
+                document.getElementById('modalConfirm').classList.remove('open');
+            }
 
-<script>
-    function filtrarTaula() {
-        const cercaNif = document.getElementById('filtreNif').value.trim().toLowerCase();
-        const cercaNom = document.getElementById('filtreNom').value.trim().toLowerCase();
+            // Tancar modal clicant fora
+            document.getElementById('modalConfirm').addEventListener('click', function (e) {
+                if (e.target === this)
+                    tancaModal();
+            });
+        </script>
 
-        document.querySelectorAll('tbody tr').forEach(function(tr) {
-            if (tr.querySelector('.empty-state')) return;
-
-            // col 0 → NIF, col 1 → Nom, col 2 → Cognoms
-            const nif     = (tr.cells[0] ? tr.cells[0].textContent : '').toLowerCase();
-            const nom     = (tr.cells[1] ? tr.cells[1].textContent : '').toLowerCase();
-            const cognoms = (tr.cells[2] ? tr.cells[2].textContent : '').toLowerCase();
-
-            const coincideixNif = nif.includes(cercaNif);
-            const coincideixNom = nom.includes(cercaNom) || cognoms.includes(cercaNom);
-
-            tr.style.display = (coincideixNif && coincideixNom) ? '' : 'none';
-        });
-    }
-
-    function obreModal(btn) {
-        const nif = btn.getAttribute('data-nif');
-        const nom = btn.getAttribute('data-nom');
-        document.getElementById('modalNom').textContent = nom;
-        document.getElementById('formEliminar').action = `/web/clients/${nif}/eliminar`;
-        document.getElementById('modalConfirm').classList.add('open');
-    }
-
-    function tancaModal() {
-        document.getElementById('modalConfirm').classList.remove('open');
-    }
-
-    // Tancar modal clicant fora
-    document.getElementById('modalConfirm').addEventListener('click', function(e) {
-        if (e.target === this) tancaModal();
-    });
-</script>
-
-</body>
+    </body>
 </html>
