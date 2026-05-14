@@ -20,6 +20,7 @@ import java.util.stream.Collectors;
  * Implementació del servei de proveïdors.
  * Conté la lògica de negoci per a les operacions CRUD.
  */
+@Service
 public class ProveidorServiceImpl implements ProveidorService {
 
     private final ProveidorRepository repository;

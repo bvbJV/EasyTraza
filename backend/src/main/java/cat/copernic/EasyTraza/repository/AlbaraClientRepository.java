@@ -5,7 +5,6 @@ package cat.copernic.EasyTraza.repository;
  * @author bharr
  */
 
-import cat.copernic.EasyTraza.enums.EstatAlbaraClient;
 import cat.copernic.EasyTraza.model.AlbaraClient;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
