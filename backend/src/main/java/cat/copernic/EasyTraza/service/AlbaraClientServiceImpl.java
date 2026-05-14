@@ -4,7 +4,6 @@ package cat.copernic.EasyTraza.service;
  *
  * @author bharr
  */
-
 import cat.copernic.EasyTraza.dto.AlbaraClientDTO;
 import cat.copernic.EasyTraza.dto.LiniaAlbaraClientDTO;
 import cat.copernic.EasyTraza.enums.EstatAlbaraClient;
@@ -20,19 +19,24 @@ import org.springframework.transaction.annotation.Transactional;
 import cat.copernic.EasyTraza.enums.EstatLot;
 import cat.copernic.EasyTraza.repository.LotRepository;
 import java.util.HashSet;
+import cat.copernic.EasyTraza.dto.GraficRespostaDTO;
+import java.time.LocalDateTime;
+import java.time.YearMonth;
+import java.util.ArrayList;
 
 /**
- * Implementació del servei d'albarans de client. Conté la lògica de negoci
- * per a les operacions CRUD i el lliurament d'albarans.
+ * Implementació del servei d'albarans de client. Conté la lògica de negoci per
+ * a les operacions CRUD i el lliurament d'albarans.
  *
- * <p>Regles de negoci principals:</p>
+ * <p>
+ * Regles de negoci principals:</p>
  * <ul>
- *   <li>Un albarà es crea sempre en estat {@link EstatAlbaraClient#PENDENT}.</li>
- *   <li>Un albarà {@link EstatAlbaraClient#LLIURAT} no pot ser modificat
- *       ni eliminat.</li>
- *   <li>La traçabilitat lot-albarà es deriva temporalment per dates:
- *       tots els lots oberts en el moment del lliurament queden associats
- *       implícitament a aquest albarà (consulta de RF20).</li>
+ * <li>Un albarà es crea sempre en estat {@link EstatAlbaraClient#PENDENT}.</li>
+ * <li>Un albarà {@link EstatAlbaraClient#LLIURAT} no pot ser modificat ni
+ * eliminat.</li>
+ * <li>La traçabilitat lot-albarà es deriva temporalment per dates: tots els
+ * lots oberts en el moment del lliurament queden associats implícitament a
+ * aquest albarà (consulta de RF20).</li>
  * </ul>
  */
 @Service
@@ -49,26 +53,25 @@ public class AlbaraClientServiceImpl implements AlbaraClientService {
     /**
      * Constructor amb injecció de dependències.
      *
-     * @param repository         repositori d'albarans de client
-     * @param clientRepository   repositori de clients
+     * @param repository repositori d'albarans de client
+     * @param clientRepository repositori de clients
      * @param producteRepository repositori de productes
-     * @param usuariRepository   repositori d'usuaris (operaris)
+     * @param usuariRepository repositori d'usuaris (operaris)
      * @param lotRepository
      */
     public AlbaraClientServiceImpl(AlbaraClientRepository repository,
-                                ClientRepository clientRepository,
-                                ProducteRepository producteRepository,
-                                UsuariRepository usuariRepository,
-                                LotRepository lotRepository) {
-    this.repository         = repository;
-    this.clientRepository   = clientRepository;
-    this.producteRepository = producteRepository;
-    this.usuariRepository   = usuariRepository;
-    this.lotRepository      = lotRepository;
-}
+            ClientRepository clientRepository,
+            ProducteRepository producteRepository,
+            UsuariRepository usuariRepository,
+            LotRepository lotRepository) {
+        this.repository = repository;
+        this.clientRepository = clientRepository;
+        this.producteRepository = producteRepository;
+        this.usuariRepository = usuariRepository;
+        this.lotRepository = lotRepository;
+    }
 
     // ── Lectura ───────────────────────────────────────────────────────────────
-
     /**
      * {@inheritDoc}
      */
@@ -90,15 +93,15 @@ public class AlbaraClientServiceImpl implements AlbaraClientService {
         log.info("Cercant albarà de client amb id: {}", id);
         return toDTO(repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Albarà de client no trobat amb id: " + id)));
+                "Albarà de client no trobat amb id: " + id)));
     }
 
     // ── Creació ───────────────────────────────────────────────────────────────
-
     /**
      * {@inheritDoc}
      *
-     * <p>L'estat s'estableix forçosament a {@link EstatAlbaraClient#PENDENT},
+     * <p>
+     * L'estat s'estableix forçosament a {@link EstatAlbaraClient#PENDENT},
      * independentment del valor enviat pel formulari.</p>
      */
     @Override
@@ -108,7 +111,7 @@ public class AlbaraClientServiceImpl implements AlbaraClientService {
 
         Client client = clientRepository.findById(dto.getClientNif())
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Client no trobat amb NIF: " + dto.getClientNif()));
+                "Client no trobat amb NIF: " + dto.getClientNif()));
 
         AlbaraClient albara = new AlbaraClient(
                 null, dto.getDataHora(), client, EstatAlbaraClient.PENDENT);
@@ -121,7 +124,6 @@ public class AlbaraClientServiceImpl implements AlbaraClientService {
     }
 
     // ── Actualització ─────────────────────────────────────────────────────────
-
     /**
      * {@inheritDoc}
      */
@@ -132,13 +134,13 @@ public class AlbaraClientServiceImpl implements AlbaraClientService {
 
         AlbaraClient albara = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Albarà de client no trobat amb id: " + id));
+                "Albarà de client no trobat amb id: " + id));
 
         validarNoLliurat(albara, "modificar");
 
         Client client = clientRepository.findById(dto.getClientNif())
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Client no trobat amb NIF: " + dto.getClientNif()));
+                "Client no trobat amb NIF: " + dto.getClientNif()));
 
         albara.setDataHora(dto.getDataHora());
         albara.setClient(client);
@@ -151,7 +153,6 @@ public class AlbaraClientServiceImpl implements AlbaraClientService {
     }
 
     // ── Eliminació ────────────────────────────────────────────────────────────
-
     /**
      * {@inheritDoc}
      */
@@ -162,7 +163,7 @@ public class AlbaraClientServiceImpl implements AlbaraClientService {
 
         AlbaraClient albara = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Albarà de client no trobat amb id: " + id));
+                "Albarà de client no trobat amb id: " + id));
 
         validarNoLliurat(albara, "eliminar");
 
@@ -171,61 +172,59 @@ public class AlbaraClientServiceImpl implements AlbaraClientService {
     }
 
     // ── Lliurament ────────────────────────────────────────────────────────────
-
     /**
- * {@inheritDoc}
- *
- * <p>En el moment del lliurament, tots els lots en estat
- * {@link EstatLot#OBERT} queden associats a aquest albarà.
- * Aquesta associació és la base de la traçabilitat (RF20):
- * permet saber quins clients van rebre producte fabricat
- * amb un lot concret.</p>
- */
-@Override
-@Transactional
-public AlbaraClientDTO lliurar(Long id) {
-    log.info("Lliurant albarà de client amb id: {}", id);
+     * {@inheritDoc}
+     *
+     * <p>
+     * En el moment del lliurament, tots els lots en estat
+     * {@link EstatLot#OBERT} queden associats a aquest albarà. Aquesta
+     * associació és la base de la traçabilitat (RF20): permet saber quins
+     * clients van rebre producte fabricat amb un lot concret.</p>
+     */
+    @Override
+    @Transactional
+    public AlbaraClientDTO lliurar(Long id) {
+        log.info("Lliurant albarà de client amb id: {}", id);
 
-    AlbaraClient albara = repository.findById(id)
-            .orElseThrow(() -> new EntityNotFoundException(
-                    "Albarà de client no trobat amb id: " + id));
+        AlbaraClient albara = repository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                "Albarà de client no trobat amb id: " + id));
 
-    if (albara.getEstat() == EstatAlbaraClient.LLIURAT) {
-        throw new IllegalStateException(
-                "L'albarà #" + id + " ja ha estat lliurat prèviament.");
+        if (albara.getEstat() == EstatAlbaraClient.LLIURAT) {
+            throw new IllegalStateException(
+                    "L'albarà #" + id + " ja ha estat lliurat prèviament.");
+        }
+
+        // RF20: associar tots els lots oberts en aquest moment
+        List<Lot> lotsOberts = lotRepository.findByEstat(EstatLot.OBERT);
+        albara.setLots(new HashSet<>(lotsOberts));
+        log.info("Albarà #{}: associats {} lots oberts per a traçabilitat",
+                id, lotsOberts.size());
+
+        albara.setEstat(EstatAlbaraClient.LLIURAT);
+        AlbaraClient saved = repository.save(albara);
+        log.info("Albarà de client #{} marcat com a LLIURAT", id);
+        return toDTO(saved);
     }
 
-    // RF20: associar tots els lots oberts en aquest moment
-    List<Lot> lotsOberts = lotRepository.findByEstat(EstatLot.OBERT);
-    albara.setLots(new HashSet<>(lotsOberts));
-    log.info("Albarà #{}: associats {} lots oberts per a traçabilitat",
-             id, lotsOberts.size());
-
-    albara.setEstat(EstatAlbaraClient.LLIURAT);
-    AlbaraClient saved = repository.save(albara);
-    log.info("Albarà de client #{} marcat com a LLIURAT", id);
-    return toDTO(saved);
-}
-
     // ── Helpers privats ───────────────────────────────────────────────────────
-
     /**
-     * Afegeix les línies del DTO a l'entitat albarà, resolent les referències
-     * a producte i operari des dels repositoris.
+     * Afegeix les línies del DTO a l'entitat albarà, resolent les referències a
+     * producte i operari des dels repositoris.
      *
      * @param albara entitat destí
-     * @param dto    DTO amb les línies a afegir
+     * @param dto DTO amb les línies a afegir
      * @throws EntityNotFoundException si algun producte o operari no existeix
      */
     private void afegirLinies(AlbaraClient albara, AlbaraClientDTO dto) {
         for (LiniaAlbaraClientDTO ldto : dto.getLinies()) {
             Producte producte = producteRepository.findById(ldto.getProducteId())
                     .orElseThrow(() -> new EntityNotFoundException(
-                            "Producte no trobat amb id: " + ldto.getProducteId()));
+                    "Producte no trobat amb id: " + ldto.getProducteId()));
 
             Usuari operari = usuariRepository.findById(ldto.getOperariId())
                     .orElseThrow(() -> new EntityNotFoundException(
-                            "Operari no trobat amb id: " + ldto.getOperariId()));
+                    "Operari no trobat amb id: " + ldto.getOperariId()));
 
             albara.getLinies().add(
                     new LiniaAlbaraClient(null, producte, operari,
@@ -234,11 +233,11 @@ public AlbaraClientDTO lliurar(Long id) {
     }
 
     /**
-     * Comprova que l'albarà no sigui LLIURAT. Llança {@link IllegalStateException}
-     * amb un missatge clar si ho és.
+     * Comprova que l'albarà no sigui LLIURAT. Llança
+     * {@link IllegalStateException} amb un missatge clar si ho és.
      *
-     * @param albara  l'albarà a comprovar
-     * @param accio   text descriptiu de l'acció ("modificar" o "eliminar")
+     * @param albara l'albarà a comprovar
+     * @param accio text descriptiu de l'acció ("modificar" o "eliminar")
      */
     private void validarNoLliurat(AlbaraClient albara, String accio) {
         if (albara.getEstat() == EstatAlbaraClient.LLIURAT) {
@@ -249,7 +248,8 @@ public AlbaraClientDTO lliurar(Long id) {
     }
 
     /**
-     * Converteix una entitat {@link AlbaraClient} al seu {@link AlbaraClientDTO}.
+     * Converteix una entitat {@link AlbaraClient} al seu
+     * {@link AlbaraClientDTO}.
      *
      * @param a l'entitat
      * @return el DTO corresponent
@@ -264,14 +264,49 @@ public AlbaraClientDTO lliurar(Long id) {
 
         dto.setLinies(a.getLinies().stream()
                 .map(l -> new LiniaAlbaraClientDTO(
-                        l.getId(),
-                        l.getProducte().getId(),
-                        l.getProducte().getNom(),
-                        l.getOperari().getId(),
-                        l.getOperari().getNom() + " " + l.getOperari().getCognoms(),
-                        l.getQuantitat()))
+                l.getId(),
+                l.getProducte().getId(),
+                l.getProducte().getNom(),
+                l.getOperari().getId(),
+                l.getOperari().getNom() + " " + l.getOperari().getCognoms(),
+                l.getQuantitat()))
                 .collect(Collectors.toList()));
 
         return dto;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public GraficRespostaDTO getGraficMensual(int any, int mes,
+            Long producteId, String etiqueta) {
+        log.info("Gràfic mensual: any={}, mes={}, producteId={}", any, mes, producteId);
+
+        YearMonth ym = YearMonth.of(any, mes);
+        LocalDateTime inici = ym.atDay(1).atStartOfDay();
+        LocalDateTime fi = ym.plusMonths(1).atDay(1).atStartOfDay();
+        int diesDelMes = ym.lengthOfMonth();
+
+        List<Object[]> raw = (producteId == null)
+                ? repository.findVendesDiariesTotal(inici, fi)
+                : repository.findVendesDiariesPerProducte(inici, fi, producteId);
+
+        double[] dades = new double[diesDelMes];
+        double total = 0.0;
+        for (Object[] row : raw) {
+            int dia = ((Number) row[0]).intValue();
+            double q = ((Number) row[1]).doubleValue();
+            if (dia >= 1 && dia <= diesDelMes) {
+                dades[dia - 1] = q;
+                total += q;
+            }
+        }
+
+        List<Double> llistaDades = new ArrayList<>();
+        for (double d : dades) {
+            llistaDades.add(d);
+        }
+
+        log.info("Gràfic mensual: {} punts, total={}", llistaDades.size(), total);
+        return new GraficRespostaDTO(llistaDades, total, etiqueta);
     }
 }
