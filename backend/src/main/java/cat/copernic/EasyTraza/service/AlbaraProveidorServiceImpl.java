@@ -324,8 +324,7 @@ public void delete(Long id) {
             a.getId(),
             a.getDataRecepcio(),
             a.getProveidor().getCif(),
-            a.getProveidor().getNom(),
-            false);
+            a.getProveidor().getNom());
 
     dto.setLots(a.getLinies().stream()
             .map(l -> new LiniaAlbaraProveidorDTO(

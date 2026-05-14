@@ -34,5 +34,8 @@ public interface AlbaraProveidorRepository extends JpaRepository<AlbaraProveidor
      * @return llista d'albarans coincidents (normalment buida o amb un element)
      */
     List<AlbaraProveidor> findByProveidorCifAndDataRecepcio(String cif, LocalDate dataRecepcio);
+    
+        boolean existsByProveidorCif(String cif);
+
 
 }

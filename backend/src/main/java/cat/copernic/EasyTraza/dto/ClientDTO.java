@@ -36,8 +36,13 @@ public class ClientDTO {
     private String adreca;
 
     /** Telèfon de contacte. Opcional. Format numèric bàsic. */
-    @Pattern(regexp = "^[+\\d\\s\\-()]{0,20}$",
-             message = "El telèfon no té un format vàlid")
+    @Pattern(
+        regexp = "^$|^[+]?\\d[\\d\\s\\-()]{5,18}$",
+        message = "El telèfon no és vàlid. Ha de tenir entre 6 i 20 caràcters "
+                + "i ha de començar per un dígit o per +. "
+                + "Exemples: 612 345 678 · +34 93 123 45 67 · (93) 123-45-67"
+    )
+    @Size(max = 20, message = "El telèfon no pot superar els 20 caràcters")
     private String telefon;
 
     /** Correu electrònic del client. Opcional però ha de ser vàlid si s'informa. */

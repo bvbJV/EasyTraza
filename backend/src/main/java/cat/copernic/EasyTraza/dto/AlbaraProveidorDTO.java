@@ -55,12 +55,11 @@ public class AlbaraProveidorDTO {
         this.lots.add(new LiniaAlbaraProveidorDTO());
     }
 
-    public AlbaraProveidorDTO(Long id, LocalDate dataRecepcio, String proveidorId, String proveidorNom, boolean teLotsActius) {
+    public AlbaraProveidorDTO(Long id, LocalDate dataRecepcio, String proveidorId, String proveidorNom) {
         this.id = id;
         this.dataRecepcio = dataRecepcio;
         this.proveidorId = proveidorId;
         this.proveidorNom = proveidorNom;
-        this.teLotsActius = teLotsActius;
     }
 
     public Long getId() {
