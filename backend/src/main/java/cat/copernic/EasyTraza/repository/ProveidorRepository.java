@@ -23,4 +23,5 @@ public interface ProveidorRepository extends JpaRepository<Proveidor, String> {
     boolean existsByCif(String cif);
     
     List<Proveidor> findAllByOrderByNomAsc();
+    
 }

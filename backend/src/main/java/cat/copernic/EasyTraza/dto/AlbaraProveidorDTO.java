@@ -41,14 +41,14 @@ public class AlbaraProveidorDTO {
      */
     private String proveidorNom;
 
-
-
     /**
      * Lots de l'albarà. Cal que hi hagi almenys un lot per desar l'albarà.
      */
     @NotEmpty(message = "Cal afegir almenys un lot a l'albarà")
     @Valid
     private List<LiniaAlbaraProveidorDTO> lots = new ArrayList<>();
+
+    private boolean teLotsActius;
 
     public AlbaraProveidorDTO() {
         // Inicialitza amb un lot buit per facilitar el binding del formulari
@@ -101,5 +101,8 @@ public class AlbaraProveidorDTO {
     public void setLots(List<LiniaAlbaraProveidorDTO> lots) {
         this.lots = lots;
     }
+    
+    public boolean isTeLotsActius()               { return teLotsActius; }
+    public void setTeLotsActius(boolean v)        { this.teLotsActius = v; }
 
 }

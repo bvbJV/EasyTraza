@@ -6,6 +6,7 @@ package cat.copernic.EasyTraza.service;
 
 import cat.copernic.EasyTraza.dto.ProveidorDTO;
 import cat.copernic.EasyTraza.model.Proveidor;
+import cat.copernic.EasyTraza.repository.AlbaraProveidorRepository;
 import cat.copernic.EasyTraza.repository.ProveidorRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
@@ -23,15 +24,21 @@ import java.util.stream.Collectors;
 public class ProveidorServiceImpl implements ProveidorService {
 
     private final ProveidorRepository repository;
+    private final AlbaraProveidorRepository albaraProveidorRepository;
     private static final Logger log = LoggerFactory.getLogger(ProveidorServiceImpl.class);
 
     /**
      * Constructor amb injecció de dependències.
-     * @param repository el repositori de proveïdors
+     *
+     * @param repository                 el repositori de proveïdors
+     * @param albaraProveidorRepository  el repositori d'albarans de proveïdor
      */
-    public ProveidorServiceImpl(ProveidorRepository repository) {
-        this.repository = repository;
+    public ProveidorServiceImpl(ProveidorRepository repository,
+                                AlbaraProveidorRepository albaraProveidorRepository) {
+        this.repository                = repository;
+        this.albaraProveidorRepository = albaraProveidorRepository;
     }
+
 
     /**
      * Retorna tots els proveïdors del sistema.
@@ -121,11 +128,16 @@ public class ProveidorServiceImpl implements ProveidorService {
 
     /**
      * Converteix una entitat {@link Proveidor} a {@link ProveidorDTO}.
+     * Calcula {@code teAlbarans} consultant si existeix algun albarà associat.
+     *
      * @param p l'entitat
-     * @return el DTO
+     * @return el DTO corresponent
      */
     private ProveidorDTO toDTO(Proveidor p) {
-        return new ProveidorDTO(p.getCif(), p.getNom(), p.getAdreca(), p.getRegistreSanitari());
+        ProveidorDTO dto = new ProveidorDTO(
+                p.getCif(), p.getNom(), p.getAdreca(), p.getRegistreSanitari());
+        dto.setTeAlbarans(albaraProveidorRepository.existsByProveidorCif(p.getCif()));
+        return dto;
     }
 
     /**

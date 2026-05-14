@@ -47,17 +47,26 @@ public class LiniaAlbaraProveidor {
     @JoinColumn(name = "albara_proveidor_id", nullable = false)
     private AlbaraProveidor albaraProveidor;
 
+    /**
+     * Lot de la BD corresponent a aquesta línia. Permet que múltiples albarans
+     * comparteixin el mateix registre de lot sense duplicar-lo.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "lot_id", nullable = false)
+    private Lot lot;
+
     public LiniaAlbaraProveidor() {
     }
 
     public LiniaAlbaraProveidor(Long id, String idLot, MateriaPrimera materiaPrimera,
-            Double quantitat, String unitats, AlbaraProveidor albaraProveidor) {
+            Double quantitat, String unitats, AlbaraProveidor albaraProveidor, Lot lot) {
         this.id = id;
         this.idLot = idLot;
         this.materiaPrimera = materiaPrimera;
         this.quantitat = quantitat;
         this.unitats = unitats;
         this.albaraProveidor = albaraProveidor;
+        this.lot = lot;
     }
 
     public Long getId() {
@@ -106,5 +115,13 @@ public class LiniaAlbaraProveidor {
 
     public void setAlbaraProveidor(AlbaraProveidor albaraProveidor) {
         this.albaraProveidor = albaraProveidor;
+    }
+
+    public Lot getLot() {
+        return lot;
+    }
+
+    public void setLot(Lot lot) {
+        this.lot = lot;
     }
 }

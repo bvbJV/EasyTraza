@@ -35,6 +35,8 @@ public class ProveidorDTO {
     @NotBlank(message = "El registre sanitari és obligatori")
     @Size(max = 100, message = "El registre sanitari no pot superar els 100 caràcters")
     private String registreSanitari;
+    
+    private boolean teAlbarans;
 
     public ProveidorDTO() {
     }
@@ -57,4 +59,7 @@ public class ProveidorDTO {
 
     public String getRegistreSanitari() { return registreSanitari; }
     public void setRegistreSanitari(String registreSanitari) { this.registreSanitari = registreSanitari; }
+    
+    public boolean isTeAlbarans()          { return teAlbarans; }
+    public void setTeAlbarans(boolean v)   { this.teAlbarans = v; }
 }

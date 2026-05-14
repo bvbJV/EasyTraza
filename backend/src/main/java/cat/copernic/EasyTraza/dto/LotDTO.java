@@ -80,8 +80,8 @@ public class LotDTO {
     public String getProveidorNom() { return proveidorNom; }
     public void setProveidorNom(String proveidorNom) { this.proveidorNom = proveidorNom; }
 
-    public LocalDate getDataRecepcio() { return dataCaducitat; }
-    public void setDataRecepcio(LocalDate dataRecepcio) { this.dataCaducitat = dataRecepcio; }
+    public LocalDate getDataCaducitat() { return dataCaducitat; }
+    public void setDataCaducitat(LocalDate dataCaducitat) { this.dataCaducitat = dataCaducitat; }
 
     public LocalDate getDataObertura() { return dataObertura; }
     public void setDataObertura(LocalDate dataObertura) { this.dataObertura = dataObertura; }
