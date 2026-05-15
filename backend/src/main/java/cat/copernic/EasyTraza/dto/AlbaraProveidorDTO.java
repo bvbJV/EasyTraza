@@ -27,7 +27,7 @@ public class AlbaraProveidorDTO {
      */
     @NotNull(message = "La data de recepció és obligatòria")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-    @JsonFormat(pattern = "dd/MM/yyyy")
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate dataRecepcio;
 
     /**
