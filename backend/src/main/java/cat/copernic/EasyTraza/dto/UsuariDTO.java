@@ -94,6 +94,8 @@ public class UsuariDTO {
      */
     private boolean autenticacioActiva;
 
+    private boolean teLinies;
+
     /**
      * Constructor per defecte. autenticacioActiva comença activada per als nous
      * usuaris.
@@ -220,5 +222,13 @@ public class UsuariDTO {
 
     public void setAutenticacioActiva(boolean autenticacioActiva) {
         this.autenticacioActiva = autenticacioActiva;
+    }
+
+    public boolean isTeLinies() {
+        return teLinies;
+    }
+
+    public void setTeLinies(boolean v) {
+        this.teLinies = v;
     }
 }

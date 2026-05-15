@@ -40,9 +40,10 @@ public interface AlbaraClientRepository extends JpaRepository<AlbaraClient, Long
     /**
      * Unitats venudes per dia per a tots els productes d'un mes. Retorna
      * [dia(int), totalUnitats(Double)].
+     *
      * @param inici
      * @param fi
-     * @return 
+     * @return
      */
     @Query("""
     SELECT FUNCTION('DAY', ac.dataHora), SUM(lac.quantitat)
@@ -60,10 +61,11 @@ public interface AlbaraClientRepository extends JpaRepository<AlbaraClient, Long
     /**
      * Unitats venudes per dia per a un producte concret d'un mes. Retorna
      * [dia(int), totalUnitats(Double)].
+     *
      * @param inici
      * @param fi
      * @param producteId
-     * @return 
+     * @return
      */
     @Query("""
     SELECT FUNCTION('DAY', ac.dataHora), SUM(lac.quantitat)
@@ -79,4 +81,13 @@ public interface AlbaraClientRepository extends JpaRepository<AlbaraClient, Long
     List<Object[]> findVendesDiariesPerProducte(@Param("inici") LocalDateTime inici,
             @Param("fi") LocalDateTime fi,
             @Param("producteId") Long producteId);
+
+    /**
+     * Comprova si algun albarà conté línies amb un producte concret. Usat per
+     * bloquejar l'eliminació de productes referenciats.
+     *
+     * @param producteId id del producte
+     * @return {@code true} si existeix almenys una línia amb aquest producte
+     */
+    boolean existsByLiniesProducteId(Long producteId);
 }

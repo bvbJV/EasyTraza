@@ -5,6 +5,7 @@ package cat.copernic.EasyTraza.service;
  */
 import cat.copernic.EasyTraza.dto.ClientDTO;
 import cat.copernic.EasyTraza.model.Client;
+import cat.copernic.EasyTraza.repository.AlbaraClientRepository;
 import cat.copernic.EasyTraza.repository.ClientRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
@@ -15,25 +16,30 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Implementació del servei de clients.
- * Conté la lògica de negoci per a les operacions CRUD.
+ * Implementació del servei de clients. Conté la lògica de negoci per a les
+ * operacions CRUD.
  */
 @Service
 public class ClientServiceImpl implements ClientService {
 
     private final ClientRepository repository;
+    private final AlbaraClientRepository albaraClientRepository;
     private static final Logger log = LoggerFactory.getLogger(ClientServiceImpl.class);
 
     /**
      * Constructor amb injecció de dependències.
+     *
      * @param repository el repositori de clients
      */
-    public ClientServiceImpl(ClientRepository repository) {
+    public ClientServiceImpl(ClientRepository repository,
+            AlbaraClientRepository albaraClientRepository) {
         this.repository = repository;
+        this.albaraClientRepository = albaraClientRepository;
     }
 
     /**
      * Retorna tots els clients del sistema, ordenats per nom i cognoms.
+     *
      * @return llista de {@link ClientDTO}
      */
     @Override
@@ -46,24 +52,28 @@ public class ClientServiceImpl implements ClientService {
 
     /**
      * Cerca un client pel seu NIF.
+     *
      * @param nif el NIF del client
      * @return el {@link ClientDTO} corresponent
-     * @throws EntityNotFoundException si no es troba cap client amb el NIF indicat
+     * @throws EntityNotFoundException si no es troba cap client amb el NIF
+     * indicat
      */
     @Override
     public ClientDTO findByNif(String nif) {
         log.info("Cercant client amb NIF: {}", nif);
         Client c = repository.findById(nif)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Client no trobat amb NIF: " + nif));
+                "Client no trobat amb NIF: " + nif));
         return toDTO(c);
     }
 
     /**
      * Crea un nou client al sistema.
+     *
      * @param dto les dades del nou client
      * @return el {@link ClientDTO} del client creat
-     * @throws IllegalArgumentException si ja existeix un client amb el mateix NIF
+     * @throws IllegalArgumentException si ja existeix un client amb el mateix
+     * NIF
      */
     @Override
     public ClientDTO create(ClientDTO dto) {
@@ -77,19 +87,21 @@ public class ClientServiceImpl implements ClientService {
     }
 
     /**
-     * Actualitza les dades d'un client existent.
-     * El NIF no es pot modificar, ja que és la clau primària.
+     * Actualitza les dades d'un client existent. El NIF no es pot modificar, ja
+     * que és la clau primària.
+     *
      * @param nif el NIF del client a actualitzar
      * @param dto les noves dades
      * @return el {@link ClientDTO} actualitzat
-     * @throws EntityNotFoundException si no es troba cap client amb el NIF indicat
+     * @throws EntityNotFoundException si no es troba cap client amb el NIF
+     * indicat
      */
     @Override
     public ClientDTO update(String nif, ClientDTO dto) {
         log.info("Actualitzant client amb NIF: {}", nif);
         Client existing = repository.findById(nif)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Client no trobat amb NIF: " + nif));
+                "Client no trobat amb NIF: " + nif));
 
         existing.setNom(dto.getNom());
         existing.setCognoms(dto.getCognoms());
@@ -104,32 +116,41 @@ public class ClientServiceImpl implements ClientService {
 
     /**
      * Elimina un client pel seu NIF.
+     *
      * @param nif el NIF del client a eliminar
-     * @throws EntityNotFoundException si no es troba cap client amb el NIF indicat
+     * @throws EntityNotFoundException si no es troba cap client amb el NIF
+     * indicat
      */
     @Override
     public void delete(String nif) {
         log.info("Eliminant client amb NIF: {}", nif);
         if (!repository.existsById(nif)) {
-            throw new EntityNotFoundException(
-                    "Client no trobat amb NIF: " + nif);
+            throw new EntityNotFoundException("Client no trobat amb NIF: " + nif);
+        }
+        if (albaraClientRepository.existsByClientNif(nif)) {
+            throw new IllegalStateException(
+                    "No es pot eliminar el client perquè té albarans associats.");
         }
         repository.deleteById(nif);
     }
 
     /**
      * Converteix una entitat {@link Client} a {@link ClientDTO}.
+     *
      * @param c l'entitat
      * @return el DTO
      */
     private ClientDTO toDTO(Client c) {
-        return new ClientDTO(c.getNif(), c.getNom(), c.getCognoms(), c.getAdreca(),
+        ClientDTO dto = new ClientDTO(c.getNif(), c.getNom(), c.getCognoms(), c.getAdreca(),
                 c.getTelefon(), c.getCorreuElectronic(),
                 c.getRegistreSanitari(), c.getObservacions());
+        dto.setTeAlbarans(albaraClientRepository.existsByClientNif(c.getNif()));
+        return dto;
     }
 
     /**
      * Converteix un {@link ClientDTO} a entitat {@link Client}.
+     *
      * @param dto el DTO
      * @return l'entitat
      */

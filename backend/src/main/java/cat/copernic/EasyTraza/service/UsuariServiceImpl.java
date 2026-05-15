@@ -5,6 +5,7 @@ package cat.copernic.EasyTraza.service;
  */
 import cat.copernic.EasyTraza.dto.UsuariDTO;
 import cat.copernic.EasyTraza.model.Usuari;
+import cat.copernic.EasyTraza.repository.LiniaAlbaraClientRepository;
 import cat.copernic.EasyTraza.repository.UsuariRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
@@ -26,6 +27,7 @@ public class UsuariServiceImpl implements UsuariService {
 
     private final UsuariRepository repository;
     private final PasswordEncoder passwordEncoder;
+    private final LiniaAlbaraClientRepository liniaAlbaraClientRepository;
 
     private static final Logger log = LoggerFactory.getLogger(UsuariServiceImpl.class);
 
@@ -35,10 +37,13 @@ public class UsuariServiceImpl implements UsuariService {
      * @param repository el repositori d'usuaris
      * @param passwordEncoder el codificador BCrypt de contrasenyes (RN63)
      */
-    public UsuariServiceImpl(UsuariRepository repository, PasswordEncoder passwordEncoder) {
-        this.repository = repository;
-        this.passwordEncoder = passwordEncoder;
-    }
+    public UsuariServiceImpl(UsuariRepository repository,
+                         PasswordEncoder passwordEncoder,
+                         LiniaAlbaraClientRepository liniaAlbaraClientRepository) {
+    this.repository = repository;
+    this.passwordEncoder = passwordEncoder;
+    this.liniaAlbaraClientRepository = liniaAlbaraClientRepository;
+}
 
     /**
      * Retorna tots els usuaris del sistema. La contrasenya no s'inclou al DTO
@@ -153,13 +158,17 @@ public class UsuariServiceImpl implements UsuariService {
      * indicat
      */
     @Override
-    public void delete(Long id) {
-        log.info("Eliminant usuari amb id: {}", id);
-        if (!repository.existsById(id)) {
-            throw new EntityNotFoundException("Usuari no trobat amb id: " + id);
-        }
-        repository.deleteById(id);
+public void delete(Long id) {
+    log.info("Eliminant usuari amb id: {}", id);
+    if (!repository.existsById(id)) {
+        throw new EntityNotFoundException("Usuari no trobat amb id: " + id);
     }
+    if (liniaAlbaraClientRepository.existsByOperariId(id)) {
+        throw new IllegalStateException(
+                "No es pot eliminar el treballador perquè té línies de producció associades.");
+    }
+    repository.deleteById(id);
+}
 
     /**
      * Activa o desactiva l'autenticació d'un usuari sense modificar la resta de
@@ -188,12 +197,14 @@ public class UsuariServiceImpl implements UsuariService {
      * @return el DTO
      */
     private UsuariDTO toDTO(Usuari u) {
-        return new UsuariDTO(
-                u.getId(), u.getNif(), u.getNom(), u.getCognoms(),
-                u.getEmail(), null, u.getAdreca(), u.getTelefon(), u.getAvatar(),
-                u.isEsAdmin(), u.isAutenticacioActiva()
-        );
-    }
+    UsuariDTO dto = new UsuariDTO(
+            u.getId(), u.getNif(), u.getNom(), u.getCognoms(),
+            u.getEmail(), null, u.getAdreca(), u.getTelefon(), u.getAvatar(),
+            u.isEsAdmin(), u.isAutenticacioActiva()
+    );
+    dto.setTeLinies(liniaAlbaraClientRepository.existsByOperariId(u.getId()));
+    return dto;
+}
 
     /**
      * Converteix un {@link UsuariDTO} a entitat {@link Usuari}. La contrasenya

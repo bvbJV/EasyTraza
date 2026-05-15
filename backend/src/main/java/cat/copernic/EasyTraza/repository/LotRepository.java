@@ -1,7 +1,6 @@
 package cat.copernic.EasyTraza.repository;
 
 /**
- *
  * @author bharr
  */
 
@@ -14,13 +13,21 @@ import cat.copernic.EasyTraza.dto.LlistatLotLiniaDTO;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-
 /**
  * Repositori JPA per a l'entitat {@link Lot}. La relació amb AlbaraProveidor
  * s'ha mogut a LiniaAlbaraProveidor; les consultes per albarà es fan via
  * {@link LiniaAlbaraProveidorRepository}.
  */
 public interface LotRepository extends JpaRepository<Lot, Long> {
+
+    /**
+     * Comprova si existeix algun lot associat a una matèria primera concreta.
+     * Usat per bloquejar l'eliminació de matèries primeres amb lots vinculats.
+     *
+     * @param materiaPrimeraId id de la matèria primera
+     * @return {@code true} si existeix almenys un lot associat
+     */
+    boolean existsByMateriaPrimeraId(Long materiaPrimeraId);
 
     /**
      * Retorna tots els lots amb un estat determinat.
@@ -61,31 +68,29 @@ public interface LotRepository extends JpaRepository<Lot, Long> {
      */
     Optional<Lot> findByIdLotAndProveidorCifAndMateriaPrimeraId(
             String idLot, String proveidorCif, Long materiaPrimeraId);
-    
+
     /**
- * Retorna el llistat de producció associat a un lot concret (RF20).
- * Recorre la relació ManyToMany albara_client_lots per obtenir totes les
- * línies de client dels albarans lliurats que van tenir aquell lot obert.
- *
- * @param lotId identificador intern del lot
- * @return llista de línies de traçabilitat
- */
-@Query("""
-    SELECT new cat.copernic.EasyTraza.dto.LlistatLotLiniaDTO(
-        lac.producte.nom,
-        lac.quantitat,
-        CONCAT(ac.client.nom, ' ', ac.client.cognoms),
-        ac.id,
-        ac.dataHora
-    )
-    FROM AlbaraClient ac
-    JOIN ac.linies lac
-    JOIN ac.lots lot
-    WHERE lot.id = :lotId
-    AND ac.estat = cat.copernic.EasyTraza.enums.EstatAlbaraClient.LLIURAT
-    ORDER BY ac.dataHora ASC
-    """)
-List<LlistatLotLiniaDTO> findLlistatPerLot(@Param("lotId") Long lotId);
+     * Retorna el llistat de producció associat a un lot concret (RF20).
+     * Recorre la relació ManyToMany albara_client_lots per obtenir totes les
+     * línies de client dels albarans lliurats que van tenir aquell lot obert.
+     *
+     * @param lotId identificador intern del lot
+     * @return llista de línies de traçabilitat
+     */
+    @Query("""
+        SELECT new cat.copernic.EasyTraza.dto.LlistatLotLiniaDTO(
+            lac.producte.nom,
+            lac.quantitat,
+            CONCAT(ac.client.nom, ' ', ac.client.cognoms),
+            ac.id,
+            ac.dataHora
+        )
+        FROM AlbaraClient ac
+        JOIN ac.linies lac
+        JOIN ac.lots lot
+        WHERE lot.id = :lotId
+        AND ac.estat = cat.copernic.EasyTraza.enums.EstatAlbaraClient.LLIURAT
+        ORDER BY ac.dataHora ASC
+        """)
+    List<LlistatLotLiniaDTO> findLlistatPerLot(@Param("lotId") Long lotId);
 }
-
-

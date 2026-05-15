@@ -201,7 +201,7 @@ public class UsuariWebController {
             service.delete(id);
             redirectAttributes.addFlashAttribute("missatgeOk",
                     "Usuari '" + dto.getNom() + " " + dto.getCognoms() + "' eliminat correctament.");
-        } catch (EntityNotFoundException e) {
+        } catch (EntityNotFoundException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("missatgeError", e.getMessage());
         }
         return "redirect:/web/usuaris";

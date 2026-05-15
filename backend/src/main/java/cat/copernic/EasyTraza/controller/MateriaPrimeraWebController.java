@@ -38,7 +38,7 @@ public class MateriaPrimeraWebController {
     /**
      * Mostra el llistat complet de matèries primeres.
      * @param model el model Thymeleaf
-     * @return la vista "materies-primeres/list"
+     * @return la vista "materia-primera-list"
      */
     @GetMapping
     public String list(Model model) {
@@ -50,7 +50,7 @@ public class MateriaPrimeraWebController {
     /**
      * Mostra el formulari per crear una nova matèria primera.
      * @param model el model Thymeleaf
-     * @return la vista "materies-primeres/form"
+     * @return la vista "materia-primera-form"
      */
     @GetMapping("/nova")
     public String showCreateForm(Model model) {
@@ -62,9 +62,10 @@ public class MateriaPrimeraWebController {
     /**
      * Processa el formulari de creació d'una nova matèria primera.
      * Si hi ha errors de validació, torna al formulari amb els missatges d'error.
-     * @param dto              les dades del formulari
-     * @param bindingResult    resultat de la validació
-     * @param model            el model Thymeleaf
+     *
+     * @param dto                les dades del formulari
+     * @param bindingResult      resultat de la validació
+     * @param model              el model Thymeleaf
      * @param redirectAttributes atributs per al redirect
      * @return redirect al llistat si tot és correcte, o torna al formulari si hi ha errors
      */
@@ -95,10 +96,11 @@ public class MateriaPrimeraWebController {
 
     /**
      * Mostra el formulari per editar una matèria primera existent.
-     * @param id    l'identificador de la matèria primera
-     * @param model el model Thymeleaf
+     *
+     * @param id                 l'identificador de la matèria primera
+     * @param model              el model Thymeleaf
      * @param redirectAttributes atributs per al redirect
-     * @return la vista "materies-primeres/form", o redirect al llistat si no es troba
+     * @return la vista "materia-primera-form", o redirect al llistat si no es troba
      */
     @GetMapping("/{id}/editar")
     public String showEditForm(@PathVariable Long id, Model model,
@@ -116,10 +118,11 @@ public class MateriaPrimeraWebController {
     /**
      * Processa el formulari d'edició d'una matèria primera.
      * Si hi ha errors de validació, torna al formulari.
-     * @param id               l'identificador
-     * @param dto              les noves dades
-     * @param bindingResult    resultat de la validació
-     * @param model            el model Thymeleaf
+     *
+     * @param id                 l'identificador
+     * @param dto                les noves dades
+     * @param bindingResult      resultat de la validació
+     * @param model              el model Thymeleaf
      * @param redirectAttributes atributs per al redirect
      * @return redirect al llistat si tot és correcte, o torna al formulari si hi ha errors
      */
@@ -151,8 +154,10 @@ public class MateriaPrimeraWebController {
 
     /**
      * Elimina una matèria primera per id.
-     * Si no es troba, redirigeix al llistat amb missatge d'error.
-     * @param id               l'identificador
+     * Captura tant {@link EntityNotFoundException} com {@link IllegalStateException}
+     * (quan la matèria primera té lots associats) i redirigeix amb un missatge d'error comprensible.
+     *
+     * @param id                 l'identificador
      * @param redirectAttributes atributs per al redirect
      * @return redirect al llistat
      */
@@ -163,7 +168,7 @@ public class MateriaPrimeraWebController {
             service.delete(id);
             redirectAttributes.addFlashAttribute("missatgeOk",
                     "Matèria primera '" + dto.getNom() + "' eliminada correctament.");
-        } catch (EntityNotFoundException e) {
+        } catch (EntityNotFoundException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("missatgeError", e.getMessage());
         }
         return "redirect:/web/materies-primeres";

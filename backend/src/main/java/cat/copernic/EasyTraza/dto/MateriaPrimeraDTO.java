@@ -25,6 +25,12 @@ public class MateriaPrimeraDTO {
     @Size(max = 500, message = "La descripció no pot superar els 500 caràcters")
     private String descripcio;
 
+    /**
+     * Indica si aquesta matèria primera té lots associats.
+     * S'utilitza a la vista per amagar el botó d'eliminar quan no es pot esborrar.
+     */
+    private boolean teLots;
+
     public MateriaPrimeraDTO() {}
 
     public MateriaPrimeraDTO(Long id, String nom, String descripcio) {
@@ -33,12 +39,15 @@ public class MateriaPrimeraDTO {
         this.descripcio = descripcio;
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Long getId()                  { return id; }
+    public void setId(Long id)           { this.id = id; }
 
-    public String getNom() { return nom; }
-    public void setNom(String nom) { this.nom = nom; }
+    public String getNom()               { return nom; }
+    public void setNom(String nom)       { this.nom = nom; }
 
-    public String getDescripcio() { return descripcio; }
-    public void setDescripcio(String descripcio) { this.descripcio = descripcio; }
+    public String getDescripcio()                    { return descripcio; }
+    public void setDescripcio(String descripcio)     { this.descripcio = descripcio; }
+
+    public boolean isTeLots()            { return teLots; }
+    public void setTeLots(boolean v)     { this.teLots = v; }
 }

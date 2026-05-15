@@ -159,7 +159,7 @@ public class ClientWebController {
             service.delete(nif);
             redirectAttributes.addFlashAttribute("missatgeOk",
                     "Client '" + dto.getNom() + " " + dto.getCognoms() + "' eliminat correctament.");
-        } catch (EntityNotFoundException e) {
+        } catch (EntityNotFoundException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("missatgeError", e.getMessage());
         }
         return "redirect:/web/clients";

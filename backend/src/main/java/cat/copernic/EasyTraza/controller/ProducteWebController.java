@@ -162,7 +162,7 @@ public class ProducteWebController {
             service.delete(id);
             redirectAttributes.addFlashAttribute("missatgeOk",
                     "Producte eliminat correctament.");
-        } catch (EntityNotFoundException e) {
+        } catch (EntityNotFoundException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("missatgeError", e.getMessage());
         }
         return "redirect:/web/productes";

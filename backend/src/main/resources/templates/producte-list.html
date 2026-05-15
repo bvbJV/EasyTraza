@@ -1,331 +1,421 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="ca">
-<head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Productes – EasyTraza</title>
-    <link rel="stylesheet" th:href="@{/css/shared.css}"/>
-    <style>
-        
-        .page-header {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            margin-bottom: 24px;
-        }
+    <head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title>Productes – EasyTraza</title>
+        <link rel="stylesheet" th:href="@{/css/shared.css}"/>
+        <style>
 
-        .page-header h1 { font-size: 1.5rem; color: #111827; }
-        .page-header p  { font-size: 0.875rem; color: #6b7280; margin-top: 2px; }
+            .page-header {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                margin-bottom: 24px;
+            }
 
-        .btn-primary {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: #78350f;
-            color: #fff;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 10px;
-            font-size: 0.875rem;
-            font-weight: 500;
-            cursor: pointer;
-            text-decoration: none;
-            transition: background 0.15s;
-        }
-        .btn-primary:hover { background: #92400e; }
+            .page-header h1 {
+                font-size: 1.5rem;
+                color: #111827;
+            }
+            .page-header p  {
+                font-size: 0.875rem;
+                color: #6b7280;
+                margin-top: 2px;
+            }
 
-        /* ── Alertes ── */
-        .alert {
-            padding: 12px 16px;
-            border-radius: 10px;
-            font-size: 0.875rem;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .alert-ok    { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
-        .alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+            .btn-primary {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                background: #78350f;
+                color: #fff;
+                padding: 10px 20px;
+                border: none;
+                border-radius: 10px;
+                font-size: 0.875rem;
+                font-weight: 500;
+                cursor: pointer;
+                text-decoration: none;
+                transition: background 0.15s;
+            }
+            .btn-primary:hover {
+                background: #92400e;
+            }
 
-        /* ── Taula ── */
-        .card {
-            background: #fff;
-            border: 1px solid #e5e7eb;
-            border-radius: 12px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-            overflow: hidden;
-        }
+            /* ── Alertes ── */
+            .alert {
+                padding: 12px 16px;
+                border-radius: 10px;
+                font-size: 0.875rem;
+                margin-bottom: 20px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            .alert-ok    {
+                background: #f0fdf4;
+                border: 1px solid #bbf7d0;
+                color: #166534;
+            }
+            .alert-error {
+                background: #fef2f2;
+                border: 1px solid #fecaca;
+                color: #991b1b;
+            }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
+            /* ── Taula ── */
+            .card {
+                background: #fff;
+                border: 1px solid #e5e7eb;
+                border-radius: 12px;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+                overflow: hidden;
+            }
 
-        thead tr {
-            border-bottom: 1px solid #e5e7eb;
-        }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
 
-        thead th {
-            padding: 12px 16px;
-            text-align: left;
-            font-size: 0.65rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.07em;
-            color: #9ca3af;
-        }
+            thead tr {
+                border-bottom: 1px solid #e5e7eb;
+            }
 
-        tbody tr {
-            border-bottom: 1px solid #f3f4f6;
-            transition: background 0.12s;
-        }
-        tbody tr:last-child { border-bottom: none; }
-        tbody tr:hover { background: #fafafa; }
+            thead th {
+                padding: 12px 16px;
+                text-align: left;
+                font-size: 0.65rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.07em;
+                color: #9ca3af;
+            }
 
-        tbody td {
-            padding: 14px 16px;
-            font-size: 0.9rem;
-            color: #374151;
-        }
+            tbody tr {
+                border-bottom: 1px solid #f3f4f6;
+                transition: background 0.12s;
+            }
+            tbody tr:last-child {
+                border-bottom: none;
+            }
+            tbody tr:hover {
+                background: #fafafa;
+            }
 
-        .badge-id {
-            display: inline-block;
-            background: #fef3c7;
-            color: #92400e;
-            border-radius: 6px;
-            padding: 2px 8px;
-            font-size: 0.75rem;
-            font-weight: 600;
-        }
+            tbody td {
+                padding: 14px 16px;
+                font-size: 0.9rem;
+                color: #374151;
+            }
 
-        .td-desc {
-            color: #374151;
-            font-size: 0.85rem;
-            max-width: 400px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
+            .badge-id {
+                display: inline-block;
+                background: #fef3c7;
+                color: #92400e;
+                border-radius: 6px;
+                padding: 2px 8px;
+                font-size: 0.75rem;
+                font-weight: 600;
+            }
 
-        .actions {
-            display: flex;
-            gap: 8px;
-        }
+            .badge-bloquejat {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                background: #fef3c7;
+                color: #92400e;
+                border: 1px solid #fde68a;
+                border-radius: 6px;
+                padding: 4px 10px;
+                font-size: 0.75rem;
+                font-weight: 600;
+                white-space: nowrap;
+            }
 
-        .btn-edit, .btn-delete {
-            padding: 6px 14px;
-            border-radius: 8px;
-            font-size: 0.78rem;
-            font-weight: 500;
-            cursor: pointer;
-            border: none;
-            text-decoration: none;
-            transition: background 0.12s;
-        }
+            .td-desc {
+                color: #374151;
+                font-size: 0.85rem;
+                max-width: 400px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
 
-        .btn-edit   { background: #eff6ff; color: #1d4ed8; }
-        .btn-edit:hover { background: #dbeafe; }
+            .actions {
+                display: flex;
+                gap: 8px;
+            }
 
-        .btn-delete { background: #fef2f2; color: #dc2626; }
-        .btn-delete:hover { background: #fee2e2; }
+            .btn-edit, .btn-delete {
+                padding: 6px 14px;
+                border-radius: 8px;
+                font-size: 0.78rem;
+                font-weight: 500;
+                cursor: pointer;
+                border: none;
+                text-decoration: none;
+                transition: background 0.12s;
+            }
 
-        .empty-state {
-            padding: 48px;
-            text-align: center;
-            color: #9ca3af;
-        }
-        .empty-state p { font-size: 0.9rem; margin-top: 8px; }
+            .btn-edit   {
+                background: #eff6ff;
+                color: #1d4ed8;
+            }
+            .btn-edit:hover {
+                background: #dbeafe;
+            }
 
-        /* ── Filtre ── */
-        .filter-bar {
-            display: flex; align-items: center; gap: 8px;
-            margin-bottom: 16px;
-        }
-        .filter-bar input {
-            flex: 1; max-width: 320px;
-            padding: 8px 12px; border: 1px solid #e5e7eb;
-            border-radius: 8px; font-size: 0.875rem;
-            outline: none; transition: border-color 0.15s;
-        }
-        .filter-bar input:focus { border-color: #78350f; }
-        .filter-bar label { font-size: 0.85rem; color: #6b7280; white-space: nowrap; }
+            .btn-delete {
+                background: #fef2f2;
+                color: #dc2626;
+            }
+            .btn-delete:hover {
+                background: #fee2e2;
+            }
 
-        /* ── Modal confirmació ── */
-        .modal-overlay {
-            display: none;
-            position: fixed; inset: 0;
-            background: rgba(0,0,0,0.4);
-            z-index: 50;
-            align-items: center;
-            justify-content: center;
-        }
-        .modal-overlay.open { display: flex; }
+            .empty-state {
+                padding: 48px;
+                text-align: center;
+                color: #9ca3af;
+            }
+            .empty-state p {
+                font-size: 0.9rem;
+                margin-top: 8px;
+            }
 
-        .modal {
-            background: #fff;
-            border-radius: 14px;
-            padding: 28px;
-            width: 360px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-        }
-        .modal h3 { font-size: 1.05rem; color: #111827; margin-bottom: 8px; }
-        .modal p  { font-size: 0.875rem; color: #6b7280; margin-bottom: 20px; }
-        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+            /* ── Filtre ── */
+            .filter-bar {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 16px;
+            }
+            .filter-bar input {
+                flex: 1;
+                max-width: 320px;
+                padding: 8px 12px;
+                border: 1px solid #e5e7eb;
+                border-radius: 8px;
+                font-size: 0.875rem;
+                outline: none;
+                transition: border-color 0.15s;
+            }
+            .filter-bar input:focus {
+                border-color: #78350f;
+            }
+            .filter-bar label {
+                font-size: 0.85rem;
+                color: #6b7280;
+                white-space: nowrap;
+            }
 
-        .btn-cancel {
-            padding: 8px 18px;
-            border-radius: 8px;
-            border: 1px solid #e5e7eb;
-            background: #fff;
-            color: #374151;
-            font-size: 0.85rem;
-            cursor: pointer;
-        }
-        .btn-confirm-delete {
-            padding: 8px 18px;
-            border-radius: 8px;
-            border: none;
-            background: #dc2626;
-            color: #fff;
-            font-size: 0.85rem;
-            cursor: pointer;
-        }
-        .btn-confirm-delete:hover { background: #b91c1c; }
-    </style>
-</head>
-<body>
+            /* ── Modal confirmació ── */
+            .modal-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,0.4);
+                z-index: 50;
+                align-items: center;
+                justify-content: center;
+            }
+            .modal-overlay.open {
+                display: flex;
+            }
 
-<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
-<aside th:replace="~{fragments :: sidebar('productes')}"></aside>
+            .modal {
+                background: #fff;
+                border-radius: 14px;
+                padding: 28px;
+                width: 360px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            }
+            .modal h3 {
+                font-size: 1.05rem;
+                color: #111827;
+                margin-bottom: 8px;
+            }
+            .modal p  {
+                font-size: 0.875rem;
+                color: #6b7280;
+                margin-bottom: 20px;
+            }
+            .modal-actions {
+                display: flex;
+                gap: 10px;
+                justify-content: flex-end;
+            }
 
-<!-- ═══════════════════ MAIN ═══════════════════ -->
-<main class="main">
+            .btn-cancel {
+                padding: 8px 18px;
+                border-radius: 8px;
+                border: 1px solid #e5e7eb;
+                background: #fff;
+                color: #374151;
+                font-size: 0.85rem;
+                cursor: pointer;
+            }
+            .btn-confirm-delete {
+                padding: 8px 18px;
+                border-radius: 8px;
+                border: none;
+                background: #dc2626;
+                color: #fff;
+                font-size: 0.85rem;
+                cursor: pointer;
+            }
+            .btn-confirm-delete:hover {
+                background: #b91c1c;
+            }
+        </style>
+    </head>
+    <body>
 
-    <div class="page-header">
-        <div>
-            <h1>Productes</h1>
-            <p>Gestiona els productes del sistema</p>
+        <!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+        <aside th:replace="~{fragments :: sidebar('productes')}"></aside>
+
+        <!-- ═══════════════════ MAIN ═══════════════════ -->
+        <main class="main">
+
+            <div class="page-header">
+                <div>
+                    <h1>Productes</h1>
+                    <p>Gestiona els productes del sistema</p>
+                </div>
+                <a th:href="@{/web/productes/nou}" class="btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    Nou producte
+                </a>
+            </div>
+
+            <!-- Missatge d'èxit -->
+            <div class="alert alert-ok" th:if="${missatgeOk}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                <span th:text="${missatgeOk}"></span>
+            </div>
+
+            <!-- Missatge d'error -->
+            <div class="alert alert-error" th:if="${missatgeError}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                <span th:text="${missatgeError}"></span>
+            </div>
+
+            <!-- Filtre -->
+            <div class="filter-bar">
+                <label for="filtreDesc">Filtre nom</label>
+                <input type="text" id="filtreDesc" placeholder="Cerca per nom…" oninput="filtrarTaula()"/>
+            </div>
+
+            <!-- Taula -->
+            <div class="card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nom ↑</th>
+                            <th>Descripció</th>
+                            <th>Accions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Cas: llista buida -->
+                        <tr th:if="${#lists.isEmpty(productes)}">
+                            <td colspan="3">
+                                <div class="empty-state">
+                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
+                                         stroke="#d1d5db" stroke-width="1.5">
+                                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                                    </svg>
+                                    <p>No hi ha productes registrats.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        <!-- Registres -->
+                        <tr th:each="producte : ${productes}">
+                            <td><span class="badge-id" th:text="${producte.id}"></span></td>
+                            <td><strong th:text="${producte.nom}"></strong></td>
+                            <td class="td-desc" th:text="${producte.descripcio != null ? producte.descripcio : '—'}"></td>
+                            <td>
+                                <div class="actions">
+                                    <a th:href="@{/web/productes/{id}/editar(id=${producte.id})}"
+                                       class="btn-edit">Editar</a>
+
+                                    <span class="badge-bloquejat" th:if="${producte.teLinies}">
+                                        <svg width="12" height="12" viewBox="0 0 24 24"
+                                             fill="none" stroke="currentColor" stroke-width="2.5">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                        </svg>
+                                        Té albarans associats
+                                    </span>
+
+                                    <button type="button" class="btn-delete"
+                                            th:unless="${producte.teLinies}"
+                                            th:data-id="${producte.id}"
+                                            th:data-desc="${producte.nom}"
+                                            onclick="obreModal(this)">Eliminar</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <!-- ═══════════════════ MODAL confirmació eliminació ═══════════════════ -->
+        <div class="modal-overlay" id="modalConfirm">
+            <div class="modal">
+                <h3>Confirmar eliminació</h3>
+                <p>Estàs a punt d'eliminar el producte <strong id="modalDesc"></strong>.
+                    Aquesta acció no es pot desfer.</p>
+                <div class="modal-actions">
+                    <button class="btn-cancel" onclick="tancaModal()">Cancel·lar</button>
+                    <form id="formEliminar" method="post">
+                        <input type="hidden" name="_method" value="post"/>
+                        <button type="submit" class="btn-confirm-delete">Eliminar</button>
+                    </form>
+                </div>
+            </div>
         </div>
-        <a th:href="@{/web/productes/nou}" class="btn-primary">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="2">
-                <line x1="12" y1="5" x2="12" y2="19"/>
-                <line x1="5" y1="12" x2="19" y2="12"/>
-            </svg>
-            Nou producte
-        </a>
-    </div>
 
-    <!-- Missatge d'èxit -->
-    <div class="alert alert-ok" th:if="${missatgeOk}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2">
-            <polyline points="20 6 9 17 4 12"/>
-        </svg>
-        <span th:text="${missatgeOk}"></span>
-    </div>
+        <script>
+            function filtrarTaula() {
+                const cerca = document.getElementById('filtreDesc').value.trim().toLowerCase();
+                document.querySelectorAll('tbody tr').forEach(function (tr) {
+                    if (tr.querySelector('.empty-state'))
+                        return;
+                    const desc = (tr.cells[1] ? tr.cells[1].textContent : '').toLowerCase();
+                    tr.style.display = desc.includes(cerca) ? '' : 'none';
+                });
+            }
 
-    <!-- Missatge d'error -->
-    <div class="alert alert-error" th:if="${missatgeError}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="12" y1="8" x2="12" y2="12"/>
-            <line x1="12" y1="16" x2="12.01" y2="16"/>
-        </svg>
-        <span th:text="${missatgeError}"></span>
-    </div>
-
-    <!-- Filtre -->
-    <div class="filter-bar">
-        <label for="filtreDesc">Filtre nom</label>
-        <input type="text" id="filtreDesc" placeholder="Cerca per nom…" oninput="filtrarTaula()"/>
-    </div>
-
-    <!-- Taula -->
-    <div class="card">
-        <table>
-            <thead>
-            <tr>
-                <th>#</th>
-                <th>Nom ↑</th>
-                <th>Descripció</th>
-                <th>Accions</th>
-            </tr>
-            </thead>
-            <tbody>
-            <!-- Cas: llista buida -->
-            <tr th:if="${#lists.isEmpty(productes)}">
-                <td colspan="3">
-                    <div class="empty-state">
-                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
-                             stroke="#d1d5db" stroke-width="1.5">
-                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-                        </svg>
-                        <p>No hi ha productes registrats.</p>
-                    </div>
-                </td>
-            </tr>
-            <!-- Registres -->
-            <tr th:each="producte : ${productes}">
-                <td><span class="badge-id" th:text="${producte.id}"></span></td>
-                <td><strong th:text="${producte.nom}"></strong></td>
-                <td class="td-desc" th:text="${producte.descripcio != null ? producte.descripcio : '—'}"></td>
-                <td>
-                    <div class="actions">
-                        <a th:href="@{/web/productes/{id}/editar(id=${producte.id})}"
-                           class="btn-edit">Editar</a>
-                        <button type="button" class="btn-delete"
-                                th:data-id="${producte.id}"
-                                th:data-desc="${producte.descripcio}"
-                                onclick="obreModal(this)">Eliminar</button>
-                    </div>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-</main>
-
-<!-- ═══════════════════ MODAL confirmació eliminació ═══════════════════ -->
-<div class="modal-overlay" id="modalConfirm">
-    <div class="modal">
-        <h3>Confirmar eliminació</h3>
-        <p>Estàs a punt d'eliminar el producte <strong id="modalDesc"></strong>.
-            Aquesta acció no es pot desfer.</p>
-        <div class="modal-actions">
-            <button class="btn-cancel" onclick="tancaModal()">Cancel·lar</button>
-            <form id="formEliminar" method="post">
-                <input type="hidden" name="_method" value="post"/>
-                <button type="submit" class="btn-confirm-delete">Eliminar</button>
-            </form>
-        </div>
-    </div>
-</div>
-
-<script>
-    function filtrarTaula() {
-        const cerca = document.getElementById('filtreDesc').value.trim().toLowerCase();
-        document.querySelectorAll('tbody tr').forEach(function(tr) {
-            if (tr.querySelector('.empty-state')) return;
-            const desc = (tr.cells[1] ? tr.cells[1].textContent : '').toLowerCase();
-            tr.style.display = desc.includes(cerca) ? '' : 'none';
-        });
-    }
-
-    function obreModal(btn) {
-        const id   = btn.getAttribute('data-id');
-        const desc = btn.getAttribute('data-desc');
-        document.getElementById('modalDesc').textContent = desc;
-        document.getElementById('formEliminar').action = `/web/productes/${id}/eliminar`;
-        document.getElementById('modalConfirm').classList.add('open');
-    }
-    function tancaModal() {
-        document.getElementById('modalConfirm').classList.remove('open');
-    }
-    document.getElementById('modalConfirm').addEventListener('click', function(e) {
-        if (e.target === this) tancaModal();
-    });
-</script>
-</body>
+            function obreModal(btn) {
+                const id = btn.getAttribute('data-id');
+                const desc = btn.getAttribute('data-desc');
+                document.getElementById('modalDesc').textContent = desc;
+                document.getElementById('formEliminar').action = `/web/productes/${id}/eliminar`;
+                document.getElementById('modalConfirm').classList.add('open');
+            }
+            function tancaModal() {
+                document.getElementById('modalConfirm').classList.remove('open');
+            }
+            document.getElementById('modalConfirm').addEventListener('click', function (e) {
+                if (e.target === this)
+                    tancaModal();
+            });
+        </script>
+    </body>
 </html>
