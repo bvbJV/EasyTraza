@@ -811,8 +811,10 @@
                 const formData = new FormData();
                 formData.append('imatge', input.files[0]);
 
+                const csrfToken = document.querySelector('meta[name="_csrf"]').content;
                 fetch('/web/albara-proveidor/ocr', {
                     method: 'POST',
+                    headers: {'X-CSRF-TOKEN': csrfToken},
                     body: formData
                 })
                         .then(function (resp) {

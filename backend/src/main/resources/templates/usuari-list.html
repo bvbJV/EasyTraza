@@ -3,6 +3,7 @@
     <head>
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <meta name="_csrf" th:content="${_csrf.token}"/>
         <title>Usuaris – EasyTraza</title>
         <link rel="stylesheet" th:href="@{/css/shared.css}"/>
         <style>
@@ -487,6 +488,7 @@
                 const nom = btn.getAttribute('data-nom');
                 document.getElementById('modalNom').textContent = nom;
                 document.getElementById('formEliminar').action = `/web/usuaris/${id}/eliminar`;
+                injectaCsrf('formEliminar');
                 document.getElementById('modalConfirm').classList.add('open');
             }
             function tancaModal() {
@@ -496,6 +498,19 @@
                 if (e.target === this)
                     tancaModal();
             });
+
+            function injectaCsrf(formId) {
+                const token = document.querySelector('meta[name="_csrf"]').content;
+                let input = document.getElementById('csrf_' + formId);
+                if (!input) {
+                    input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = '_csrf';
+                    input.id = 'csrf_' + formId;
+                    document.getElementById(formId).appendChild(input);
+                }
+                input.value = token;
+            }
         </script>
 
     </body>
