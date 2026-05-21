@@ -38,12 +38,12 @@ public class UsuariServiceImpl implements UsuariService {
      * @param passwordEncoder el codificador BCrypt de contrasenyes (RN63)
      */
     public UsuariServiceImpl(UsuariRepository repository,
-                         PasswordEncoder passwordEncoder,
-                         LiniaAlbaraClientRepository liniaAlbaraClientRepository) {
-    this.repository = repository;
-    this.passwordEncoder = passwordEncoder;
-    this.liniaAlbaraClientRepository = liniaAlbaraClientRepository;
-}
+            PasswordEncoder passwordEncoder,
+            LiniaAlbaraClientRepository liniaAlbaraClientRepository) {
+        this.repository = repository;
+        this.passwordEncoder = passwordEncoder;
+        this.liniaAlbaraClientRepository = liniaAlbaraClientRepository;
+    }
 
     /**
      * Retorna tots els usuaris del sistema. La contrasenya no s'inclou al DTO
@@ -158,17 +158,17 @@ public class UsuariServiceImpl implements UsuariService {
      * indicat
      */
     @Override
-public void delete(Long id) {
-    log.info("Eliminant usuari amb id: {}", id);
-    if (!repository.existsById(id)) {
-        throw new EntityNotFoundException("Usuari no trobat amb id: " + id);
+    public void delete(Long id) {
+        log.info("Eliminant usuari amb id: {}", id);
+        if (!repository.existsById(id)) {
+            throw new EntityNotFoundException("Usuari no trobat amb id: " + id);
+        }
+        if (liniaAlbaraClientRepository.existsByOperariId(id)) {
+            throw new IllegalStateException(
+                    "No es pot eliminar el treballador perquè té línies de producció associades.");
+        }
+        repository.deleteById(id);
     }
-    if (liniaAlbaraClientRepository.existsByOperariId(id)) {
-        throw new IllegalStateException(
-                "No es pot eliminar el treballador perquè té línies de producció associades.");
-    }
-    repository.deleteById(id);
-}
 
     /**
      * Activa o desactiva l'autenticació d'un usuari sense modificar la resta de
@@ -197,14 +197,14 @@ public void delete(Long id) {
      * @return el DTO
      */
     private UsuariDTO toDTO(Usuari u) {
-    UsuariDTO dto = new UsuariDTO(
-            u.getId(), u.getNif(), u.getNom(), u.getCognoms(),
-            u.getEmail(), null, u.getAdreca(), u.getTelefon(), u.getAvatar(),
-            u.isEsAdmin(), u.isAutenticacioActiva()
-    );
-    dto.setTeLinies(liniaAlbaraClientRepository.existsByOperariId(u.getId()));
-    return dto;
-}
+        UsuariDTO dto = new UsuariDTO(
+                u.getId(), u.getNif(), u.getNom(), u.getCognoms(),
+                u.getEmail(), null, u.getAdreca(), u.getTelefon(), u.getAvatar(),
+                u.isEsAdmin(), u.isAutenticacioActiva()
+        );
+        dto.setTeLinies(liniaAlbaraClientRepository.existsByOperariId(u.getId()));
+        return dto;
+    }
 
     /**
      * Converteix un {@link UsuariDTO} a entitat {@link Usuari}. La contrasenya
@@ -219,5 +219,42 @@ public void delete(Long id) {
                 dto.getEmail(), null, dto.getAdreca(), dto.getTelefon(), dto.getAvatar(),
                 dto.isEsAdmin(), dto.isAutenticacioActiva()
         );
+    }
+
+    /**
+     * {@inheritDoc} El rol (esAdmin) i autenticacioActiva es conserven sempre
+     * de l'entitat existent, l'usuari no pot escalar privilegis des del seu
+     * propi perfil.
+     */
+    @Override
+    public UsuariDTO editarPerfil(Long id, UsuariDTO dto) {
+        log.info("Editant perfil de l'usuari id: {}", id);
+        Usuari existing = repository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                "Usuari no trobat amb id: " + id));
+
+        if (repository.existsByNifAndIdNot(dto.getNif(), id)) {
+            throw new IllegalArgumentException(
+                    "Ja existeix un altre usuari amb el NIF: " + dto.getNif());
+        }
+        if (repository.existsByEmailAndIdNot(dto.getEmail(), id)) {
+            throw new IllegalArgumentException(
+                    "Ja existeix un altre usuari amb el correu: " + dto.getEmail());
+        }
+
+        existing.setNif(dto.getNif());
+        existing.setNom(dto.getNom());
+        existing.setCognoms(dto.getCognoms());
+        existing.setEmail(dto.getEmail());
+        existing.setAdreca(dto.getAdreca());
+        existing.setTelefon(dto.getTelefon());
+        // esAdmin i autenticacioActiva NO es toquen
+
+        if (org.springframework.util.StringUtils.hasText(dto.getContrasenya())) {
+            log.info("Actualitzant contrasenya (BCrypt) des del perfil, usuari id: {}", id);
+            existing.setContrasenya(passwordEncoder.encode(dto.getContrasenya()));
+        }
+
+        return toDTO(repository.save(existing));
     }
 }
