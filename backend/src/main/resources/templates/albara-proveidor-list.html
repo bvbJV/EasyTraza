@@ -3,6 +3,7 @@
     <head>
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <meta name="_csrf" th:content="${_csrf.token}"/>
         <title>Albarans Proveïdor – EasyTraza</title>
         <link rel="stylesheet" th:href="@{/css/shared.css}"/>
         <style>
@@ -515,6 +516,7 @@
                 const id = btn.getAttribute('data-id');
                 document.getElementById('modalId').textContent = '#' + id;
                 document.getElementById('formEliminar').action = '/web/albara-proveidor/' + id + '/eliminar';
+                injectaCsrf('formEliminar');
                 document.getElementById('modalConfirm').classList.add('open');
             }
 
@@ -579,6 +581,19 @@
                         tancaModal(id);
                 });
             });
+
+            function injectaCsrf(formId) {
+                const token = document.querySelector('meta[name="_csrf"]').content;
+                let input = document.getElementById('csrf_' + formId);
+                if (!input) {
+                    input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = '_csrf';
+                    input.id = 'csrf_' + formId;
+                    document.getElementById(formId).appendChild(input);
+                }
+                input.value = token;
+            }
         </script>
     </body>
 </html>

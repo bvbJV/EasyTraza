@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ca">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Recuperar contrasenya – EasyTraza</title>
+    <link rel="stylesheet" th:href="@{/css/shared.css}"/>
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: #f9fafb;
+        }
+        .login-wrapper { width: 100%; max-width: 480px; padding: 24px; }
+        .login-brand {
+            display: flex; align-items: center; justify-content: center;
+            gap: 12px; margin-bottom: 32px;
+        }
+        .login-brand img {
+            width: 52px; height: 52px; border-radius: 50%;
+            object-fit: cover; border: 2px solid #e5e7eb;
+        }
+        .login-brand span { font-size: 1.6rem; font-weight: 700; color: #78350f; }
+        .login-card {
+            background: #fff; border: 1px solid #e5e7eb; border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.07); padding: 44px 40px;
+        }
+        .login-card h2 { font-size: 1.2rem; font-weight: 700; color: #111827; margin-bottom: 4px; }
+        .login-card .subtitle { font-size: 0.85rem; color: #6b7280; margin-bottom: 28px; }
+        .alert {
+            padding: 12px 16px; border-radius: 10px; font-size: 0.85rem;
+            margin-bottom: 20px; display: flex; align-items: flex-start; gap: 10px;
+        }
+        .alert-ok    { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+        .alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+        .alert svg { flex-shrink: 0; margin-top: 1px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label {
+            display: block; font-size: 0.8rem; font-weight: 600;
+            color: #374151; margin-bottom: 6px;
+        }
+        .input-wrapper { position: relative; }
+        .input-icon {
+            position: absolute; left: 12px; top: 50%;
+            transform: translateY(-50%); color: #9ca3af; pointer-events: none;
+        }
+        .form-group input {
+            width: 100%; padding: 10px 12px 10px 38px;
+            border: 1px solid #e5e7eb; border-radius: 10px;
+            font-size: 0.9rem; color: #111827; outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s; background: #fafafa;
+        }
+        .form-group input:focus {
+            border-color: #78350f; box-shadow: 0 0 0 3px rgba(120,53,15,0.08); background: #fff;
+        }
+        .btn-login {
+            width: 100%; padding: 11px; background: #78350f; color: #fff;
+            border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600;
+            cursor: pointer; transition: background 0.15s; margin-top: 8px;
+        }
+        .btn-login:hover { background: #92400e; }
+        .login-footer { text-align: center; margin-top: 24px; font-size: 0.78rem; color: #9ca3af; }
+    </style>
+</head>
+<body>
+<div class="login-wrapper">
+    <div class="login-brand">
+        <img src="https://i.imgur.com/fVG4TXu.png" alt="EasyTraza logo"/>
+        <span>EasyTraza</span>
+    </div>
+    <div class="login-card">
+        <h2>Recuperar contrasenya</h2>
+        <p class="subtitle">Introdueix el teu correu i t'enviarem un codi de verificació de 6 dígits</p>
+
+
+        <form th:action="@{/recuperar-contrasenya}" method="post">
+            <div class="form-group">
+                <label for="email">Correu electrònic</label>
+                <div class="input-wrapper">
+                    <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                        <polyline points="22,6 12,13 2,6"/>
+                    </svg>
+                    <input type="email" id="email" name="email"
+                           placeholder="nom@empresa.cat" autocomplete="email" required/>
+                </div>
+            </div>
+            <button type="submit" class="btn-login">Enviar codi</button>
+            <div style="text-align:center; margin-top:16px;">
+                <a th:href="@{/login}"
+                   style="font-size:0.8rem; color:#78350f; text-decoration:none;">
+                    ← Tornar al login
+                </a>
+            </div>
+        </form>
+    </div>
+    <div class="login-footer">
+        EasyTraza &copy; 2025-2026 · Institut Nicolau Copèrnic
+    </div>
+</div>
+</body>
+</html>
