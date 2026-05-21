@@ -4,7 +4,6 @@ package cat.copernic.EasyTraza.service;
  *
  * @author bharr
  */
-
 import cat.copernic.EasyTraza.model.ResetTokenContrasenya;
 import cat.copernic.EasyTraza.model.Usuari;
 import cat.copernic.EasyTraza.repository.ResetTokenContrasenyaRepository;
@@ -32,24 +31,21 @@ public class RecuperacioContrasenyaServiceImpl implements RecuperacioContrasenya
     private final JavaMailSender mailSender;
     private final PasswordEncoder passwordEncoder;
 
-    // Injectat des d'application.properties
-    @org.springframework.beans.factory.annotation.Value("${app.base-url}")
-    private String baseUrl;
-
     @org.springframework.beans.factory.annotation.Value("${spring.mail.username}")
     private String remitent;
 
     /**
      * Constructor amb injecció de dependències.
+     *
      * @param usuariRepository
      * @param tokenRepository
      * @param mailSender
      * @param passwordEncoder
      */
     public RecuperacioContrasenyaServiceImpl(UsuariRepository usuariRepository,
-                                              ResetTokenContrasenyaRepository tokenRepository,
-                                              JavaMailSender mailSender,
-                                              PasswordEncoder passwordEncoder) {
+            ResetTokenContrasenyaRepository tokenRepository,
+            JavaMailSender mailSender,
+            PasswordEncoder passwordEncoder) {
         this.usuariRepository = usuariRepository;
         this.tokenRepository = tokenRepository;
         this.mailSender = mailSender;
@@ -57,9 +53,9 @@ public class RecuperacioContrasenyaServiceImpl implements RecuperacioContrasenya
     }
 
     /**
-     * {@inheritDoc}
-     * Si l'email no existeix, no fa res (per seguretat).
-     * Si ja hi ha un token anterior per aquest email, l'elimina abans de crear-ne un de nou.
+     * {@inheritDoc} Si l'email no existeix, no fa res (per seguretat). Si ja hi
+     * ha un token anterior per aquest email, l'elimina abans de crear-ne un de
+     * nou.
      */
     @Override
     @Transactional
@@ -73,24 +69,23 @@ public class RecuperacioContrasenyaServiceImpl implements RecuperacioContrasenya
         tokenRepository.deleteByEmail(email);
 
         // Generar nou token
-        String token = UUID.randomUUID().toString();
+        String token = String.format("%06d", new java.security.SecureRandom().nextInt(1000000));
         LocalDateTime expiracio = LocalDateTime.now().plusMinutes(MINUTS_CADUCITAT);
         tokenRepository.save(new ResetTokenContrasenya(token, email, expiracio));
 
         // Enviar email
-        String link = baseUrl + "/nova-contrasenya?token=" + token;
         SimpleMailMessage missatge = new SimpleMailMessage();
         missatge.setFrom(remitent);
         missatge.setTo(email);
         missatge.setSubject("EasyTraza – Recuperació de contrasenya");
         missatge.setText(
-            "Hola " + optUsuari.get().getNom() + ",\n\n" +
-            "Has sol·licitat recuperar la contrasenya d'EasyTraza.\n\n" +
-            "Fes clic al següent enllaç per crear una nova contrasenya " +
-            "(vàlid durant " + MINUTS_CADUCITAT + " minuts):\n\n" +
-            link + "\n\n" +
-            "Si no has sol·licitat aquest canvi, ignora aquest correu.\n\n" +
-            "EasyTraza · Institut Nicolau Copèrnic"
+                "Hola " + optUsuari.get().getNom() + ",\n\n"
+                + "Has sol·licitat recuperar la contrasenya d'EasyTraza.\n\n"
+                + "El teu codi de verificació és:\n\n"
+                + "    " + token + "\n\n"
+                + "Introdueix aquest codi a l'aplicació. Caduca en " + MINUTS_CADUCITAT + " minuts.\n\n"
+                + "Si no has sol·licitat aquest canvi, ignora aquest correu.\n\n"
+                + "EasyTraza · Institut Nicolau Copèrnic"
         );
         mailSender.send(missatge);
     }

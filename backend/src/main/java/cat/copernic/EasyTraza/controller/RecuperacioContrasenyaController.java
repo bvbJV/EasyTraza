@@ -4,7 +4,6 @@ package cat.copernic.EasyTraza.controller;
  *
  * @author bharr
  */
-
 import cat.copernic.EasyTraza.service.RecuperacioContrasenyaService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,10 +15,10 @@ import org.springframework.web.bind.annotation.RequestParam;
  * Controlador per al flux de recuperació de contrasenya (RF26).
  *
  * <ul>
- *   <li>GET  /recuperar-contrasenya → formulari per entrar l'email</li>
- *   <li>POST /recuperar-contrasenya → processa l'email i envia el correu</li>
- *   <li>GET  /nova-contrasenya      → formulari per entrar la nova contrasenya</li>
- *   <li>POST /nova-contrasenya      → desa la nova contrasenya</li>
+ * <li>GET /recuperar-contrasenya → formulari per entrar l'email</li>
+ * <li>POST /recuperar-contrasenya → processa l'email i envia el correu</li>
+ * <li>GET /nova-contrasenya → formulari per entrar la nova contrasenya</li>
+ * <li>POST /nova-contrasenya → desa la nova contrasenya</li>
  * </ul>
  */
 @Controller
@@ -56,54 +55,51 @@ public class RecuperacioContrasenyaController {
     @PostMapping("/recuperar-contrasenya")
     public String processarRecuperacio(@RequestParam String email) {
         recuperacioService.processarSolicitudRecuperacio(email);
-        return "redirect:/recuperar-contrasenya?enviat";
+        return "redirect:/nova-contrasenya?enviat";
     }
 
     /**
-     * Mostra el formulari per introduir la nova contrasenya.
-     * Si el token no és vàlid o ha caducat, redirigeix amb error.
+     * Mostra el formulari per introduir la nova contrasenya. Si el token no és
+     * vàlid o ha caducat, redirigeix amb error.
      *
-     * @param token el token UUID de l'email
-     * @param model el model de la vista
      * @return la vista nova-contrasenya o redirecció si el token no és vàlid
      */
     @GetMapping("/nova-contrasenya")
-    public String mostrarFormulariNovaContrasenya(@RequestParam String token, Model model) {
-        if (!recuperacioService.esTokenValid(token)) {
-            return "redirect:/recuperar-contrasenya?tokenInvalid";
-        }
-        model.addAttribute("token", token);
+    public String mostrarFormulariNovaContrasenya() {
         return "nova-contrasenya";
     }
 
     /**
-     * Processa la nova contrasenya. Valida longitud mínima i que el token segueixi sent vàlid.
+     * Processa la nova contrasenya. Valida longitud mínima i que el token
+     * segueixi sent vàlid.
      *
-     * @param token           el token UUID
+     * @param codi
      * @param novaContrasenya la nova contrasenya introduïda
-     * @param confirmar       la confirmació de la nova contrasenya
-     * @param model           el model de la vista
-     * @return redirecció al login amb ?contrasenyaCanviada o torna al formulari amb error
+     * @param confirmar la confirmació de la nova contrasenya
+     * @param model el model de la vista
+     * @return redirecció al login amb ?contrasenyaCanviada o torna al formulari
+     * amb error
      */
     @PostMapping("/nova-contrasenya")
-    public String processarNovaContrasenya(@RequestParam String token,
-                                           @RequestParam String novaContrasenya,
-                                           @RequestParam String confirmar,
-                                           Model model) {
-        if (!recuperacioService.esTokenValid(token)) {
-            return "redirect:/recuperar-contrasenya?tokenInvalid";
+    public String processarNovaContrasenya(@RequestParam String codi,
+            @RequestParam String novaContrasenya,
+            @RequestParam String confirmar,
+            Model model) {
+        if (!recuperacioService.esTokenValid(codi)) {
+            model.addAttribute("errorCodi", "El codi no és vàlid o ha caducat. Sol·licita'n un de nou.");
+            return "nova-contrasenya";
         }
         if (novaContrasenya.length() < 8) {
-            model.addAttribute("token", token);
+            model.addAttribute("codi", codi);
             model.addAttribute("error", "La contrasenya ha de tenir mínim 8 caràcters.");
             return "nova-contrasenya";
         }
         if (!novaContrasenya.equals(confirmar)) {
-            model.addAttribute("token", token);
+            model.addAttribute("codi", codi);
             model.addAttribute("error", "Les contrasenyes no coincideixen.");
             return "nova-contrasenya";
         }
-        recuperacioService.actualitzarContrasenya(token, novaContrasenya);
+        recuperacioService.actualitzarContrasenya(codi, novaContrasenya);
         return "redirect:/login?contrasenyaCanviada";
     }
 }
