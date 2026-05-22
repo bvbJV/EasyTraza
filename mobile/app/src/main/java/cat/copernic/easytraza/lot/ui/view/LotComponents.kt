@@ -92,8 +92,8 @@ private fun LotCard(lot: LotDto, color: Color, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(lot.idLot, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text(lot.materiaPrimeraNom, fontSize = 13.sp, color = Color.Gray)
+                Text(lot.materiaPrimeraNom, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(lot.idLot, fontSize = 13.sp, color = Color.Gray)
                 Text(lot.proveidorNom, fontSize = 12.sp, color = Color.Gray)
             }
             Text(
@@ -114,8 +114,8 @@ fun LotDetallCard(lot: LotDto, color: Color) {
         elevation = CardDefaults.cardElevation(2.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilaDetall("Codi lot", lot.idLot, color)
             FilaDetall("Matèria primera", lot.materiaPrimeraNom)
+            FilaDetall("Codi lot", lot.idLot, color)
             FilaDetall("Proveïdor", lot.proveidorNom)
             FilaDetall("Data Caducitat", lot.dataCaducitat ?: "—")
         }

@@ -19,6 +19,11 @@ import cat.copernic.easytraza.lot.model.LotDto
 import cat.copernic.easytraza.lot.ui.viewmodel.LotUiState
 import cat.copernic.easytraza.lot.ui.viewmodel.LotViewModel
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 
 
 private val ColorAmber800 = Color(0xFF78350F)
@@ -28,7 +33,9 @@ private val ColorAmber50  = Color(0xFFFFFBEB)
 @Composable
 fun FinalitzarLotScreen(
     settingsRepository: SettingsRepository,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    onIniciarLot: () -> Unit,
+    onFinalitzarLot: () -> Unit
 ) {
     val vm = viewModel<LotViewModel>(factory = ViewModelFactory { LotViewModel(settingsRepository) })
     val estat by vm.estat.collectAsState()
@@ -39,6 +46,31 @@ fun FinalitzarLotScreen(
         containerColor = ColorAmber50,
         topBar = {
             FinalitzarTopBar(onNavigateBack = onNavigateBack)
+        },
+        bottomBar = {
+            NavigationBar(containerColor = Color.White) {
+                NavigationBarItem(
+                    selected = false,
+                    onClick = onNavigateBack,
+                    icon = { Icon(Icons.Default.Layers, contentDescription = null) },
+                    label = { Text("Inici") },
+                    colors = NavigationBarItemDefaults.colors(indicatorColor = ColorAmber50)
+                )
+                NavigationBarItem(
+                    selected = false,
+                    onClick = onIniciarLot,
+                    icon = { Icon(Icons.Default.PlayArrow, contentDescription = null) },
+                    label = { Text("Iniciar lot") },
+                    colors = NavigationBarItemDefaults.colors(indicatorColor = ColorAmber50)
+                )
+                NavigationBarItem(
+                    selected = true,
+                    onClick = {},
+                    icon = { Icon(Icons.Default.CheckBox, contentDescription = null) },
+                    label = { Text("Finalitzar lot") },
+                    colors = NavigationBarItemDefaults.colors(indicatorColor = ColorAmber50)
+                )
+            }
         }
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {

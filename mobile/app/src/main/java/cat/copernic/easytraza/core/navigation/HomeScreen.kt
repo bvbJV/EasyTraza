@@ -33,6 +33,8 @@ private val ColorAmber50 = Color(0xFFFFFBEB)
  */
 @Composable
 fun HomeScreen(
+    nomUsuari: String,       // AFEGIR
+    rolUsuari: String,       // AFEGIR
     onNouAlbara: () -> Unit,
     onIniciarLot: () -> Unit,
     onFinalitzarLot: () -> Unit,
@@ -45,8 +47,8 @@ fun HomeScreen(
         containerColor = ColorAmber50,
         topBar = {
             HomeTopBar(
-                nomUsuari = "Rafa Morante",   // TODO: substituir per dades reals de sessió
-                rolUsuari = "Responsable",     // TODO: substituir per dades reals de sessió
+                nomUsuari = nomUsuari,
+                rolUsuari = rolUsuari,     // TODO: substituir per dades reals de sessió
                 onConfiguracio = onConfiguracio,
                 onLogout = onLogout
             )
@@ -54,7 +56,9 @@ fun HomeScreen(
         bottomBar = {
             HomeBottomBar(
                 selectedTab = selectedTab,
-                onTabSelected = { selectedTab = it }
+                onTabSelected = { selectedTab = it },
+                onIniciarLot = onIniciarLot,
+                onFinalitzarLot = onFinalitzarLot
             )
         }
     ) { padding ->
@@ -141,7 +145,12 @@ private fun HomeTopBar(
 }
 
 @Composable
-private fun HomeBottomBar(selectedTab: Int, onTabSelected: (Int) -> Unit) {
+private fun HomeBottomBar(
+    selectedTab: Int,
+    onTabSelected: (Int) -> Unit,
+    onIniciarLot: () -> Unit,      // AFEGIR
+    onFinalitzarLot: () -> Unit    // AFEGIR
+) {
     NavigationBar(containerColor = Color.White) {
         NavigationBarItem(
             selected = selectedTab == 0,
@@ -152,16 +161,22 @@ private fun HomeBottomBar(selectedTab: Int, onTabSelected: (Int) -> Unit) {
         )
         NavigationBarItem(
             selected = selectedTab == 1,
-            onClick = { onTabSelected(1) },
-            icon = { Icon(Icons.Default.Search, contentDescription = null) },
-            label = { Text("Cerca") },
+            onClick = {
+                onTabSelected(1)
+                onIniciarLot()
+            },
+            icon = { Icon(Icons.Default.PlayArrow, contentDescription = null) },
+            label = { Text("Iniciar lot") },
             colors = NavigationBarItemDefaults.colors(indicatorColor = ColorAmber50)
         )
         NavigationBarItem(
             selected = selectedTab == 2,
-            onClick = { onTabSelected(2) },
-            icon = { Icon(Icons.Default.Layers, contentDescription = null) },
-            label = { Text("Lots") },
+            onClick = {
+                onTabSelected(2)
+                onFinalitzarLot()
+            },
+            icon = { Icon(Icons.Default.CheckBox, contentDescription = null) },
+            label = { Text("Finalitzar lot") },
             colors = NavigationBarItemDefaults.colors(indicatorColor = ColorAmber50)
         )
     }
@@ -192,23 +207,5 @@ private fun BotoAccioPrincipal(
             Text(text, fontSize = 18.sp, fontWeight = FontWeight.Medium)
             Text(subtext, fontSize = 12.sp, color = subtextColor)
         }
-    }
-}
-
-@Preview(
-    showBackground = true,
-    showSystemUi = true,
-    uiMode = Configuration.UI_MODE_NIGHT_NO
-)
-@Composable
-fun HomeScreenPreview() {
-    MaterialTheme {
-        HomeScreen(
-            onNouAlbara = {},
-            onIniciarLot = {},
-            onFinalitzarLot = {},
-            onConfiguracio = {},
-            onLogout = {}
-        )
     }
 }
