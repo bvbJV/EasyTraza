@@ -312,3 +312,67 @@ image:imatges/BFP4S4.2.png[Board final Sprint 4, width=600]
 |Potser podria haver començat ja amb el tema d'identifcació i hauria d'haver preguntat abans sobre el tema de la traçabilitat
 |Resoldre dubtes abans de començar a implementar
 |===
+
+
+=== SPRINT 5
+
+==== Captures de pantalla
+
+===== Planificació inicial (primer dia)
+image:imatges/BIP5S5.png[Board inicial Sprint 5, width=600]
+
+===== Planificació final (últim dia)
+image:imatges/BFP5S5.png[Board final Sprint 5, width=600]
+
+==== Daily Stand Up
+
+===== Divendres 15/05/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|-
+|Avui he afegit y arreglat el tema de relacions i dependencies
+|-
+|4H
+|===
+
+===== Dilluns 18/05/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|Tema dependencies
+|Avui faré el tema del login i els rols i si tinc temps començaré amb altre RF
+|No tinc clar el tema de com crear/insertar el primer usuari
+|4H
+|===
+
+===== Dimecres 20/05/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|Acabar el RF del login i el tema dels rols
+|Avui faré el logout i el RF de recuperar contrasenya
+|-
+|3H
+|===
+
+===== Dijous 21/05/2026
+[cols="3,3,3,1", options="header"]
+|===
+|QUÈ ES VA FER AHIR |QUÈ ES FARÀ AVUI |PREOCUPACIONS QUE ES TENEN |HORES TREBALLADES
+|RF de recuperar contrasenya i logout
+|Fer els RF de identificarse i editar perfil, a mes de fer millores visuals
+|No tinc clar que es pot editar exactament en editar perfil, ja que utilitzo un id com a clau primaria
+|3H - 3H
+|===
+
+
+==== Retrospective Meeting
+
+[cols="3,3,3", options="header"]
+|===
+|Aspectes positius |Aspectes a millorar |Accions concretes
+|He pogut acabar tots els RF i encara tinc temps per millorar el projecte i acabar tots els RNF
+|Aquesta semana no he tingut molt temps per recuperacions/examens, podria haber fet mes RNF
+|Aquests dies que queden acabaré tots els RNF i arreglaré coses necessaries
+|===
