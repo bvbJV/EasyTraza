@@ -76,6 +76,10 @@ public class ProducteServiceImpl implements ProducteService {
     @Override
     public ProducteDTO create(ProducteDTO dto) {
         log.info("Creant producte: {}", dto.getDescripcio());
+        if (repository.existsByNom(dto.getNom())) {
+            throw new IllegalArgumentException(
+                    "Ja existeix un producte amb el nom: " + dto.getNom());
+        }
         Producte saved = repository.save(toEntity(dto));
         return toDTO(saved);
     }
@@ -94,6 +98,11 @@ public class ProducteServiceImpl implements ProducteService {
         Producte existing = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
                 "Producte no trobat amb id: " + id));
+
+        if (repository.existsByNomAndIdNot(dto.getNom(), id)) {
+            throw new IllegalArgumentException(
+                    "Ja existeix un altre producte amb el nom: " + dto.getNom());
+        }
         existing.setNom(dto.getNom());
         existing.setDescripcio(dto.getDescripcio());
         return toDTO(repository.save(existing));

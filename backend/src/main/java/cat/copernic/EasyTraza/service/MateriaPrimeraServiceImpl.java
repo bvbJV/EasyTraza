@@ -3,7 +3,6 @@ package cat.copernic.EasyTraza.service;
 /**
  * @author bharr
  */
-
 import cat.copernic.EasyTraza.dto.MateriaPrimeraDTO;
 import cat.copernic.EasyTraza.model.MateriaPrimera;
 import cat.copernic.EasyTraza.repository.LotRepository;
@@ -17,8 +16,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Implementació del servei de matèries primeres.
- * Conté la lògica de negoci per a les operacions CRUD.
+ * Implementació del servei de matèries primeres. Conté la lògica de negoci per
+ * a les operacions CRUD.
  */
 @Service
 public class MateriaPrimeraServiceImpl implements MateriaPrimeraService {
@@ -31,17 +30,18 @@ public class MateriaPrimeraServiceImpl implements MateriaPrimeraService {
     /**
      * Constructor amb injecció de dependències.
      *
-     * @param repository    el repositori de matèries primeres
+     * @param repository el repositori de matèries primeres
      * @param lotRepository el repositori de lots (per comprovar associacions)
      */
     public MateriaPrimeraServiceImpl(MateriaPrimeraRepository repository,
-                                     LotRepository lotRepository) {
-        this.repository    = repository;
+            LotRepository lotRepository) {
+        this.repository = repository;
         this.lotRepository = lotRepository;
     }
 
     /**
      * Obté totes les matèries primeres disponibles.
+     *
      * @return llista de {@link MateriaPrimeraDTO}
      */
     @Override
@@ -54,6 +54,7 @@ public class MateriaPrimeraServiceImpl implements MateriaPrimeraService {
 
     /**
      * Cerca una matèria primera pel seu identificador.
+     *
      * @param id identificador de la matèria primera
      * @return {@link MateriaPrimeraDTO} corresponent
      * @throws EntityNotFoundException si no es troba cap registre amb aquest id
@@ -63,25 +64,31 @@ public class MateriaPrimeraServiceImpl implements MateriaPrimeraService {
         log.info("Cercant matèria primera amb id: {}", id);
         MateriaPrimera mp = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Matèria primera no trobada amb id: " + id));
+                "Matèria primera no trobada amb id: " + id));
         return toDTO(mp);
     }
 
     /**
      * Crea una nova matèria primera a partir d'un DTO.
+     *
      * @param dto dades de la matèria primera a crear
      * @return {@link MateriaPrimeraDTO} creat
      */
     @Override
     public MateriaPrimeraDTO create(MateriaPrimeraDTO dto) {
         log.info("Creant matèria primera: {}", dto.getNom());
+        if (repository.existsByNom(dto.getNom())) {
+            throw new IllegalArgumentException(
+                    "Ja existeix una matèria primera amb el nom: " + dto.getNom());
+        }
         MateriaPrimera saved = repository.save(toEntity(dto));
         return toDTO(saved);
     }
 
     /**
      * Actualitza una matèria primera existent.
-     * @param id  identificador de la matèria primera
+     *
+     * @param id identificador de la matèria primera
      * @param dto noves dades a actualitzar
      * @return {@link MateriaPrimeraDTO} actualitzat
      * @throws EntityNotFoundException si no existeix la matèria primera
@@ -91,19 +98,25 @@ public class MateriaPrimeraServiceImpl implements MateriaPrimeraService {
         log.info("Actualitzant matèria primera amb id: {}", id);
         MateriaPrimera existing = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Matèria primera no trobada amb id: " + id));
+                "Matèria primera no trobada amb id: " + id));
+
+        if (repository.existsByNomAndIdNot(dto.getNom(), id)) {
+            throw new IllegalArgumentException(
+                    "Ja existeix una altra matèria primera amb el nom: " + dto.getNom());
+        }
         existing.setNom(dto.getNom());
         existing.setDescripcio(dto.getDescripcio());
         return toDTO(repository.save(existing));
     }
 
     /**
-     * Elimina una matèria primera pel seu identificador.
-     * Comprova primer que no tingui lots associats per evitar errors d'integritat referencial.
+     * Elimina una matèria primera pel seu identificador. Comprova primer que no
+     * tingui lots associats per evitar errors d'integritat referencial.
      *
      * @param id identificador de la matèria primera
-     * @throws EntityNotFoundException  si no existeix la matèria primera
-     * @throws IllegalStateException    si la matèria primera té lots associats i no es pot eliminar
+     * @throws EntityNotFoundException si no existeix la matèria primera
+     * @throws IllegalStateException si la matèria primera té lots associats i
+     * no es pot eliminar
      */
     @Override
     public void delete(Long id) {
@@ -120,8 +133,9 @@ public class MateriaPrimeraServiceImpl implements MateriaPrimeraService {
     }
 
     /**
-     * Converteix una entitat {@link MateriaPrimera} a {@link MateriaPrimeraDTO}.
-     * Calcula {@code teLots} consultant si existeix algun lot associat.
+     * Converteix una entitat {@link MateriaPrimera} a
+     * {@link MateriaPrimeraDTO}. Calcula {@code teLots} consultant si existeix
+     * algun lot associat.
      *
      * @param mp l'entitat
      * @return el DTO corresponent
@@ -134,6 +148,7 @@ public class MateriaPrimeraServiceImpl implements MateriaPrimeraService {
 
     /**
      * Converteix un {@link MateriaPrimeraDTO} a entitat {@link MateriaPrimera}.
+     *
      * @param dto el DTO
      * @return l'entitat
      */
