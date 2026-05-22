@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import cat.copernic.EasyTraza.dto.LlistatLotLiniaDTO;
+import java.time.LocalDate;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -93,4 +94,14 @@ public interface LotRepository extends JpaRepository<Lot, Long> {
         ORDER BY ac.dataHora ASC
         """)
     List<LlistatLotLiniaDTO> findLlistatPerLot(@Param("lotId") Long lotId);
+    
+    /**
+ * Retorna tots els lots amb un estat i data d'acabament concrets.
+ * Usat per incloure lots tancats el mateix dia del lliurament (RF20).
+ *
+ * @param estat           l'estat del lot (ACABAT)
+ * @param dataAcabament   la data de tancament a filtrar
+ * @return llista de lots que compleixen els dos criteris
+ */
+List<Lot> findByEstatAndDataAcabament(EstatLot estat, LocalDate dataAcabament);
 }

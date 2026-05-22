@@ -7,19 +7,24 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import cat.copernic.easytraza.albaraproveidor.ui.view.AlbaraProveidorScreen
 import cat.copernic.easytraza.core.ViewModelFactory
+import cat.copernic.easytraza.identificacio.ui.view.IdentificacioScreen
 import cat.copernic.easytraza.ip.data.repository.SettingsRepository
 import cat.copernic.easytraza.ip.ui.view.ConfiguracioScreen
 import cat.copernic.easytraza.ip.ui.viewmodel.ConfiguracioViewModel
 import cat.copernic.easytraza.lot.ui.view.FinalitzarLotScreen
 import cat.copernic.easytraza.lot.ui.view.IniciarLotScreen
+import android.net.Uri
+
 
 /** Rutes de navegació de l'aplicació. */
 object Routes {
-    const val HOME           = "home"
+    const val HOME = "home"
+    const val HOME_ROUTE = "home/{userId}/{nomUsuari}/{rolUsuari}"
     const val CONFIGURACIO   = "configuracio"
     const val ALBARA_PROVEIDOR = "albara_proveidor"
     const val INICIAR_LOT    = "iniciar_lot"
     const val FINALITZAR_LOT = "finalitzar_lot"
+    const val IDENTIFICACIO = "identificacio"
 }
 
 /** Graf de navegació principal de l'app. */
@@ -28,15 +33,38 @@ fun AppNavGraph(
     navController: NavHostController,
     settingsRepository: SettingsRepository
 ) {
-    NavHost(navController = navController, startDestination = Routes.HOME) {
+    NavHost(navController = navController, startDestination = Routes.IDENTIFICACIO) {
 
-        composable(Routes.HOME) {
+        composable(Routes.IDENTIFICACIO) {
+            IdentificacioScreen(
+                settingsRepository = settingsRepository,
+                // A IDENTIFICACIO, canviar el onIdentificat:
+                onIdentificat = { operari ->
+                    navController.navigate(
+                        "${Routes.HOME}/${operari.id}/${Uri.encode(operari.nomComplet)}/${Uri.encode(operari.rol)}"
+                    ) {
+                        popUpTo(Routes.IDENTIFICACIO) { inclusive = true }
+                    }
+                },
+                onConfiguracio = { navController.navigate(Routes.CONFIGURACIO) }
+            )
+        }
+
+        composable(Routes.HOME_ROUTE) { backStackEntry ->
+            val nomUsuari = backStackEntry.arguments?.getString("nomUsuari") ?: ""
+            val rolUsuari = backStackEntry.arguments?.getString("rolUsuari") ?: ""
             HomeScreen(
+                nomUsuari      = nomUsuari,
+                rolUsuari      = rolUsuari,
                 onNouAlbara    = { navController.navigate(Routes.ALBARA_PROVEIDOR) },
                 onIniciarLot   = { navController.navigate(Routes.INICIAR_LOT) },
                 onFinalitzarLot = { navController.navigate(Routes.FINALITZAR_LOT) },
                 onConfiguracio = { navController.navigate(Routes.CONFIGURACIO) },
-                onLogout       = { /* TODO: RF28 */ }
+                onLogout       = {
+                    navController.navigate(Routes.IDENTIFICACIO) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
             )
         }
 
@@ -50,14 +78,26 @@ fun AppNavGraph(
         composable(Routes.INICIAR_LOT) {
             IniciarLotScreen(
                 settingsRepository = settingsRepository,
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.popBackStack() },
+                onIniciarLot = {},
+                onFinalitzarLot = {
+                    navController.navigate(Routes.FINALITZAR_LOT) {
+                        popUpTo(Routes.INICIAR_LOT) { inclusive = true }
+                    }
+                }
             )
         }
 
         composable(Routes.FINALITZAR_LOT) {
             FinalitzarLotScreen(
                 settingsRepository = settingsRepository,
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.popBackStack() },
+                onIniciarLot = {
+                    navController.navigate(Routes.INICIAR_LOT) {
+                        popUpTo(Routes.FINALITZAR_LOT) { inclusive = true }
+                    }
+                },
+                onFinalitzarLot = {}
             )
         }
 

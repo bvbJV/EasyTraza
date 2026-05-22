@@ -24,4 +24,6 @@ public interface MateriaPrimeraRepository extends JpaRepository<MateriaPrimera, 
 
     List<MateriaPrimera> findAllByOrderByNomAsc();
 
+    boolean existsByNomAndIdNot(String nom, Long id);
+
 }

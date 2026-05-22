@@ -20,9 +20,11 @@ import cat.copernic.EasyTraza.enums.EstatLot;
 import cat.copernic.EasyTraza.repository.LotRepository;
 import java.util.HashSet;
 import cat.copernic.EasyTraza.dto.GraficRespostaDTO;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Set;
 
 /**
  * Implementació del servei d'albarans de client. Conté la lògica de negoci per
@@ -196,10 +198,15 @@ public class AlbaraClientServiceImpl implements AlbaraClientService {
         }
 
         // RF20: associar tots els lots oberts en aquest moment
+        LocalDate dataLliurament = albara.getDataHora().toLocalDate();
         List<Lot> lotsOberts = lotRepository.findByEstat(EstatLot.OBERT);
-        albara.setLots(new HashSet<>(lotsOberts));
-        log.info("Albarà #{}: associats {} lots oberts per a traçabilitat",
-                id, lotsOberts.size());
+        List<Lot> lotsAcabatsAvui = lotRepository.findByEstatAndDataAcabament(
+                EstatLot.ACABAT, dataLliurament);
+        Set<Lot> totsLots = new HashSet<>(lotsOberts);
+        totsLots.addAll(lotsAcabatsAvui);
+        albara.setLots(totsLots);
+        log.info("Albarà #{}: associats {} lots (oberts: {}, tancats avui: {}) per a traçabilitat",
+                id, totsLots.size(), lotsOberts.size(), lotsAcabatsAvui.size());
 
         albara.setEstat(EstatAlbaraClient.LLIURAT);
         AlbaraClient saved = repository.save(albara);
