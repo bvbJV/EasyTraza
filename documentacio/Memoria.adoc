@@ -376,3 +376,123 @@ image:imatges/BFP5S5.png[Board final Sprint 5, width=600]
 |Aquesta semana no he tingut molt temps per recuperacions/examens, podria haber fet mes RNF
 |Aquests dies que queden acabaré tots els RNF i arreglaré coses necessaries
 |===
+
+
+
+== Documentació Tècnica
+
+=== Justificació de decisions de disseny i implementació
+
+He decidit bloquejar directament les accions d'eliminar o modificar segons el cas, informant l'usuari quan hi ha dependències que ho impedeixen. Això és més intuïtiu per a l'usuari i més eficient.
+
+Pel que fa a l'OCR, quan es detecten matèries primeres o proveïdors que no existeixen a la base de dades, he decidit no crear-los automàticament. En lloc d'això, el sistema bloqueja la creació de l'albarà i informa l'usuari que primer ha de crear manualment aquelles dades. Això evita generar proveïdors o matèries primeres erronis. Un cop l'administrador hagi introduït les dades principals, aquesta situació serà poc freqüent i el flux serà molt més àgil.
+
+La traçabilitat l'he implementat com un botó dins del llistat de lots en comptes d'una pantalla separada. Visualment és millor i soluciona un problema pràctic: quan hi havia molts lots, l'usuari havia de buscar el seu entre tots per seleccionar-lo. Ara pot consultar la traçabilitat de qualsevol lot directament des del llistat i utilitzar els filtres per localitzar-ne un de concret.
+
+Finalment, he afegit un camp de nom a matèries primeres i productes, tot i que l'enunciat només demana descripció. He decidit fer el nom obligatori i la descripció opcional, ja que no tenia sentit tenir únicament una descripció quan en ella s'acabava posant el nom igualment.
+
+=== Llista final de requeriments implementats
+
+==== Requisits funcionals
+
+* *RF01*: CRUD de productes.
+* *RF02*: CRUD de clients.
+* *RF03*: CRUD d'usuaris.
+* *RF04*: CRUD de matèries primeres.
+* *RF05*: CRUD albarà de client amb línies de producció.
+* *RF07*: CRUD albarà de proveïdor amb línies de lots amb matèries primeres.
+* *RF08*: CRUD proveïdors.
+* *RF10*: Iniciar lot.
+* *RF11*: Finalitzar lot.
+* *RF15*: Configuració de la IP: Al client Android, la configuració de la IP del servidor ha de ser persistent localment i configurable per qualsevol usuari.
+* *RF20*: Llistat per lot: permet saber la producció generada amb un lot determinat. Cada línia inclou: producte fabricat, quantitat fabricada, client, número d'albarà i data d'albarà.
+* *RF21*: Ordenar el llistat de lots per qualsevol columna mostrada.
+* *RF22*: Filtrar el llistat de lots per identificador i/o per estat (estoc/obert/acabat) i/o per matèria primera i/o per data.
+* *RF23*: Gràfic mensual de productes: visualització de l'evolució diària de la quantitat de productes venuts durant un mes concret mitjançant un gràfic.
+* *RF25*: Login: un usuari activat pot iniciar sessió amb el seu correu electrònic i contrasenya.
+* *RF26*: Recuperar contrasenya: l'usuari pot recuperar la contrasenya en cas d'oblit.
+* *RF27*: Editar perfil: l'usuari pot modificar totes les dades del seu perfil.
+* *RF28*: Logout: l'usuari pot tancar la sessió.
+* *RF29*: Identificar-se: un usuari activat pot iniciar sessió sense contrasenya.
+
+==== Requisits no funcionals
+
+===== 1. Arquitectura i tecnologies globals
+
+* *RN01*: Arquitectura client-servidor basada en una API REST (Spring Boot) amb dos clients: front-end mòbil (Kotlin + Jetpack Compose) i front-end web (HTML + CSS + Thymeleaf).
+* *RN02*: Comunicació entre el client mòbil i el backend basada en principis REST (arquitectura desacoblada).
+* *RN03*: El backend ha de poder executar-se a Windows.
+* *RN04*: Backend implementat amb Spring Boot (Maven) i estructurat en capes: servei API REST, lògica de negoci i persistència.
+
+===== 2. Estàndards de codi i qualitat
+
+* *RN05*: Codi optimitzat, eficient, sense redundàncies i seguint les bones pràctiques de cada tecnologia.
+* *RN06*: Ús òptim de classes, interfícies, mètodes i paquets.
+* *RN07*: Documentació del codi amb JavaDoc (Backend) i KDoc (Kotlin) en tots els mètodes i classes.
+
+===== 3. Gestió d'errors i registre (logs)
+
+* *RN08*: Sistema de logs en fitxers per registrar errors, excepcions i avisos destinats a l'administrador o al manteniment.
+* *RN09*: Gestió d'excepcions informant l'usuari de manera comprensible i en el seu idioma.
+
+===== 4. Gestió del projecte i desenvolupament
+
+* *RN10*: El projecte s'ha de gestionar amb Git i GitLab seguint una estructura de branques similar a un entorn professional, utilitzant com a mínim les branques `main`, `develop` i branques `feature` per a cada funcionalitat rellevant. La branca `main` contindrà versions estables i `develop` serà la branca principal d'integració durant els sprints.
+* *RN11*: Les funcionalitats desenvolupades en branques `feature/*` s'han d'integrar a `develop` de forma controlada i traçable. En projectes d'un únic integrant, els Merge Requests no són obligatoris, però cal mantenir commits descriptius i validar la funcionalitat abans del merge. Un cop fusionada, la branca `feature/*` s'ha d'eliminar per mantenir el repositori net.
+* *RN12*: Cada commit ha de correspondre a una única funcionalitat i incloure una descripció clara, concisa i autoexplicativa. Els commits derivats d'issues han de referenciar l'issue associat.
+* *RN13*: El repositori de GitLab ha de contenir tres carpetes principals: `backend`, `mobile` i `documentació`.
+* *RN14*: El repositori de GitLab ha d'incloure un fitxer README amb el vídeo del projecte enllaçat i una breu descripció amb captures de la UI.
+
+===== 5. Arquitectura i desenvolupament frontend mòbil
+
+* *RN20*: L'app s'ha de desenvolupar amb Android Studio, utilitzant Jetpack Compose i Kotlin per crear una aplicació nativa compatible amb dispositius Android.
+* *RN21*: L'app ha de seguir l'arquitectura Feature Layer amb Clean Architecture (UI layer - Domain layer - Data layer).
+* *RN22*: La capa UI ha de seguir l'arquitectura MVVM (Model-View-ViewModel) gestionant l'estat amb `MutableStateFlow` i `MutableStateOf` quan sigui necessari.
+* *RN23*: L'app s'ha de poder executar en qualsevol emulador i dispositiu mòbil Android.
+
+===== 6. Interfície d'usuari i UX
+
+* *RN25*: La UI ha de ser atractiva i coherent en colors, tipografies, icones i distribució d'elements. Totes les pantalles han de seguir el mateix estil per garantir una experiència homogènia.
+* *RN26*: La interfície ha de ser intuïtiva, eficient i fàcil d'usar, sense passos innecessaris per accedir a les funcionalitats. El disseny ha de mantenir coherència entre les funcionalitats disponibles i les restringides. Els elements interactius han de tenir etiquetes descriptives.
+* *RN27*: La UI ha de respondre a les entrades de l'usuari en tot moment, evitant bloquejos durant operacions intensives mitjançant mecanismes asíncrons.
+* *RN28*: El contingut s'ha d'adaptar proporcionalment a qualsevol mida de pantalla (responsive).
+* *RN29*: La interfície ha d'estar disponible en català i castellà.
+
+===== 7. Seguretat web
+
+* *RN61*: Els front-ends han de disposar d'un sistema d'autenticació per usuari i contrasenya que previngui accessos no autoritzats.
+* *RN62*: El backend no ha de permetre l'accés a URLs no autoritzades.
+* *RN63*: L'emmagatzemament de contrasenyes ha de ser segur en tot moment, utilitzant tècniques de hash robustes.
+* *RN64*: Les dades personals dels usuaris han d'estar protegides davant accessos no autoritzats i mai han de quedar exposades a altres usuaris.
+* *RN65*: Les sessions d'usuari han de caducar de forma segura i no poden romandre obertes indefinidament.
+* *RN66*: Les dades entre el client web i el servidor han d'estar xifrades via HTTPS amb certificat TLS (pot ser autosignat).
+
+===== 8. Seguretat mòbil
+
+* *RN67*: L'accés al front-end mòbil ha de disposar d'un sistema d'identificació per nom d'usuari.
+
+=== Desviacions respecte a la planificació inicial
+
+En general he seguit bastant la planificació inicial, però hi ha alguns aspectes que han canviat. El disseny l'he intentat seguir exactament, però les relacions entre entitats han evolucionat respecte al que havia plantejat inicialment.
+
+Una de les diferències principals és que a la planificació inicial vaig tenir en compte el pH, amb alertes a tots els treballadors, que era una part important, però finalment no s'ha demanat al projecte.
+
+Pel que fa a l'OCR, inicialment tenia previstes tres eines diferents i al final no n'he utilitzat cap d'elles. He acabat fent servir Google AI Studio, que m'ha semblat molt més còmode i amb un rendiment notablement millor.
+
+També tenia pensat que la traçabilitat fos bidireccional, és a dir, que des d'un producte final es puguessin veure els lots utilitzats, però finalment tampoc s'ha demanat a l'enunciat.
+
+Fora d'aquests punts, no hi ha hagut canvis significatius respecte a la planificació inicial.
+
+=== Incidències trobades durant el desenvolupament
+
+La primera incidència important va ser trobar una eina d'OCR que tingués bon rendiment, fos gratuïta i no es col·lapsés. Vaig provar Tesseract, però no m'agradava com extreia les dades. Vaig intentar fer servir Google AI Studio, però els models recents gratuïts se saturaven. Finalment vaig trobar el model Gemini 2.5 Flash, que funciona correctament, no se satura i té un límit diari de 500 sol·licituds, més que suficient per al cas d'ús.
+
+Una altra dificultat va ser entendre les relacions entre els lots i els albarans de proveïdor. Em costava comprendre que dos albarans poguessin apuntar al mateix lot en lloc de ser lots diferents.
+
+Amb la traçabilitat també vaig tenir molts dubtes, especialment sobre la diferència entre els RF20, RF21 i RF22, i si calia una pantalla per als lots i una altra per a la traçabilitat o si tot havia d'estar integrat.
+
+Pel que fa a les validacions de NIF i CIF, no tenia clar si un client i un proveïdor podien tenir ambdós formats i com implementar que el sistema acceptés els dos correctament.
+
+També vaig tenir dubtes sobre si deixar únicament el camp de descripció a matèria primera i producte, o si era millor afegir un nom separat. Finalment vaig optar per afegir el nom com a camp obligatori i la descripció com a opcional.
+
+Finalment, no acabava de tenir clar com funcionava la traçabilitat: si només els lots oberts generaven traçabilitat o si era per dies.
