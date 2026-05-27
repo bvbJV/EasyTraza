@@ -500,3 +500,34 @@ Pel que fa a les validacions de NIF i CIF, no tenia clar si un client i un prove
 També vaig tenir dubtes sobre si deixar únicament el camp de descripció a matèria primera i producte, o si era millor afegir un nom separat. Finalment vaig optar per afegir el nom com a camp obligatori i la descripció com a opcional.
 
 Finalment, no acabava de tenir clar com funcionava la traçabilitat: si només els lots oberts generaven traçabilitat o si era per dies.
+
+
+
+[#user-content-propostes-millora]
+== Propostes de Millora
+
+[#user-content-millores-futures]
+=== Millores futures i funcionalitats no implementades
+
+Hi ha algunes funcionalitats que m'hauria agradat implementar però que o bé no s'han demanat a l'enunciat o no hi ha hagut temps.
+
+La primera seria la *traçabilitat ascendent*: m'hauria agradat que, a partir d'un producte final lliurat, es poguessin veure els lots que hi han estat implicats. Crec que tindria molt de sentit i afegiria valor a la part de traçabilitat.
+
+Una altra millora possible seria el *CRUD de comandes* (RF30), que era opcional. Això enriquiria l'aplicació i obriria la porta a afegir més funcionalitats al voltant de la planificació de la producció, però per falta de temps no l'he pogut implementar.
+
+També podria ser interessant afegir el tema del *pH*, que el mateix client havia demanat en algun moment. No crec que sigui imprescindible, però seria útil per al negoci.
+
+
+[#user-content-conclusio]
+== Conclusió
+
+[#user-content-valoracio-final]
+=== Valoració final i aprenentatges
+
+En general estic satisfet amb el resultat del projecte. Ha sigut el més complet que he fet fins ara i crec que he aconseguit fer una bona aplicació.
+
+Hi ha hagut moltes coses que m'han costat d'entendre i m'han sorgit molts dubtes pel camí, com les relacions dels lots, trobar una bona eina d'OCR o com implementar la traçabilitat. Tot i això, he pogut resoldre tots els dubtes i acabar l'aplicació satisfactòriament.
+
+En aquest projecte he après a utilitzar eines noves com l'OCR i, a més, he millorat el meu nivell tècnic en Spring Boot, Kotlin i JavaScript. També he après a extreure millor conclusions a partir de la informació disponible quan no tenia del tot clar com avançar.
+
+Finalment, gràcies a aquest projecte he pogut veure com seria el flux de treball en un projecte real d'empresa: entendre les especificacions d'un client, fer una planificació inicial, treballar per sprints i acabar amb un producte final que compleixi els requisits.
