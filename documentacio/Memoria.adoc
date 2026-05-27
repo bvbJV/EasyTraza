@@ -379,8 +379,10 @@ image:imatges/BFP5S5.png[Board final Sprint 5, width=600]
 
 
 
+[#documentacio-tecnica]
 == Documentació Tècnica
 
+[#justificacio-decisions]
 === Justificació de decisions de disseny i implementació
 
 He decidit bloquejar directament les accions d'eliminar o modificar segons el cas, informant l'usuari quan hi ha dependències que ho impedeixen. Això és més intuïtiu per a l'usuari i més eficient.
@@ -391,6 +393,7 @@ La traçabilitat l'he implementat com un botó dins del llistat de lots en compt
 
 Finalment, he afegit un camp de nom a matèries primeres i productes, tot i que l'enunciat només demana descripció. He decidit fer el nom obligatori i la descripció opcional, ja que no tenia sentit tenir únicament una descripció quan en ella s'acabava posant el nom igualment.
 
+[#requisits-implementats]
 === Llista final de requeriments implementats
 
 ==== Requisits funcionals
@@ -471,6 +474,7 @@ Finalment, he afegit un camp de nom a matèries primeres i productes, tot i que 
 
 * *RN67*: L'accés al front-end mòbil ha de disposar d'un sistema d'identificació per nom d'usuari.
 
+[#desviacions-planificacio]
 === Desviacions respecte a la planificació inicial
 
 En general he seguit bastant la planificació inicial, però hi ha alguns aspectes que han canviat. El disseny l'he intentat seguir exactament, però les relacions entre entitats han evolucionat respecte al que havia plantejat inicialment.
@@ -483,6 +487,7 @@ També tenia pensat que la traçabilitat fos bidireccional, és a dir, que des d
 
 Fora d'aquests punts, no hi ha hagut canvis significatius respecte a la planificació inicial.
 
+[#incidencies]
 === Incidències trobades durant el desenvolupament
 
 La primera incidència important va ser trobar una eina d'OCR que tingués bon rendiment, fos gratuïta i no es col·lapsés. Vaig provar Tesseract, però no m'agradava com extreia les dades. Vaig intentar fer servir Google AI Studio, però els models recents gratuïts se saturaven. Finalment vaig trobar el model Gemini 2.5 Flash, que funciona correctament, no se satura i té un límit diari de 500 sol·licituds, més que suficient per al cas d'ús.
