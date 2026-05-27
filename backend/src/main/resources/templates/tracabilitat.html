@@ -27,32 +27,6 @@
         }
         .alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
 
-        /* ── Selector lot ── */
-        .filter-bar {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 24px;
-            flex-wrap: wrap;
-        }
-        .filter-bar label {
-            font-size: 0.875rem;
-            font-weight: 500;
-            color: #374151;
-            white-space: nowrap;
-        }
-        .filter-bar select {
-            padding: 9px 14px;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            font-size: 0.875rem;
-            color: #374151;
-            outline: none;
-            min-width: 280px;
-            transition: border-color 0.15s;
-        }
-        .filter-bar select:focus { border-color: #78350f; }
-
         .btn-primary {
             display: inline-flex;
             align-items: center;
@@ -146,22 +120,12 @@
             color: #9ca3af;
         }
         .empty-state p { font-size: 0.9rem; margin-top: 8px; }
-
-        /* ── Placeholder inicial ── */
-        .placeholder-info {
-            padding: 40px;
-            text-align: center;
-            color: #9ca3af;
-            border: 2px dashed #e5e7eb;
-            border-radius: 12px;
-        }
-        .placeholder-info p { font-size: 0.9rem; margin-top: 8px; }
     </style>
 </head>
 <body>
 
 <!-- ═══════════════════ SIDEBAR ═══════════════════ -->
-<aside th:replace="~{fragments :: sidebar('tracabilitat')}"></aside>
+<aside th:replace="~{fragments :: sidebar('lots')}"></aside>
 
 <!-- ═══════════════════ MAIN ═══════════════════ -->
 <main class="main">
@@ -184,95 +148,75 @@
         <span th:text="${missatgeError}"></span>
     </div>
 
-    <!-- Selector de lot -->
-    <form method="get" th:action="@{/web/tracabilitat}">
-        <div class="filter-bar">
-            <label for="lotId">Selecciona un lot:</label>
-            <select id="lotId" name="lotId" onchange="this.form.submit()">
-                <option value="">— Selecciona un lot —</option>
-                <option th:each="lot : ${lots}"
-                        th:value="${lot.id}"
-                        th:selected="${lot.id == lotIdSeleccionat}"
-                        th:text="${lot.idLot + ' · ' + lot.materiaPrimeraNom
-                                  + ' (' + lot.estat + ')'}">
-                </option>
-            </select>
-        </div>
-    </form>
-
-    <!-- Cas: cap lot seleccionat -->
-    <div class="placeholder-info" th:if="${lotIdSeleccionat == null}">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
-             stroke="#d1d5db" stroke-width="1.5">
-            <circle cx="11" cy="11" r="8"/>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    <!-- Botó tornar -->
+    <a href="/web/lots" class="btn-primary"
+       style="display:inline-flex; align-items:center; gap:6px;
+              margin-bottom:20px; width:fit-content;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"/>
         </svg>
-        <p>Selecciona un lot per veure la seva producció associada.</p>
+        Tornar als lots
+    </a>
+
+    <!-- Resum total -->
+    <div class="resum-card" th:if="${linies != null and !#lists.isEmpty(linies)}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        Total unitats lliurades:
+        <strong th:text="${#aggregates.sum(linies.![quantitat])}"></strong>
     </div>
 
-    <!-- Cas: lot seleccionat → mostrar resultats -->
-    <th:block th:if="${lotIdSeleccionat != null}">
+    <!-- Taula de línies -->
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Producte fabricat</th>
+                    <th>Quantitat</th>
+                    <th>Client</th>
+                    <th>Núm. albarà</th>
+                    <th>Data albarà</th>
+                </tr>
+            </thead>
+            <tbody>
 
-        <!-- Resum total -->
-        <div class="resum-card" th:if="${linies != null and !#lists.isEmpty(linies)}">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="2">
-                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-            </svg>
-            Total unitats lliurades:
-            <strong th:text="${#aggregates.sum(linies.![quantitat])}"></strong>
-        </div>
+                <!-- Cas: sense resultats -->
+                <tr th:if="${linies == null or #lists.isEmpty(linies)}">
+                    <td colspan="5">
+                        <div class="empty-state">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
+                                 stroke="#d1d5db" stroke-width="1.5">
+                                <circle cx="11" cy="11" r="8"/>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                            </svg>
+                            <p>No hi ha producció registrada per a aquest lot.</p>
+                        </div>
+                    </td>
+                </tr>
 
-        <!-- Taula de línies -->
-        <div class="card">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Producte fabricat</th>
-                        <th>Quantitat</th>
-                        <th>Client</th>
-                        <th>Núm. albarà</th>
-                        <th>Data albarà</th>
-                    </tr>
-                </thead>
-                <tbody>
+                <!-- Línies de traçabilitat -->
+                <tr th:each="linia : ${linies}">
+                    <td><strong th:text="${linia.producteNom}"></strong></td>
+                    <td>
+                        <span class="badge-quantitat"
+                              th:text="${linia.quantitat}"></span>
+                    </td>
+                    <td th:text="${linia.clientNom}"></td>
+                    <td>
+                        <span class="badge-albara"
+                              th:text="'#' + ${linia.numeroAlbara}"></span>
+                    </td>
+                    <td class="td-secondary"
+                        th:text="${#temporals.format(linia.dataAlbara,
+                                   'dd/MM/yyyy HH:mm')}"></td>
+                </tr>
 
-                    <!-- Cas: sense resultats -->
-                    <tr th:if="${linies == null or #lists.isEmpty(linies)}">
-                        <td colspan="5">
-                            <div class="empty-state">
-                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
-                                     stroke="#d1d5db" stroke-width="1.5">
-                                    <circle cx="11" cy="11" r="8"/>
-                                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                                </svg>
-                                <p>No hi ha producció registrada per a aquest lot.</p>
-                            </div>
-                        </td>
-                    </tr>
-
-                    <!-- Línies de traçabilitat -->
-                    <tr th:each="linia : ${linies}">
-                        <td><strong th:text="${linia.producteNom}"></strong></td>
-                        <td>
-                            <span class="badge-quantitat"
-                                  th:text="${linia.quantitat}"></span>
-                        </td>
-                        <td th:text="${linia.clientNom}"></td>
-                        <td>
-                            <span class="badge-albara"
-                                  th:text="'#' + ${linia.numeroAlbara}"></span>
-                        </td>
-                        <td class="td-secondary"
-                            th:text="${#temporals.format(linia.dataAlbara,
-                                       'dd/MM/yyyy HH:mm')}"></td>
-                    </tr>
-
-                </tbody>
-            </table>
-        </div>
-
-    </th:block>
+            </tbody>
+        </table>
+    </div>
 
 </main>
 
