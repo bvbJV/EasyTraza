@@ -3,12 +3,14 @@ package cat.copernic.easytraza.ip.ui.view
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack   // ← NOMÉS aquest
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import cat.copernic.easytraza.R
 import cat.copernic.easytraza.ip.ui.viewmodel.ConfiguracioViewModel
 
 /**
@@ -18,7 +20,7 @@ import cat.copernic.easytraza.ip.ui.viewmodel.ConfiguracioViewModel
  * @param viewModel ViewModel de configuració.
  * @param onBack callback per tornar a la pantalla anterior.
  */
-@OptIn(ExperimentalMaterial3Api::class)   // ← afegit
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConfiguracioScreen(
     viewModel: ConfiguracioViewModel,
@@ -30,12 +32,12 @@ fun ConfiguracioScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Configuració del servidor") },
+                title = { Text(stringResource(R.string.configuracio_servidor)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,  // ← canviat
-                            contentDescription = "Tornar"
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.tornar)
                         )
                     }
                 }
@@ -51,14 +53,14 @@ fun ConfiguracioScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Adreça IP del servidor",
+                text = stringResource(R.string.adreca_ip_servidor),
                 style = MaterialTheme.typography.titleMedium
             )
 
             OutlinedTextField(
                 value = ipInput,
                 onValueChange = viewModel::onIpChanged,
-                label = { Text("IP del servidor (ex: 192.168.1.100)") },
+                label = { Text(stringResource(R.string.ip_servidor_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -67,23 +69,22 @@ fun ConfiguracioScreen(
                 onClick = viewModel::saveIp,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Desar configuració")
+                Text(stringResource(R.string.desar_configuracio))
             }
-
-            // Dins el Column, després del Button "Desar configuració":
 
             Button(
                 onClick = viewModel::testConnection,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Provar connexió")
+                Text(stringResource(R.string.provar_connexio))
             }
 
             val connectionStatus by viewModel.connectionStatus.collectAsState()
             connectionStatus?.let { status ->
+                val statusStr = status.asString()
                 Text(
-                    text = status,
-                    color = if (status.startsWith("✓"))
+                    text = statusStr,
+                    color = if (statusStr.startsWith("✓"))
                         MaterialTheme.colorScheme.primary
                     else
                         MaterialTheme.colorScheme.error
@@ -92,7 +93,7 @@ fun ConfiguracioScreen(
 
             if (saved) {
                 Text(
-                    text = "✓ IP desada correctament",
+                    text = stringResource(R.string.ip_desada_correctament),
                     color = MaterialTheme.colorScheme.primary
                 )
             }

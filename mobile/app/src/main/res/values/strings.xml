@@ -1,3 +1,98 @@
 <resources>
     <string name="app_name">EasyTraza</string>
+
+    <!-- Navegación y Comunes -->
+    <string name="inici">Inicio</string>
+    <string name="iniciar_lot">Iniciar lote</string>
+    <string name="finalitzar_lot">Finalizar lote</string>
+    <string name="configuracio_servidor">Configuración del servidor</string>
+    <string name="tornar">Volver</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="desar">Guardar</string>
+    <string name="configuracio">Configuración</string>
+    <string name="tancar_sessio">Cerrar sesión</string>
+    <string name="reintentar">Reintentar</string>
+    <string name="acceptar">Aceptar</string>
+    <string name="error">Error</string>
+    <string name="esborrar">Borrar</string>
+    <string name="lots">Lotes</string>
+
+    <!-- HomeScreen Acciones -->
+    <string name="nou_albara">Nuevo albarán</string>
+    <string name="fotografiar_ocr">Fotografiar + OCR</string>
+    <string name="marcar_en_us">Marcar como \"En uso\"</string>
+    <string name="marcar_finalitzat">Marcar como \"Finalizado\"</string>
+
+    <!-- Identificación -->
+    <string name="qui_ets">¿Quién eres?</string>
+
+    <!-- Albara Proveïdor -->
+    <string name="nou_albara_proveidor">Nuevo albarán de proveedor</string>
+    <string name="permis_camera_requerit">Se requiere permiso de cámara para hacer la foto del albarán</string>
+    <string name="com_introduir_albara">¿Cómo quieres introducir el albarán?</string>
+    <string name="fer_foto">Hacer foto</string>
+    <string name="escanejar_ocr">Escanear con OCR</string>
+    <string name="entrada_manual">Entrada manual</string>
+    <string name="entrada_manual_subtext">Introducir los datos a mano</string>
+    <string name="afegir_linia">+ Añadir línea</string>
+    <string name="desar_albara">Guardar albarán</string>
+    <string name="nou_escaneig">Nuevo escaneo</string>
+    <string name="id_lot_label">ID Lote</string>
+    <string name="materia_primera_label">Materia prima</string>
+    <string name="quantitat_label">Cantidad</string>
+    <string name="unitats_label">Unidades</string>
+    <string name="proveidor_label">Proveedor</string>
+    <string name="data_caducitat_label">Fecha Caducidad</string>
+    <string name="data_recepcio_label">Fecha de recepción</string>
+    <string name="seleccionar_proveidor_error">Selecciona un proveedor</string>
+    <string name="seleccionar_mp_error">Selecciona una materia prima</string>
+    <string name="tornar_inici">Volver al inicio</string>
+    <string name="albara_desat_correctament">✓ Albarán #%1$d guardado correctamente</string>
+    <string name="entitats_no_existeixen">Las siguientes entidades no existen en el sistema</string>
+    <string name="admin_crear_entitats">Es necesario que un administrador las cree desde el panel web antes de continuar.</string>
+    <string name="proveidor_ocr_prefix">• Proveedor: %1$s</string>
+    <string name="mp_ocr_prefix">• Materia prima: %1$s</string>
+    <string name="seleccionar_data">Seleccionar fecha</string>
+
+    <!-- Configuración IP -->
+    <string name="adreca_ip_servidor">Dirección IP del servidor</string>
+    <string name="ip_servidor_label">IP del servidor (ej: 192.168.1.100)</string>
+    <string name="desar_configuracio">Guardar configuración</string>
+    <string name="provar_connexio">Probar conexión</string>
+    <string name="ip_desada_correctament">IP guardada correctamente</string>
+
+    <!-- Flujo de Lotes -->
+    <string name="detall_lot">Detalle del lote</string>
+    <string name="no_lots_oberts">No hay lotes abiertos para finalizar.</string>
+    <string name="no_lots_estoc">No hay lotes en stock disponibles.</string>
+    <string name="confirmar_inici">Confirmar inicio</string>
+    <string name="confirmar_finalitzacio">Confirmar finalización</string>
+    <string name="iniciar">Iniciar</string>
+    <string name="finalitzar">Finalizar</string>
+    <string name="lot_iniciat_correctament">Lote «%1$s» iniciado correctamente.</string>
+    <string name="lot_finalitzat_correctament">Lote «%1$s» finalizado correctamente.</string>
+    <string name="confirmar_finalitzar_text">Se finalizará el lote «%1$s». Esta acción no se puede deshacer. ¿Quieres continuar?</string>
+    <string name="confirmar_iniciar_text_simple">Se iniciará el lote «%1$s». ¿Quieres continuar?</string>
+    <string name="confirmar_iniciar_text_conflicte">Se iniciará el lote «%1$s» y se cerrará automáticamente el lote abierto «%2$s» de la misma materia prima.</string>
+    <string name="advertencia_lot_obert">⚠ Lote ABIERTO de la misma materia prima</string>
+    <string name="lot_conflicte_tancat_auto">El lote «%1$s» será cerrado automáticamente.</string>
+    <string name="cercar_placeholder">Buscar por código o materia prima…</string>
+    <string name="cap_lot_coincideix">Ningún lote coincide con «%1$s».</string>
+    <!-- Nous errors i textos per ViewModels -->
+    <string name="carregant">Cargando...</string>
+    <string name="carregant_cataleg">Cargando catálogo...</string>
+    <string name="error_carregant_cataleg">Error cargando el catálogo</string>
+    <string name="analitzant_foto">Analizando foto...</string>
+    <string name="error_desconegut">Error desconocido</string>
+    <string name="selecciona_proveidor_mp_desar">Selecciona el proveedor y todas las materias primas antes de guardar.</string>
+    <string name="desant_albara">Guardando albarán...</string>
+    <string name="error_en_desar">Error al guardar</string>
+    <string name="proveidor_desconegut">Proveedor desconocido</string>
+    <string name="error_carregant_treballadors">Error cargando los trabajadores</string>
+    <string name="provant">Probando...</string>
+    <string name="connexio_ok">✓ Conexión OK (%1$s)</string>
+    <string name="error_http">✗ Error HTTP %1$d</string>
+    <string name="no_sha_pogut_connectar">✗ No se ha podido conectar: %1$s</string>
+    <string name="error_iniciar_lot">Error al iniciar el lote</string>
+    <string name="error_finalitzar_lot">Error al finalizar el lote</string>
 </resources>

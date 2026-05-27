@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.ui.res.stringResource
 
 private val ColorGreen700 = Color(0xFF15803D)
 private val ColorGreen50  = Color(0xFFF0FDF4)
@@ -52,21 +53,21 @@ fun IniciarLotScreen(
                     selected = false,
                     onClick = onNavigateBack,
                     icon = { Icon(Icons.Default.Layers, contentDescription = null) },
-                    label = { Text("Inici") },
+                    label = { Text(stringResource(cat.copernic.easytraza.R.string.inici)) },
                     colors = NavigationBarItemDefaults.colors(indicatorColor = ColorGreen50)
                 )
                 NavigationBarItem(
                     selected = true,
                     onClick = {},
                     icon = { Icon(Icons.Default.PlayArrow, contentDescription = null) },
-                    label = { Text("Iniciar lot") },
+                    label = { Text(stringResource(cat.copernic.easytraza.R.string.iniciar_lot)) },
                     colors = NavigationBarItemDefaults.colors(indicatorColor = ColorGreen50)
                 )
                 NavigationBarItem(
                     selected = false,
                     onClick = onFinalitzarLot,
                     icon = { Icon(Icons.Default.CheckBox, contentDescription = null) },
-                    label = { Text("Finalitzar lot") },
+                    label = { Text(stringResource(cat.copernic.easytraza.R.string.finalitzar_lot)) },
                     colors = NavigationBarItemDefaults.colors(indicatorColor = ColorGreen50)
                 )
             }
@@ -77,7 +78,7 @@ fun IniciarLotScreen(
                 is LotUiState.Idle, LotUiState.Loading -> LoadingIndicator()
                 is LotUiState.Llistat -> LlistatLotsContent(
                     lots = s.lots,
-                    missatgeUit = "No hi ha lots en estoc disponibles.",
+                    missatgeUit = stringResource(cat.copernic.easytraza.R.string.no_lots_estoc),
                     colorBoto = ColorGreen700,
                     onSeleccionar = { vm.seleccionarPerIniciar(it) }
                 )
@@ -88,12 +89,12 @@ fun IniciarLotScreen(
                     onCancelar = { vm.carregarLotsEstoc() }
                 )
                 is LotUiState.LotActualitzat -> ResultatContent(
-                    missatge = "Lot «${s.lot.idLot}» iniciat correctament.",
+                    missatge = stringResource(cat.copernic.easytraza.R.string.lot_iniciat_correctament, s.lot.idLot),
                     color = ColorGreen700,
                     onTornar = onNavigateBack
                 )
                 is LotUiState.Error -> ErrorContent(
-                    missatge = s.missatge,
+                    missatge = s.missatge.asString(),
                     onReintentar = { vm.carregarLotsEstoc() }
                 )
                 else -> {}
@@ -106,7 +107,7 @@ fun IniciarLotScreen(
 @Composable
 private fun IniciarTopBar(onNavigateBack: () -> Unit) {
     TopAppBar(
-        title = { Text("Iniciar lot", color = Color.White) },
+        title = { Text(stringResource(cat.copernic.easytraza.R.string.iniciar_lot), color = Color.White) },
         navigationIcon = {
             IconButton(onClick = onNavigateBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Tornar", tint = Color.White)
@@ -128,12 +129,12 @@ private fun ConfirmacioIniciarContent(
     if (mostrarDialog) {
         AlertDialog(
             onDismissRequest = { mostrarDialog = false },
-            title = { Text("Confirmar inici") },
+            title = { Text(stringResource(cat.copernic.easytraza.R.string.confirmar_inici)) },
             text = {
                 val text = if (lotConflicte != null)
-                    "S'iniciarà el lot «${lot.idLot}» i es tancarà automàticament el lot obert «${lotConflicte.idLot}» de la mateixa matèria primera."
+                    stringResource(cat.copernic.easytraza.R.string.confirmar_iniciar_text_conflicte, lot.idLot, lotConflicte.idLot)
                 else
-                    "S'iniciarà el lot «${lot.idLot}». Vols continuar?"
+                    stringResource(cat.copernic.easytraza.R.string.confirmar_iniciar_text_simple, lot.idLot)
                 Text(text)
             },
             confirmButton = {
@@ -143,10 +144,10 @@ private fun ConfirmacioIniciarContent(
                         onConfirmar()
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = ColorGreen700)
-                ) { Text("Iniciar") }
+                ) { Text(stringResource(cat.copernic.easytraza.R.string.iniciar)) }
             },
             dismissButton = {
-                OutlinedButton(onClick = { mostrarDialog = false }) { Text("Cancel·lar") }
+                OutlinedButton(onClick = { mostrarDialog = false }) { Text(stringResource(cat.copernic.easytraza.R.string.cancelar)) }
             }
         )
     }
@@ -155,7 +156,7 @@ private fun ConfirmacioIniciarContent(
         modifier = Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Detall del lot", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(cat.copernic.easytraza.R.string.detall_lot), fontSize = 20.sp, fontWeight = FontWeight.Bold)
         LotDetallCard(lot = lot, color = ColorGreen700)
 
         if (lotConflicte != null) {
@@ -165,12 +166,12 @@ private fun ConfirmacioIniciarContent(
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     Text(
-                        "⚠ Lot OBERT de la mateixa matèria primera",
+                        stringResource(cat.copernic.easytraza.R.string.advertencia_lot_obert),
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFFB91C1C)
                     )
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text("Lot «${lotConflicte.idLot}» serà tancat automàticament.", fontSize = 13.sp)
+                    Text(stringResource(cat.copernic.easytraza.R.string.lot_conflicte_tancat_auto, lotConflicte.idLot), fontSize = 13.sp)
                 }
             }
         }
@@ -185,7 +186,7 @@ private fun ConfirmacioIniciarContent(
         ) {
             Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(28.dp))
             Spacer(modifier = Modifier.width(10.dp))
-            Text("Iniciar lot", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(cat.copernic.easytraza.R.string.iniciar_lot), fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
 
         OutlinedButton(
@@ -194,7 +195,7 @@ private fun ConfirmacioIniciarContent(
             shape = MaterialTheme.shapes.large,
             border = BorderStroke(2.dp, ColorGreen700)
         ) {
-            Text("Cancel·lar", fontSize = 16.sp, color = ColorGreen700, fontWeight = FontWeight.Medium)
+            Text(stringResource(cat.copernic.easytraza.R.string.cancelar), fontSize = 16.sp, color = ColorGreen700, fontWeight = FontWeight.Medium)
         }
     }
 }

@@ -1,5 +1,6 @@
 package cat.copernic.easytraza.identificacio.ui.viewmodel
 
+import cat.copernic.easytraza.core.UiText
 import cat.copernic.easytraza.identificacio.model.OperariResumDto
 
 /**
@@ -25,5 +26,5 @@ sealed class IdentificacioUiState {
      *
      * @param missatge descripció de l'error.
      */
-    data class Error(val missatge: String) : IdentificacioUiState()
+    data class Error(val missatge: UiText) : IdentificacioUiState()
 }

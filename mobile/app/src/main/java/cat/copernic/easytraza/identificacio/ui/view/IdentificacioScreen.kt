@@ -10,8 +10,8 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Login
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -20,30 +20,29 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cat.copernic.easytraza.R
 import cat.copernic.easytraza.core.ViewModelFactory
 import cat.copernic.easytraza.core.composables.LoadingIndicator
 import cat.copernic.easytraza.identificacio.model.OperariResumDto
 import cat.copernic.easytraza.identificacio.ui.viewmodel.IdentificacioUiState
 import cat.copernic.easytraza.identificacio.ui.viewmodel.IdentificacioViewModel
 import cat.copernic.easytraza.ip.data.repository.SettingsRepository
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 
 private val ColorAmber800 = Color(0xFF78350F)
 private val ColorAmber50  = Color(0xFFFFFBEB)
 private val ColorAmber200 = Color(0xFFFDE68A)
 
 /**
- * Pantalla d'identificació d'operari (RF29).
- * Mostra la llista d'operaris del sistema i permet seleccionar-ne un
- * per accedir a l'aplicació sense contrasenya.
- *
- * @param settingsRepository repositori per obtenir la IP del servidor.
- * @param onIdentificat callback amb l'operari seleccionat quan es prem "Entrar".
+ * Pantalla d'identificació d'operari internacionalitzada.
  */
 @Composable
 fun IdentificacioScreen(
@@ -61,13 +60,11 @@ fun IdentificacioScreen(
             .fillMaxSize()
             .background(ColorAmber800)
     ) {
-        // ── Capçalera amb logo + botó configuració ───────────────────────
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 48.dp, bottom = 24.dp)
         ) {
-            // Botó configuració dalt a la dreta
             IconButton(
                 onClick = onConfiguracio,
                 modifier = Modifier
@@ -76,12 +73,11 @@ fun IdentificacioScreen(
             ) {
                 Icon(
                     Icons.Default.Settings,
-                    contentDescription = "Configuració",
+                    contentDescription = stringResource(R.string.configuracio),
                     tint = Color.White
                 )
             }
 
-            // Logo centrat
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -90,32 +86,33 @@ fun IdentificacioScreen(
                     modifier = Modifier
                         .size(80.dp)
                         .clip(CircleShape)
+                        .border(2.dp, Color(0xFFE5E7EB), CircleShape)  // ← afegit
                         .background(Color.White),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = "ET",
-                        color = ColorAmber800,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 24.sp
+                    Image(
+                        painter = painterResource(id = R.drawable.logo_easytraza),
+                        contentDescription = stringResource(R.string.app_name),
+                        modifier = Modifier
+                            .fillMaxSize(),          // ← tret el padding(10.dp)
+                        contentScale = ContentScale.Crop  // ← Fit → Crop
                     )
                 }
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
-                    text = "EasyTraza",
+                    text = stringResource(R.string.app_name),
                     color = Color.White,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "Qui ets?",
+                    text = stringResource(R.string.qui_ets),
                     color = ColorAmber200,
                     fontSize = 14.sp
                 )
             }
         }
 
-        // ── Contingut central ─────────────────────────────────────────────
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -135,7 +132,7 @@ fun IdentificacioScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = estat.missatge,
+                            text = estat.missatge.asString(),
                             color = Color(0xFF991B1B),
                             textAlign = TextAlign.Center,
                             fontSize = 14.sp
@@ -145,7 +142,7 @@ fun IdentificacioScreen(
                             onClick = { vm.carregarOperaris() },
                             colors = ButtonDefaults.buttonColors(containerColor = ColorAmber800)
                         ) {
-                            Text("Reintentar")
+                            Text(stringResource(R.string.reintentar))
                         }
                     }
                 }
@@ -166,7 +163,6 @@ fun IdentificacioScreen(
                                 )
                             }
                         }
-
                     }
                 }
             }
@@ -209,7 +205,6 @@ private fun TarjetaOperari(
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Avatar amb inicials
             Box(
                 modifier = Modifier
                     .size(52.dp)

@@ -11,6 +11,7 @@ import cat.copernic.easytraza.lot.model.FinalitzarLotUseCase
 import cat.copernic.easytraza.lot.model.IniciarLotUseCase
 import cat.copernic.easytraza.lot.model.LotDto
 import cat.copernic.easytraza.lot.model.ObtenirLotsUseCase
+import cat.copernic.easytraza.core.UiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,7 +39,12 @@ class LotViewModel(settingsRepository: SettingsRepository) : ViewModel() {
             _estat.value = LotUiState.Loading
             obtenirLots("EN_ESTOC").fold(
                 onSuccess = { _estat.value = LotUiState.Llistat(it) },
-                onFailure = { _estat.value = LotUiState.Error(it.message ?: "Error desconegut") }
+                onFailure = {
+                    _estat.value = LotUiState.Error(
+                        it.message?.let { msg -> UiText.DynamicString(msg) }
+                            ?: UiText.StringResource(cat.copernic.easytraza.R.string.error_desconegut)
+                    )
+                }
             )
         }
     }
@@ -49,7 +55,12 @@ class LotViewModel(settingsRepository: SettingsRepository) : ViewModel() {
             _estat.value = LotUiState.Loading
             obtenirLots("OBERT").fold(
                 onSuccess = { _estat.value = LotUiState.Llistat(it) },
-                onFailure = { _estat.value = LotUiState.Error(it.message ?: "Error desconegut") }
+                onFailure = {
+                    _estat.value = LotUiState.Error(
+                        it.message?.let { msg -> UiText.DynamicString(msg) }
+                            ?: UiText.StringResource(cat.copernic.easytraza.R.string.error_desconegut)
+                    )
+                }
             )
         }
     }
@@ -78,7 +89,12 @@ class LotViewModel(settingsRepository: SettingsRepository) : ViewModel() {
             _estat.value = LotUiState.Loading
             iniciarLot(id).fold(
                 onSuccess = { _estat.value = LotUiState.LotActualitzat(it) },
-                onFailure = { _estat.value = LotUiState.Error(it.message ?: "Error en iniciar el lot") }
+                onFailure = {
+                    _estat.value = LotUiState.Error(
+                        it.message?.let { msg -> UiText.DynamicString(msg) }
+                            ?: UiText.StringResource(cat.copernic.easytraza.R.string.error_iniciar_lot)
+                    )
+                }
             )
         }
     }
@@ -89,7 +105,12 @@ class LotViewModel(settingsRepository: SettingsRepository) : ViewModel() {
             _estat.value = LotUiState.Loading
             finalitzarLot(id).fold(
                 onSuccess = { _estat.value = LotUiState.LotActualitzat(it) },
-                onFailure = { _estat.value = LotUiState.Error(it.message ?: "Error en finalitzar el lot") }
+                onFailure = {
+                    _estat.value = LotUiState.Error(
+                        it.message?.let { msg -> UiText.DynamicString(msg) }
+                            ?: UiText.StringResource(cat.copernic.easytraza.R.string.error_finalitzar_lot)
+                    )
+                }
             )
         }
     }

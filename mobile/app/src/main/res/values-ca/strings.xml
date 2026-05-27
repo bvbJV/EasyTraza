@@ -1,0 +1,98 @@
+<resources>
+    <string name="app_name">EasyTraza</string>
+
+    <!-- Navegació i Comuns -->
+    <string name="inici">Inici</string>
+    <string name="iniciar_lot">Iniciar lot</string>
+    <string name="finalitzar_lot">Finalitzar lot</string>
+    <string name="configuracio_servidor">Configuració del servidor</string>
+    <string name="tornar">Tornar</string>
+    <string name="cancelar">Cancel·lar</string>
+    <string name="desar">Desar</string>
+    <string name="configuracio">Configuració</string>
+    <string name="tancar_sessio">Tancar sessió</string>
+    <string name="reintentar">Reintentar</string>
+    <string name="acceptar">Acceptar</string>
+    <string name="error">Error</string>
+    <string name="esborrar">Esborrar</string>
+    <string name="lots">Lots</string>
+
+    <!-- HomeScreen Accions -->
+    <string name="nou_albara">Nou albarà</string>
+    <string name="fotografiar_ocr">Fotografiar + OCR</string>
+    <string name="marcar_en_us">Marcar com \"En ús\"</string>
+    <string name="marcar_finalitzat">Marcar com \"Finalitzat\"</string>
+
+    <!-- Identificació -->
+    <string name="qui_ets">Qui ets?</string>
+
+    <!-- Albara Proveïdor -->
+    <string name="nou_albara_proveidor">Nou albarà de proveïdor</string>
+    <string name="permis_camera_requerit">Cal permís de càmera per fer la foto de l\'albarà</string>
+    <string name="com_introduir_albara">Com vols introduir l\'albarà?</string>
+    <string name="fer_foto">Fer foto</string>
+    <string name="escanejar_ocr">Escanejar amb OCR</string>
+    <string name="entrada_manual">Entrada manual</string>
+    <string name="entrada_manual_subtext">Introduir les dades a mà</string>
+    <string name="afegir_linia">+ Afegir línia</string>
+    <string name="desar_albara">Desar albarà</string>
+    <string name="nou_escaneig">Nou escaneig</string>
+    <string name="id_lot_label">ID Lot</string>
+    <string name="materia_primera_label">Matèria primera</string>
+    <string name="quantitat_label">Quantitat</string>
+    <string name="unitats_label">Unitats</string>
+    <string name="proveidor_label">Proveïdor</string>
+    <string name="data_caducitat_label">Data Caducitat</string>
+    <string name="data_recepcio_label">Data de recepció</string>
+    <string name="seleccionar_proveidor_error">Selecciona un proveïdor</string>
+    <string name="seleccionar_mp_error">Selecciona una matèria primera</string>
+    <string name="tornar_inici">Tornar a l\'inici</string>
+    <string name="albara_desat_correctament">✓ Albarà #%1$d desat correctament</string>
+    <string name="entitats_no_existeixen">Les entitats següents no existeixen al sistema</string>
+    <string name="admin_crear_entitats">Cal que un administrador les creï des del panell web abans de continuar.</string>
+    <string name="proveidor_ocr_prefix">• Proveïdor: %1$s</string>
+    <string name="mp_ocr_prefix">• Matèria primera: %1$s</string>
+    <string name="seleccionar_data">Seleccionar data</string>
+
+    <!-- Configuració IP -->
+    <string name="adreca_ip_servidor">Adreça IP del servidor</string>
+    <string name="ip_servidor_label">IP del servidor (ex: 192.168.1.100)</string>
+    <string name="desar_configuracio">Desar configuració</string>
+    <string name="provar_connexio">Provar connexió</string>
+    <string name="ip_desada_correctament">✓ IP desada correctament</string>
+
+    <!-- Flux de Lots -->
+    <string name="detall_lot">Detall del lot</string>
+    <string name="no_lots_oberts">No hi ha lots oberts per finalitzar.</string>
+    <string name="no_lots_estoc">No hi ha lots en estoc disponibles.</string>
+    <string name="confirmar_inici">Confirmar inici</string>
+    <string name="confirmar_finalitzacio">Confirmar finalització</string>
+    <string name="iniciar">Iniciar</string>
+    <string name="finalitzar">Finalitzar</string>
+    <string name="lot_iniciat_correctament">Lot «%1$s» iniciat correctament.</string>
+    <string name="lot_finalitzat_correctament">Lot «%1$s» finalitzat correctament.</string>
+    <string name="confirmar_finalitzar_text">Es finalitzarà el lot «%1$s». Aquesta acció no es pot desfer. Vols continuar?</string>
+    <string name="confirmar_iniciar_text_simple">S\'iniciarà el lot «%1$s». Vols continuar?</string>
+    <string name="confirmar_iniciar_text_conflicte">S\'iniciarà el lot «%1$s» i es tancarà automàticament el lot obert «%2$s» de la mateixa matèria primera.</string>
+    <string name="advertencia_lot_obert">⚠ Lot OBERT de la mateixa matèria primera</string>
+    <string name="lot_conflicte_tancat_auto">Lot «%1$s» serà tancat automàticament.</string>
+    <string name="cercar_placeholder">Cercar per codi o matèria primera…</string>
+    <string name="cap_lot_coincideix">Cap lot coincideix amb «%1$s».</string>
+    <!-- Nous errors i textos per ViewModels -->
+    <string name="carregant">Carregant...</string>
+    <string name="carregant_cataleg">Carregant catàleg...</string>
+    <string name="error_carregant_cataleg">Error carregant el catàleg</string>
+    <string name="analitzant_foto">Analitzant foto...</string>
+    <string name="error_desconegut">Error desconegut</string>
+    <string name="selecciona_proveidor_mp_desar">Selecciona el proveïdor i totes les matèries primeres abans de desar.</string>
+    <string name="desant_albara">Desant albarà...</string>
+    <string name="error_en_desar">Error en desar</string>
+    <string name="proveidor_desconegut">Proveïdor desconegut</string>
+    <string name="error_carregant_treballadors">Error carregant els treballadors</string>
+    <string name="provant">Provant...</string>
+    <string name="connexio_ok">✓ Connexió OK (%1$s)</string>
+    <string name="error_http">✗ Error HTTP %1$d</string>
+    <string name="no_sha_pogut_connectar">✗ No s\'ha pogut connectar: %1$s</string>
+    <string name="error_iniciar_lot">Error en iniciar el lot</string>
+    <string name="error_finalitzar_lot">Error en finalitzar el lot</string>
+</resources>

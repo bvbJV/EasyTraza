@@ -97,7 +97,7 @@ fun AlbaraProveidorScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Nou albarà de proveïdor") },
+                title = { Text(androidx.compose.ui.res.stringResource(cat.copernic.easytraza.R.string.nou_albara_proveidor)) },
                 navigationIcon = {
                     IconButton(onClick = { viewModel.resetState(); onNavigateBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Tornar", tint = Color.White)
@@ -126,7 +126,7 @@ fun AlbaraProveidorScreen(
                     },
                     onEntradaManual = viewModel::iniciarEntradaManual
                 )
-                is AlbaraProveidorUiState.Loading -> LoadingIndicator(missatge = state.missatge)
+                is AlbaraProveidorUiState.Loading -> LoadingIndicator(missatge = state.missatge.asString())
                 is AlbaraProveidorUiState.Editing -> ContingutEditing(
                     formulari = state.formulari,
                     proveidors = proveidors,
@@ -145,7 +145,7 @@ fun AlbaraProveidorScreen(
                     onTornar = { viewModel.resetState(); onNavigateBack() }
                 )
                 is AlbaraProveidorUiState.Error -> ContingutError(
-                    missatge = state.missatge,
+                    missatge = state.missatge.asString(),
                     onRetry = viewModel::resetState
                 )
             }
@@ -280,7 +280,7 @@ private fun ContingutEditing(
 
         item {
             OutlinedButton(onClick = onAfegirLinia, modifier = Modifier.fillMaxWidth()) {
-                Text("+ Afegir línia")
+                Text(androidx.compose.ui.res.stringResource(cat.copernic.easytraza.R.string.afegir_linia))
             }
         }
 
@@ -291,7 +291,7 @@ private fun ContingutEditing(
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = ColorAmber800)
             ) {
-                Text("Desar albarà")
+                Text(androidx.compose.ui.res.stringResource(cat.copernic.easytraza.R.string.desar_albara))
             }
         }
 
@@ -335,7 +335,7 @@ private fun TarjetaLiniaEditable(
             OutlinedTextField(
                 value = linia.idLot,
                 onValueChange = onIdLotCanviat,
-                label = { Text("ID Lot") },
+                label = { Text(androidx.compose.ui.res.stringResource(cat.copernic.easytraza.R.string.id_lot_label)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
@@ -356,7 +356,7 @@ private fun TarjetaLiniaEditable(
                 OutlinedTextField(
                     value = linia.quantitat,
                     onValueChange = onQuantitatCanviada,
-                    label = { Text("Quantitat") },
+                    label = { Text(androidx.compose.ui.res.stringResource(cat.copernic.easytraza.R.string.quantitat_label)) },
                     modifier = Modifier.weight(2f),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
@@ -364,7 +364,7 @@ private fun TarjetaLiniaEditable(
                 OutlinedTextField(
                     value = linia.unitats,
                     onValueChange = onUnitsCanviades,
-                    label = { Text("Unitats") },
+                    label = { Text(androidx.compose.ui.res.stringResource(cat.copernic.easytraza.R.string.unitats_label)) },
                     modifier = Modifier.weight(1f),
                     singleLine = true
                 )
@@ -513,7 +513,7 @@ private fun ContingutDesat(albaraId: Long, onTornar: () -> Unit) {
             onClick = onTornar,
             modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.buttonColors(containerColor = ColorAmber800)
-        ) { Text("Tornar a l'inici") }
+        ) { Text(androidx.compose.ui.res.stringResource(cat.copernic.easytraza.R.string.tornar_inici)) }
     }
 }
 
@@ -530,7 +530,7 @@ private fun ContingutError(missatge: String, onRetry: () -> Unit) {
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(bottom = 24.dp)
         )
-        Button(onClick = onRetry) { Text("Tornar a intentar") }
+        Button(onClick = onRetry) { Text(androidx.compose.ui.res.stringResource(cat.copernic.easytraza.R.string.reintentar)) }
     }
 }
 
@@ -617,7 +617,7 @@ private fun SelectorData(
         value = dataActual,
         onValueChange = {},
         readOnly = true,
-        label = { Text("Data de recepció") },
+        label = { Text(androidx.compose.ui.res.stringResource(cat.copernic.easytraza.R.string.data_recepcio_label)) },
         trailingIcon = {
             IconButton(onClick = { mostrarPicker = true }) {
                 Icon(
@@ -645,10 +645,10 @@ private fun SelectorData(
                         onDataSeleccionada(format.format(calendar.time))
                     }
                     mostrarPicker = false
-                }) { Text("Acceptar") }
+                }) { Text(androidx.compose.ui.res.stringResource(cat.copernic.easytraza.R.string.acceptar)) }
             },
             dismissButton = {
-                TextButton(onClick = { mostrarPicker = false }) { Text("Cancel·lar") }
+                TextButton(onClick = { mostrarPicker = false }) { Text(androidx.compose.ui.res.stringResource(cat.copernic.easytraza.R.string.cancelar)) }
             }
         ) {
             DatePicker(state = pickerState)

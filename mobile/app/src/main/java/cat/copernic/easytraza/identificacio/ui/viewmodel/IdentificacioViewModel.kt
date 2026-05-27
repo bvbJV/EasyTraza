@@ -7,6 +7,7 @@ import cat.copernic.easytraza.identificacio.data.repository.IdentificacioReposit
 import cat.copernic.easytraza.identificacio.model.ObtenirOperarisUseCase
 import cat.copernic.easytraza.identificacio.model.OperariResumDto
 import cat.copernic.easytraza.core.network.RetrofitClient
+import cat.copernic.easytraza.core.UiText
 import cat.copernic.easytraza.ip.data.repository.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -46,7 +47,8 @@ class IdentificacioViewModel(
             obtenirOperarisUseCase().fold(
                 onSuccess = { _uiState.value = IdentificacioUiState.Carregat(it) },
                 onFailure = { _uiState.value = IdentificacioUiState.Error(
-                    it.message ?: "Error carregant els treballadors"
+                    it.message?.let { msg -> UiText.DynamicString(msg) }
+                        ?: UiText.StringResource(cat.copernic.easytraza.R.string.error_carregant_treballadors)
                 )}
             )
         }

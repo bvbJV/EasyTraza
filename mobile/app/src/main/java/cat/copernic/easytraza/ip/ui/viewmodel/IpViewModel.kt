@@ -6,6 +6,7 @@ import cat.copernic.easytraza.ip.data.repository.SettingsRepository
 import cat.copernic.easytraza.core.network.NetworkConstants
 import cat.copernic.easytraza.core.network.PingApiService
 import cat.copernic.easytraza.core.network.RetrofitClient
+import cat.copernic.easytraza.core.UiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,8 +27,8 @@ class ConfiguracioViewModel(
     private val _saved = MutableStateFlow(false)
     val saved: StateFlow<Boolean> = _saved.asStateFlow()
 
-    private val _connectionStatus = MutableStateFlow<String?>(null)
-    val connectionStatus: StateFlow<String?> = _connectionStatus.asStateFlow()
+    private val _connectionStatus = MutableStateFlow<UiText?>(null)
+    val connectionStatus: StateFlow<UiText?> = _connectionStatus.asStateFlow()
 
 
     init {
@@ -57,18 +58,18 @@ class ConfiguracioViewModel(
 
     fun testConnection() {
         viewModelScope.launch {
-            _connectionStatus.value = "Provant..."
+            _connectionStatus.value = UiText.StringResource(cat.copernic.easytraza.R.string.provant)
             try {
                 val retrofit = RetrofitClient.getInstance(settingsRepository)
                 val api = retrofit.create(PingApiService::class.java)
                 val response = api.ping()
                 _connectionStatus.value = if (response.isSuccessful) {
-                    "✓ Connexió OK (${response.body()?.get("app")})"
+                    UiText.StringResource(cat.copernic.easytraza.R.string.connexio_ok, response.body()?.get("app") ?: "")
                 } else {
-                    "✗ Error HTTP ${response.code()}"
+                    UiText.StringResource(cat.copernic.easytraza.R.string.error_http, response.code())
                 }
             } catch (e: Exception) {
-                _connectionStatus.value = "✗ No s'ha pogut connectar: ${e.message}"
+                _connectionStatus.value = UiText.StringResource(cat.copernic.easytraza.R.string.no_sha_pogut_connectar, e.message ?: "")
             }
         }
     }

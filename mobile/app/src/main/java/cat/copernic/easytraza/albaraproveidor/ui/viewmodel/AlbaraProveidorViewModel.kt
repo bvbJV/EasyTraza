@@ -10,6 +10,7 @@ import cat.copernic.easytraza.albaraproveidor.model.LiniaDesarRequestDto
 import cat.copernic.easytraza.albaraproveidor.model.OcrRespostaDto
 import cat.copernic.easytraza.albaraproveidor.model.ProcessarOcrUseCase
 import cat.copernic.easytraza.core.network.RetrofitClient
+import cat.copernic.easytraza.core.UiText
 import cat.copernic.easytraza.ip.data.repository.SettingsRepository
 import cat.copernic.easytraza.model.MaterialPrimeraResumDto
 import cat.copernic.easytraza.model.ProviderResumDto
@@ -41,7 +42,7 @@ class AlbaraProveidorViewModel(
     private val desarAlbaraUseCase by lazy { DesarAlbaraUseCase(repositori) }
 
     private val _uiState = MutableStateFlow<AlbaraProveidorUiState>(
-        AlbaraProveidorUiState.Loading("Carregant catàleg...")
+        AlbaraProveidorUiState.Loading(UiText.StringResource(cat.copernic.easytraza.R.string.carregant_cataleg))
     )
     val uiState: StateFlow<AlbaraProveidorUiState> = _uiState.asStateFlow()
 
@@ -66,15 +67,16 @@ class AlbaraProveidorViewModel(
      */
     private fun carregarCataleg() {
         viewModelScope.launch {
-            _uiState.value = AlbaraProveidorUiState.Loading("Carregant catàleg...")
+            _uiState.value = AlbaraProveidorUiState.Loading(UiText.StringResource(cat.copernic.easytraza.R.string.carregant_cataleg))
             val resProveidors = repositori.obtenirProveidors()
             val resMp = repositori.obtenirMateriesPrimeres()
 
             if (resProveidors.isFailure || resMp.isFailure) {
                 val msg = resProveidors.exceptionOrNull()?.message
                     ?: resMp.exceptionOrNull()?.message
-                    ?: "Error carregant el catàleg"
-                _uiState.value = AlbaraProveidorUiState.Error(msg)
+                _uiState.value = AlbaraProveidorUiState.Error(
+                    msg?.let { UiText.DynamicString(it) } ?: UiText.StringResource(cat.copernic.easytraza.R.string.error_carregant_cataleg)
+                )
                 return@launch
             }
 
@@ -93,10 +95,15 @@ class AlbaraProveidorViewModel(
      */
     fun processarOcr(imatge: MultipartBody.Part) {
         viewModelScope.launch {
-            _uiState.value = AlbaraProveidorUiState.Loading("Analitzant foto...")
+            _uiState.value = AlbaraProveidorUiState.Loading(UiText.StringResource(cat.copernic.easytraza.R.string.analitzant_foto))
             processarOcrUseCase(imatge).fold(
                 onSuccess = { _uiState.value = AlbaraProveidorUiState.Editing(it.aFormulari()) },
-                onFailure = { _uiState.value = AlbaraProveidorUiState.Error(it.message ?: "Error desconegut") }
+                onFailure = {
+                    _uiState.value = AlbaraProveidorUiState.Error(
+                        it.message?.let { msg -> UiText.DynamicString(msg) }
+                            ?: UiText.StringResource(cat.copernic.easytraza.R.string.error_desconegut)
+                    )
+                }
             )
         }
     }
@@ -179,16 +186,21 @@ class AlbaraProveidorViewModel(
 
         val request = formulari.aRequest() ?: run {
             _uiState.value = AlbaraProveidorUiState.Error(
-                "Selecciona el proveïdor i totes les matèries primeres abans de desar."
+                UiText.StringResource(cat.copernic.easytraza.R.string.selecciona_proveidor_mp_desar)
             )
             return
         }
 
         viewModelScope.launch {
-            _uiState.value = AlbaraProveidorUiState.Loading("Desant albarà...")
+            _uiState.value = AlbaraProveidorUiState.Loading(UiText.StringResource(cat.copernic.easytraza.R.string.desant_albara))
             desarAlbaraUseCase(request).fold(
                 onSuccess = { _uiState.value = AlbaraProveidorUiState.Desat(it.id) },
-                onFailure = { _uiState.value = AlbaraProveidorUiState.Error(it.message ?: "Error en desar") }
+                onFailure = {
+                    _uiState.value = AlbaraProveidorUiState.Error(
+                        it.message?.let { msg -> UiText.DynamicString(msg) }
+                            ?: UiText.StringResource(cat.copernic.easytraza.R.string.error_en_desar)
+                    )
+                }
             )
         }
     }

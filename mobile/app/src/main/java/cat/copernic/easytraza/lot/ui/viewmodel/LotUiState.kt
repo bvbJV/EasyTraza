@@ -1,5 +1,6 @@
 package cat.copernic.easytraza.lot.ui.viewmodel
 
+import cat.copernic.easytraza.core.UiText
 import cat.copernic.easytraza.lot.model.LotDto
 
 /** Estats possibles de la pantalla de gestió de lots. */
@@ -12,5 +13,5 @@ sealed class LotUiState {
     data class ConfirmacioIniciar(val lot: LotDto, val lotConflicte: LotDto?) : LotUiState()
     data class ConfirmacioFinalitzar(val lot: LotDto) : LotUiState()
     data class LotActualitzat(val lot: LotDto) : LotUiState()
-    data class Error(val missatge: String) : LotUiState()
+    data class Error(val missatge: UiText) : LotUiState()
 }

@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.ui.res.stringResource
 
 
 private val ColorAmber800 = Color(0xFF78350F)
@@ -53,21 +54,21 @@ fun FinalitzarLotScreen(
                     selected = false,
                     onClick = onNavigateBack,
                     icon = { Icon(Icons.Default.Layers, contentDescription = null) },
-                    label = { Text("Inici") },
+                    label = { Text(stringResource(cat.copernic.easytraza.R.string.inici)) },
                     colors = NavigationBarItemDefaults.colors(indicatorColor = ColorAmber50)
                 )
                 NavigationBarItem(
                     selected = false,
                     onClick = onIniciarLot,
                     icon = { Icon(Icons.Default.PlayArrow, contentDescription = null) },
-                    label = { Text("Iniciar lot") },
+                    label = { Text(stringResource(cat.copernic.easytraza.R.string.iniciar_lot)) },
                     colors = NavigationBarItemDefaults.colors(indicatorColor = ColorAmber50)
                 )
                 NavigationBarItem(
                     selected = true,
                     onClick = {},
                     icon = { Icon(Icons.Default.CheckBox, contentDescription = null) },
-                    label = { Text("Finalitzar lot") },
+                    label = { Text(stringResource(cat.copernic.easytraza.R.string.finalitzar_lot)) },
                     colors = NavigationBarItemDefaults.colors(indicatorColor = ColorAmber50)
                 )
             }
@@ -78,7 +79,7 @@ fun FinalitzarLotScreen(
                 is LotUiState.Idle, LotUiState.Loading -> LoadingIndicator()
                 is LotUiState.Llistat -> LlistatLotsContent(
                     lots = s.lots,
-                    missatgeUit = "No hi ha lots oberts per finalitzar.",
+                    missatgeUit = stringResource(cat.copernic.easytraza.R.string.no_lots_oberts),
                     colorBoto = ColorAmber800,
                     onSeleccionar = { vm.seleccionarPerFinalitzar(it) }
                 )
@@ -88,12 +89,12 @@ fun FinalitzarLotScreen(
                     onCancelar = { vm.carregarLotsObert() }
                 )
                 is LotUiState.LotActualitzat -> ResultatContent(
-                    missatge = "Lot «${s.lot.idLot}» finalitzat correctament.",
+                    missatge = stringResource(cat.copernic.easytraza.R.string.lot_finalitzat_correctament, s.lot.idLot),
                     color = ColorAmber800,
                     onTornar = onNavigateBack
                 )
                 is LotUiState.Error -> ErrorContent(
-                    missatge = s.missatge,
+                    missatge = s.missatge.asString(),
                     onReintentar = { vm.carregarLotsObert() }
                 )
                 else -> {}
@@ -106,7 +107,7 @@ fun FinalitzarLotScreen(
 @Composable
 private fun FinalitzarTopBar(onNavigateBack: () -> Unit) {
     TopAppBar(
-        title = { Text("Finalitzar lot", color = Color.White) },
+        title = { Text(stringResource(cat.copernic.easytraza.R.string.finalitzar_lot), color = Color.White) },
         navigationIcon = {
             IconButton(onClick = onNavigateBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Tornar", tint = Color.White)
@@ -127,8 +128,8 @@ private fun ConfirmacioFinalitzarContent(
     if (mostrarDialog) {
         AlertDialog(
             onDismissRequest = { mostrarDialog = false },
-            title = { Text("Confirmar finalització") },
-            text = { Text("Es finalitzarà el lot «${lot.idLot}». Aquesta acció no es pot desfer. Vols continuar?") },
+            title = { Text(stringResource(cat.copernic.easytraza.R.string.confirmar_finalitzacio)) },
+            text = { Text(stringResource(cat.copernic.easytraza.R.string.confirmar_finalitzar_text, lot.idLot)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -136,10 +137,10 @@ private fun ConfirmacioFinalitzarContent(
                         onConfirmar()
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = ColorAmber800)
-                ) { Text("Finalitzar") }
+                ) { Text(stringResource(cat.copernic.easytraza.R.string.finalitzar)) }
             },
             dismissButton = {
-                OutlinedButton(onClick = { mostrarDialog = false }) { Text("Cancel·lar") }
+                OutlinedButton(onClick = { mostrarDialog = false }) { Text(stringResource(cat.copernic.easytraza.R.string.cancelar)) }
             }
         )
     }
@@ -148,7 +149,7 @@ private fun ConfirmacioFinalitzarContent(
         modifier = Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Detall del lot", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(cat.copernic.easytraza.R.string.detall_lot), fontSize = 20.sp, fontWeight = FontWeight.Bold)
         LotDetallCard(lot = lot, color = ColorAmber800)
 
         Spacer(modifier = Modifier.weight(1f))
@@ -161,7 +162,7 @@ private fun ConfirmacioFinalitzarContent(
         ) {
             Icon(Icons.Default.CheckBox, contentDescription = null, modifier = Modifier.size(28.dp))
             Spacer(modifier = Modifier.width(10.dp))
-            Text("Finalitzar lot", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(cat.copernic.easytraza.R.string.finalitzar_lot), fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
 
         OutlinedButton(
@@ -170,7 +171,7 @@ private fun ConfirmacioFinalitzarContent(
             shape = MaterialTheme.shapes.large,
             border = BorderStroke(2.dp, ColorAmber800)
         ) {
-            Text("Cancel·lar", fontSize = 16.sp, color = ColorAmber800, fontWeight = FontWeight.Medium)
+            Text(stringResource(cat.copernic.easytraza.R.string.cancelar), fontSize = 16.sp, color = ColorAmber800, fontWeight = FontWeight.Medium)
         }
     }
 }

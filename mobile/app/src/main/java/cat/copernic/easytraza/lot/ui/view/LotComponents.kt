@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 
 /** Llista de lots clicables. Mostra un missatge si la llista és buida. */
 @Composable
@@ -46,7 +47,7 @@ fun LlistatLotsContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
-            placeholder = { Text("Cercar per codi o matèria primera…") },
+            placeholder = { Text(stringResource(cat.copernic.easytraza.R.string.cercar_placeholder)) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             trailingIcon = {
                 if (filtre.isNotEmpty()) {
@@ -62,7 +63,7 @@ fun LlistatLotsContent(
         if (lotsFiltrats.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(
-                    if (filtre.isBlank()) missatgeUit else "Cap lot coincideix amb «$filtre».",
+                    if (filtre.isBlank()) missatgeUit else stringResource(cat.copernic.easytraza.R.string.cap_lot_coincideix, filtre),
                     color = Color.Gray
                 )
             }
@@ -145,7 +146,7 @@ fun ResultatContent(missatge: String, color: Color, onTornar: () -> Unit) {
         Button(
             onClick = onTornar,
             colors = ButtonDefaults.buttonColors(containerColor = color)
-        ) { Text("Tornar") }
+        ) { Text(stringResource(cat.copernic.easytraza.R.string.tornar)) }
     }
 }
 
@@ -157,11 +158,11 @@ fun ErrorContent(missatge: String, onReintentar: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Error", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.Red)
+        Text(stringResource(cat.copernic.easytraza.R.string.error), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.Red)
         Spacer(modifier = Modifier.height(8.dp))
         Text(missatge, fontSize = 14.sp, color = Color.Gray)
         Spacer(modifier = Modifier.height(24.dp))
-        OutlinedButton(onClick = onReintentar) { Text("Reintentar") }
+        OutlinedButton(onClick = onReintentar) { Text(stringResource(cat.copernic.easytraza.R.string.reintentar)) }
     }
 }
 

@@ -14,16 +14,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import android.content.res.Configuration
-import androidx.compose.ui.tooling.preview.Preview
+import cat.copernic.easytraza.R
 
 private val ColorAmber800 = Color(0xFF78350F)
 private val ColorAmber50 = Color(0xFFFFFBEB)
 
 /**
- * Pantalla principal de l'aplicació.
+ * Pantalla principal de l'aplicació internacionalitzada.
  *
  * @param onNouAlbara callback quan es prem "Nou albarà".
  * @param onIniciarLot callback quan es prem "Iniciar lot".
@@ -33,8 +33,8 @@ private val ColorAmber50 = Color(0xFFFFFBEB)
  */
 @Composable
 fun HomeScreen(
-    nomUsuari: String,       // AFEGIR
-    rolUsuari: String,       // AFEGIR
+    nomUsuari: String,
+    rolUsuari: String,
     onNouAlbara: () -> Unit,
     onIniciarLot: () -> Unit,
     onFinalitzarLot: () -> Unit,
@@ -48,7 +48,7 @@ fun HomeScreen(
         topBar = {
             HomeTopBar(
                 nomUsuari = nomUsuari,
-                rolUsuari = rolUsuari,     // TODO: substituir per dades reals de sessió
+                rolUsuari = rolUsuari,
                 onConfiguracio = onConfiguracio,
                 onLogout = onLogout
             )
@@ -70,8 +70,8 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             BotoAccioPrincipal(
-                text = "Nou albarà",
-                subtext = "Fotografiar + OCR",
+                text = stringResource(R.string.nou_albara),
+                subtext = stringResource(R.string.fotografiar_ocr),
                 icon = Icons.Default.CameraAlt,
                 color = Color(0xFF1D4ED8),
                 subtextColor = Color(0xFF93C5FD),
@@ -79,8 +79,8 @@ fun HomeScreen(
                 onClick = onNouAlbara
             )
             BotoAccioPrincipal(
-                text = "Iniciar lot",
-                subtext = "Marcar com \"En ús\"",
+                text = stringResource(R.string.iniciar_lot),
+                subtext = stringResource(R.string.marcar_en_us),
                 icon = Icons.Default.PlayArrow,
                 color = Color(0xFF16A34A),
                 subtextColor = Color(0xFF86EFAC),
@@ -88,8 +88,8 @@ fun HomeScreen(
                 onClick = onIniciarLot
             )
             BotoAccioPrincipal(
-                text = "Finalitzar lot",
-                subtext = "Marcar com \"Finalitzat\"",
+                text = stringResource(R.string.finalitzar_lot),
+                subtext = stringResource(R.string.marcar_finalitzat),
                 icon = Icons.Default.CheckBox,
                 color = ColorAmber800,
                 subtextColor = Color(0xFFFCD34D),
@@ -134,10 +134,10 @@ private fun HomeTopBar(
         },
         actions = {
             IconButton(onClick = onConfiguracio) {
-                Icon(Icons.Default.Settings, contentDescription = "Configuració", tint = Color.White)
+                Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.configuracio), tint = Color.White)
             }
             IconButton(onClick = onLogout) {
-                Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Tancar sessió", tint = Color.White)
+                Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = stringResource(R.string.tancar_sessio), tint = Color.White)
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(containerColor = ColorAmber800)
@@ -148,15 +148,15 @@ private fun HomeTopBar(
 private fun HomeBottomBar(
     selectedTab: Int,
     onTabSelected: (Int) -> Unit,
-    onIniciarLot: () -> Unit,      // AFEGIR
-    onFinalitzarLot: () -> Unit    // AFEGIR
+    onIniciarLot: () -> Unit,
+    onFinalitzarLot: () -> Unit
 ) {
     NavigationBar(containerColor = Color.White) {
         NavigationBarItem(
             selected = selectedTab == 0,
             onClick = { onTabSelected(0) },
             icon = { Icon(Icons.Default.Layers, contentDescription = null) },
-            label = { Text("Inici") },
+            label = { Text(stringResource(R.string.inici)) },
             colors = NavigationBarItemDefaults.colors(indicatorColor = ColorAmber50)
         )
         NavigationBarItem(
@@ -166,7 +166,7 @@ private fun HomeBottomBar(
                 onIniciarLot()
             },
             icon = { Icon(Icons.Default.PlayArrow, contentDescription = null) },
-            label = { Text("Iniciar lot") },
+            label = { Text(stringResource(R.string.iniciar_lot)) },
             colors = NavigationBarItemDefaults.colors(indicatorColor = ColorAmber50)
         )
         NavigationBarItem(
@@ -176,7 +176,7 @@ private fun HomeBottomBar(
                 onFinalitzarLot()
             },
             icon = { Icon(Icons.Default.CheckBox, contentDescription = null) },
-            label = { Text("Finalitzar lot") },
+            label = { Text(stringResource(R.string.finalitzar_lot)) },
             colors = NavigationBarItemDefaults.colors(indicatorColor = ColorAmber50)
         )
     }
