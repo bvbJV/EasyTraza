@@ -382,7 +382,6 @@ image:imatges/BFP5S5.png[Board final Sprint 5, width=600]
 == Documentació Tècnica
 
 [#user-content-justificacio-decisions]
-[#justificacio-decisions]
 === Justificació de decisions de disseny i implementació
 
 He decidit bloquejar directament les accions d'eliminar o modificar segons el cas, informant l'usuari quan hi ha dependències que ho impedeixen. Això és més intuïtiu per a l'usuari i més eficient.
