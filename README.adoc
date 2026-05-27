@@ -1,0 +1,23 @@
+= EasyTraza
+
+== Vídeo del projecte
+
+link:https://drive.google.com/file/d/1wTauqdJiuz6XXIJZzRcUKlIFzD4fbgGe/view?usp=drive_link[EasyTraza]
+
+== Descripció
+
+EasyTraza és una aplicació desenvolupada a mida per a la panificadora artesana *Saint Honoré* de Terrassa, que subministra productes a forns de pa i pastisseries de la zona.
+
+L'objectiu principal és digitalitzar el control de traçabilitat de les matèries primeres: poder saber, en qualsevol moment, de quin lot prové cada ingredient i a quins clients ha arribat el producte final fabricat amb aquell lot. Això és especialment important per a la seguretat alimentària, ja que en cas de detectar un problema amb un lot concret, es pot identificar ràpidament quins productes i clients es podrien veure afectats.
+
+L'aplicació té dues parts: un panell web per a l'administrador, des d'on es gestionen totes les dades del negoci, i una app mòbil per als operaris del forn, des d'on poden recepcionar albarans de proveïdor, gestionar lots i registrar els lliuraments als clients.
+
+== Funcionalitats principals
+
+* Traçabilitat per lot: consulta de tots els productes fabricats i lliurats associats a un lot concret.
+* Recepció d'albarans de proveïdor amb entrada manual o per OCR.
+* Control de lots: inici, finalització i seguiment de l'estat (en estoc, obert o acabat).
+* Gestió de proveïdors, clients, usuaris, matèries primeres i productes.
+* Creació i gestió d'albarans de client amb línies de producció.
+* Llistat de lots amb filtres per identificador, estat, matèria primera i data.
+* Gràfic mensual de productes venuts per dia.
