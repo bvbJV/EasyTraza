@@ -1,0 +1,965 @@
+= EasyTraza - Traçabilitat Saint Honore
+:doctype: book
+:notitle:
+:toc: macro
+:toc-title: Índex de continguts
+:toclevels: 3
+:sectnums:
+:sectnumlevels: 3
+:icons: font
+:source-highlighter: highlight.js
+:imagesdir: ./Imatges
+:lang: ca
+:encoding: UTF-8
+
+// ─────────────────────────────────────────────
+//  PORTADA
+// ─────────────────────────────────────────────
+
+++++
+<br><br><br>
+++++
+
+image::SaintHonoreLogotip.jpg[Logotip Saint Honoré, align="center", width=200]
+
+++++
+<br><br><br>
+++++
+
+[cols="1,3", frame=none, grid=none]
+|===
+| *Alumne:* | Bachir el Harrak
+| *Curs:* | 2n DAM Matí — 2025/2026
+| *Institut:* | Institut Nicolau Copèrnic
+| *Equip docent:* | Esther Sánchez, Manel Orós, Eduard Santamaria
+|===
+
+<<<
+++++
+<br><br><br>
+++++
+
+// ─────────────────────────────────────────────
+//  ÍNDEX
+// ─────────────────────────────────────────────
+
+toc::[]
+
+<<<
+++++
+<br><br><br>
+++++
+
+// ─────────────────────────────────────────────
+//  INTRODUCCIÓ
+// ─────────────────────────────────────────────
+
+[id="user-content-introduccio"]
+== Introducció
+
+=== Context del projecte
+
+Saint Honoré és una panificadora artesana amb dos obradors: un a Terrassa (amb uns 5 treballadors) i un altre a Matadepera (amb uns 8 treballadors). L'empresa distribueix els seus productes a forns de pa i altres clients de la zona, i opera de forma artesana, amb uns processos de qualitat molt cuidats.
+
+El problema principal que té la panificadora és que tota la gestió de matèries primeres, lots, albarans i lliuraments als clients es fa en paper. Això implica que quan sorgeix un problema sanitari amb algun ingredient o lot, trobar ràpidament quins productes se n'han vist afectats i quins clients els han rebut és molt lent i costós.
+
+A petició de Rafa Morante, responsable de producció de Saint Honoré, s'ha encarregat al cicle formatiu DAM de l'Institut Nicolau Copèrnic el disseny i desenvolupament d'un sistema digital de traçabilitat: **EasyTraza**.
+
+[id="user-content-resum-aplicacio"]
+=== Resum del que farà l'aplicació
+
+EasyTraza serà un sistema format per dues plataformes complementàries:
+
+**App mòbil (Android)** — Dissenyada per al treball del dia a dia a l'obrador. Permetrà fer fotografies d'albarans i extreure'n les dades automàticament (OCR), registrar lots, iniciar i finalitzar produccions, consultar l'estat dels lotes i gestionar incidències. Els botons seran grans i visibles per facilitar-ne l'ús en un entorn de feina.
+
+**Web (ordinador/tauleta)** — Oferirà més funcionalitats i detall que la versió mòbil: generació d'informes mensuals, consulta d'historial complet, gestió avançada de clients i proveïdors, traçabilitat completa i exportació de dades en PDF. Pensada per al responsable o per a moments en què cal consultar informació amb més calma.
+
+[id="user-content-problematica-actual"]
+=== La problemàtica actual
+
+Ara mateix, la panificadora dedica aproximadament 1 hora diària a registrar manualment albarans, etiquetes, números de lot i dates. Quan hi ha una incidència sanitària, cal revisar tota la documentació en paper per trobar quins clients s'han vist afectats — un procés lent, propens a errors i que dificulta les inspeccions de Sanitat.
+
+EasyTraza vol solucionar exactament aquest problema: digitalitzar tot el procés, fer-lo àgil i permetre trobar, en qüestió de segons, quins lots han tingut problemes i quins clients han de ser contactats.
+
+<<<
+++++
+<br><br><br>
+++++
+
+
+// ─────────────────────────────────────────────
+//  RESUM DE L'ACTA UNIFICADA
+// ─────────────────────────────────────────────
+[id="user-content-resum-acta"]
+== Resum de l'acta de reunió
+
+[id="user-content-dades-reunio"]
+=== Dades de la reunió
+
+[cols="1,2", options="header"]
+|===
+| Camp | Informació
+| Data | 16 de març de 2026
+| Hora | 11:30 – 13:30 (aproximadament)
+| Lloc | Institut Nicolau Copèrnic, Aula 2.01
+| Client | Rafa Morante — Responsable de producció de Saint Honoré 
+| Participants | Professorat (Esther Sánchez, Manel Orós, Eduard Santamaria) i alumnat de DAM2 Matí
+|===
+
+[id="user-content-objectiu-reunio"]
+=== Objectiu de la reunió
+
+Recollir i unificar els requisits del client per desenvolupar una aplicació que digitalitzi la traçabilitat de matèries primeres, lots, productes elaborats i clients de la panificadora Saint Honoré. L'objectiu és reduir el treball manual, millorar la capacitat de resposta davant incidències sanitàries i facilitar les inspeccions de Sanitat.
+
+[id="user-content-situacio-actual"]
+=== La situació actual que descriu el client
+
+En Rafa ens va explicar que tota la gestió de la panificadora es fa en paper. Cada dia arriben entre 20 i 30 productes nous i cal anotar-ho tot: proveïdor, lot, data, quantitat... Això ocupa aproximadament 1 hora diària de feina administrativa.
+
+El problema més greu és el de les incidències: si arriba una inspecció de Sanitat o si es detecta un ingredient en mal estat, cal trobar manualment tots els registres de paper per saber quins productes finals s'hi han elaborat i a quins clients s'han lliurat. El contacte amb clients afectats es fa sempre per telèfon.
+
+A més, la pastisseria associada arriba a gestionar fins a 150 lots al mes, cosa que fa que el sistema en paper sigui insostenible a mesura que creix el negoci. Actualment tampoc no es porta inventari ni control de restes de manera sistemàtica.
+
+Informació rellevant sobre l'empresa:
+
+* Dos obradors: un a Terrassa (aprox. 5 treballadors) i un a Matadepera (aprox. 8 treballadors).
+* Aproximadament 3 clients principals a qui distribueix els seus productes.
+* El sistema s'implementarà inicialment només a la panificadora; podria estendre's a la pastisseria si la implementació és satisfactòria.
+* L'empresa disposa de xarxa Wi-Fi local a l'obrador i de logotip i imatge corporativa propis (Instagram: @sainthonore_matadepera).
+
+=== Necessitats principals identificades
+
+* Digitalitzar la recepció d'albarans mitjançant fotografies i OCR, amb possibilitat de correcció manual dels camps extrets.
+* Registrar tots els lots de matèries primeres i relacionar-los amb els productes finals elaborats i els clients que els han rebut.
+* Gestionar els estats dels lots (Rebut, En ús, Finalitzat) i aplicar la lògica FIFO per suggerir l'ús dels lots més antics.
+* Poder identificar, en qualsevol moment, quins clients han rebut un producte afectat per un lot defectuós (traçabilitat ascendent i descendent).
+* Tenir alertes automàtiques per a caducitats i per al control del pH de l'aigua (mesura cada 2-3 dies, amb notificació persistent fins que s'introdueixi el valor).
+* Generar informes mensuals de producció exportables en PDF.
+* Registrar l'activitat de cada treballador (log d'accions: qui registra un albarà, qui inicia o tanca un lot, etc.).
+* Funcionar des de mòbil Android (eina principal del dia a dia) i des d'ordinador web (per a consultes i gestió avançada).
+* Suportar un mode offline per si falla la Wi-Fi, amb sincronització automàtica en recuperar la connexió.
+* La interfície ha de ser molt senzilla, amb botons grans i ben contrastats, adequada per a l'entorn de l'obrador.
+
+[id="user-content-decisions-principals"]
+=== Decisions principals de la reunió
+
+* El sistema es farà per a Android i web; no cal versió per a iOS.
+* No cal autenticació per contrasenya: els treballadors escullen el seu nom d'una llista (estil Netflix).
+* L'idioma per defecte serà el castellà, amb opció en català.
+* No cal gestió d'al·lèrgens, control d'hores ni automatització de comandes a proveïdors.
+* El contacte amb clients afectats es fa sempre per telèfon; el sistema genera la llista però no envia missatges automàtics.
+* El logotip de Saint Honoré s'integrarà a l'aplicació tal com és.
+* Les dades es guardaran al núvol i mai s'esborraran; els lots es conservaran almenys 5 mesos per complir la normativa sanitària.
+
+=== Fora de l'abast del projecte
+
+Punts descartats explícitament pel client:
+
+* Automatització de comandes a proveïdors.
+* Gestió d'al·lèrgens.
+* Control d'hores dels treballadors.
+* Versió per a iPhone / iOS.
+* Autenticació mitjançant contrasenya.
+* Gestió d'inventari per unitats.
+* Enviament automàtic de correus o missatges a clients.
+* Extensió a la pastisseria en aquesta fase inicial.
+* Requisits especials d'accessibilitat per a daltonisme o discapacitat visual.
+
+
+<<<
+++++
+<br><br><br>
+++++
+
+// ─────────────────────────────────────────────
+//  REQUISITS FUNCIONALS
+// ─────────────────────────────────────────────
+
+== Requisits funcionals
+
+Els requisits funcionals que tinguin (🌐) es corresponen a la **web**, els que tinguin (📱) a la **app mòbil** i els que tinguin (🔁) a **les dues plataformes**
+
+
+---
+[id="user-content-gestio-sessio"]
+=== Autenticació i gestió de sessió
+
+*RF01* 🔁 — **Selecció de perfil d'usuari** +
+El sistema ha de mostrar una llista de treballadors donats d'alta per tal que l'usuari pugui seleccionar el seu perfil sense necessitat d'introduir contrasenya (estil selector de perfils de Netflix).
+
+*RF02* 🔁 — **Tancament de sessió** +
+L'usuari ha de poder tancar la sessió actual en qualsevol moment i tornar a la pantalla de selecció de perfil.
+
+*RF03* 🌐 — **Alta de treballador** +
+Qualsevol treballador amb accés a la web ha de poder donar d'alta un nou treballador indicant almenys el seu nom.
+
+*RF04* 🌐 — **Baixa o desactivació de treballador** +
+El sistema ha de permetre desactivar un treballador perquè deixi d'aparèixer a la llista de selecció, sense esborrar el seu registre d'activitat.
+
+---
+
+[id="user-content-entrada-dades"]
+=== Gestió d'albarans i entrada de dades (OCR)
+
+*RF05* 📱 — **Fotografiar albarà** +
+Des de l'app mòbil, l'usuari ha de poder fer una fotografia d'un albarà o etiqueta d'un producte directament des de la càmera del dispositiu.
+
+*RF06* 📱 — **Extracció de dades per OCR** +
+El sistema ha d'analitzar la imatge i extreure automàticament les dades rellevants: proveïdor, producte, quantitat, número de lot, data d'entrada i data de caducitat.
+
+*RF07* 🔁 — **Revisió i correcció de dades OCR** +
+L'usuari ha de poder revisar tots els camps extrets i corregir-ne qualsevol en qualsevol moment, ja que les imatges poden estar borroses, arrugades o tenir taques.
+
+*RF08* 🔁 — **Guardar imatge original de l'albarà** +
+La fotografia o document original de l'albarà s'ha de guardar associat al lot, per poder-lo consultar posteriorment.
+
+*RF09* 🔁 — **Alta manual de lot sense fotografia** +
+El sistema ha de permetre registrar un lot de forma totalment manual, sense necessitat de fer cap fotografia (útil per a compres d'emergència o proveïdors que envien albarà digital).
+
+*RF10* 🔁 — **Un albarà pot contenir múltiples lots** +
+En registrar un albarà, l'usuari ha de poder afegir diversos lots o línies de producte del mateix document.
+
+
+---
+
+[id="user-content-gestio-lots"]
+=== Gestió de lots
+
+*RF12* 📱 — **Recepció de lot (estat: Rebut)** +
+En registrar un nou lot, el sistema li assigna automàticament l'estat "Rebut", indicant que ha entrat al magatzem però que encara no s'ha començat a fer servir.
+
+*RF13* 📱 — **Inici de lot (estat: En ús)** +
+Des d'un botó gran i visible a l'app, l'usuari ha de poder marcar un lot com "En ús", indicant que ha començat a fer-se servir a producció.
+
+*RF14* 📱 — **Finalització de lot (estat: Finalitzat)** +
+Quan un lot s'esgota o es tanca, l'usuari ha de poder marcar-lo com "Finalitzat".
+
+*RF15* 📱 — **Tancament automàtic del lot anterior** +
+Quan s'inicia un nou lot d'una mateixa matèria primera, el sistema ha de marcar automàticament l'anterior com a "Finalitzat".
+
+*RF16* 🔁 — **Suggeriment FIFO** +
+El sistema ha de suggerir l'ús dels lots seguint la lògica FIFO (primer entrada, primer sortida): preferir primer els lots més antics o amb data de caducitat més propera.
+
+*RF17* 🔁 — **Gestió de lots d'emergència** +
+El sistema ha de permetre registrar lots de compres puntuals en comerços no habituals, indicant-ho com a "lot d'emergència".
+
+*RF18* 🔁 — **Consulta d'estat dels lots** +
+L'usuari ha de poder veure l'estat actual de tots els lots: Rebut, En ús, Finalitzat.
+
+*RF19* 🌐 — **Historial de lots** +
+Des de la web, s'ha de poder consultar l'historial complet de tots els lots registrats, amb filtres per data, proveïdor, producte i estat.
+
+*RF20* 🔁 — **Visualització del detall d'un lot** +
+L'usuari ha de poder veure tota la informació d'un lot concret: proveïdor, dates, quantitat, productes elaborats amb ell, treballadors que l'han manipulat i estat actual.
+
+---
+
+[id="user-content-gestio-productes"]
+=== Gestió de productes
+
+*RF21* 🌐 — **Alta de producte** +
+Des de la web, l'usuari ha de poder afegir nous productes a la llista del sistema.
+
+*RF22* 🌐 — **Modificació de producte** +
+Ha de ser possible modificar el nom o les dades d'un producte existent.
+
+*RF23* 🌐 — **Baixa de producte** +
+Ha de ser possible desactivar un producte que ja no es fabrica, sense esborrar-ne l'historial.
+
+*RF24* 📱 — **Detecció automàtica de nou producte** +
+Quan es fotografiï un albarà, si el sistema detecta un producte que no existeix al catàleg, ha de proposar-lo per afegir-lo.
+
+*RF25* 🔁 — **Llistat de productes actius** +
+L'usuari ha de poder consultar en qualsevol moment la llista de productes actius del sistema.
+
+---
+
+[id="user-content-gestio-clients"]
+=== Gestió de clients
+
+*RF26* 🌐 — **Alta de client** +
+Des de la web, l'usuari ha de poder donar d'alta un nou client indicant nom, telèfon i qualsevol altra informació rellevant.
+
+*RF27* 🌐 — **Modificació de client** +
+Ha de ser possible modificar les dades d'un client existent.
+
+*RF28* 🌐 — **Baixa de client** +
+Ha de ser possible donar de baixa a un client existent.
+
+*RF29* 🌐 — **Consulta del detall d'un client** +
+S'ha de poder veure tota la informació d'un client: dades de contacte, historial de lliuraments, observacions i incidents actius.
+
+*RF30* 🔁 — **Observacions per client** +
+Cada client ha de tenir un camp de notes lliures on el treballador pugui afegir informació rellevant (per exemple: "és de vacances", "incidència pendent").
+
+*RF31* 🔁 — **Registre de la cistella habitual del client** +
+El sistema ha de permetre registrar quins productes sol demanar habitualment cada client.
+
+*RF32* 🔁 — **Llistat de clients afectats per un lot** +
+Davant d'una incidència, el sistema ha de poder generar automàticament la llista de clients que han rebut productes elaborats amb un lot concret, incloent-hi el seu número de telèfon.
+
+---
+
+[id="user-content-gestio-proveidors"]
+=== Gestió de proveïdors
+
+*RF33* 🌐 — **Alta de proveïdor** +
+Des de la web, l'usuari ha de poder donar d'alta un proveïdor amb totes les seves dades.
+
+*RF34* 🌐 — **Modificació de proveïdor** +
+Ha de ser possible modificar les dades d'un proveïdor existent.
+
+*RF35* 🌐 — **Consulta del detall d'un proveïdor** +
+S'ha de poder veure tota la informació d'un proveïdor i l'activitat associada: tots els albarans i lots que ha subministrat.
+
+*RF36* 🔁 — **Observacions per proveïdor** +
+Cada proveïdor ha de tenir un camp de notes lliures.
+
+*RF37* 🔁 — **Cerca i filtre per proveïdor** +
+Ha de ser possible filtrar tots els lots i albarans per proveïdor.
+
+---
+
+[id="user-content-tracabilitat"]
+=== Traçabilitat
+
+*RF38* 🔁 — **Traçabilitat ascendent** +
+A partir d'un producte final, el sistema ha de mostrar quins lots i ingredients s'han fet servir per elaborar-lo.
+
+*RF39* 🔁 — **Traçabilitat descendent** +
+A partir d'un lot o ingredient, el sistema ha de mostrar quins productes finals s'han elaborat amb ell i a quins clients s'han lliurat.
+
+*RF40* 🔁 — **Vinculació lot-producte final** +
+En registrar la producció d'un lot intern, s'han de poder seleccionar els lots de matèria primera que s'han fet servir.
+
+*RF41* 🔁 — **Registre d'activitat per treballador** +
+El sistema ha de registrar automàticament quin treballador ha realitzat cada acció: qui ha fotografiat un albarà, qui ha iniciat o tancat un lot, etc.
+
+---
+
+=== Alertes i notificacions
+
+*RF42* 🔁 — **Alerta de caducitat propera** +
+El sistema ha d'avisar automàticament quan la data de caducitat d'un lot s'apropa (especialment per a productes de vida útil curta: ou líquid, mantequilla, làctics).
+
+*RF43* 📱 — **Alerta de caducitat en fotografiar albarà** +
+Quan el sistema llegeixi la data de caducitat en processar un albarà per OCR, ha d'avisar immediatament si el producte ja ha caducat o si caduca en breu.
+
+*RF44* 📱 — **Alerta d'incidència amb lot** +
+Si es marca un lot com a defectuós, el sistema ha de generar una alerta i mostrar automàticament la llista de clients potencialment afectats.
+
+*RF45* 🔁 — **Recordatori del pH de l'aigua** +
+El sistema ha d'enviar una notificació persistent per recordar que cal registrar el valor del pH de l'aigua cada 2-3 dies. Aquesta notificació no desapareix fins que s'introdueix el valor.
+
+*RF46* 📱 — **Escalada del recordatori de pH** +
+Si el treballador assignat no registra el pH passada la franja de temps, la notificació s'ha d'enviar a la resta de treballadors.
+
+---
+
+=== Cerca i filtres
+
+*RF47* 🔁 — **Barra de cerca global** +
+El sistema ha de tenir una barra de cerca per trobar ràpidament lots, albarans, productes, clients o proveïdors.
+
+*RF48* 🔁 — **Filtres combinats** +
+S'ha de poder cercar combinant diversos criteris: proveïdor, número de lot, data, client, producte. El comportament ha de ser àgil, com una agenda de contactes.
+
+---
+
+[id="user-content-informe"]
+=== Informes i exportació
+
+*RF49* 🌐 — **Informe mensual de producció** +
+La web ha de generar automàticament un resum mensual amb els productes elaborats, els ingredients consumits i l'activitat de producció.
+
+*RF50* 🌐 — **Exportació d'informes en PDF** +
+Els informes han de poder exportar-se en format PDF per poder-los imprimir o enviar a Sanitat.
+
+*RF51* 🌐 — **Consulta de l'historial** +
+Des de la web, l'usuari ha de poder consultar l'historial complet de l'activitat del sistema (mínim 5 mesos a l'aplicació; dades antigues disponibles a la núvol).
+
+---
+
+=== Control del pH de l'aigua
+
+*RF52* 🔁 — **Registre manual del pH** +
+L'usuari ha de poder introduir manualment el valor del pH de l'aigua quan faci la mesura.
+
+*RF53* 🔁 — **Edició del valor del pH** +
+El valor del pH ha de ser editable durant el seu període de validesa, per si hi ha hagut un error d'introducció.
+
+*RF54* 🌐 — **Historial de mesures del pH** +
+Des de la web ha de ser possible consultar l'historial de totes les mesures del pH, amb data i treballador que l'ha introduït.
+
+---
+
+<<<
+++++
+<br><br><br>
+++++
+
+// ─────────────────────────────────────────────
+//  REQUISITS NO FUNCIONALS
+// ─────────────────────────────────────────────
+
+== Requisits no funcionals
+
+=== Plataforma i dispositius
+
+* *RNF01* — L'aplicació mòbil s'ha de desenvolupar per a dispositius **Android**.
+* *RNF03* — La versió web ha de ser accessible des de qualsevol navegador modern en PC o tauleta.
+
+=== Mode offline
+
+* *RNF05* — L'app mòbil ha de suportar un **mode offline**: ha de permetre realitzar les funcions bàsiques de registre encara que no hi hagi connexió a la Wi-Fi de l'obrador.
+* *RNF06* — Quan es recuperi la connexió, les dades registrades en mode offline s'han de **sincronitzar automàticament** amb el servidor.
+
+=== Usabilitat
+
+* *RNF07* — La interfície ha de ser **extremadament senzilla i ràpida d'usar**, pensada per a un entorn de treball amb pols de farina, humitat i pressa.
+* *RNF08* — Els **botons han de ser grans** i ben contrastats per facilitar-ne l'ús amb les mans ocupades o brutes.
+* *RNF09* — S'ha de minimitzar al màxim la quantitat de text que l'usuari ha d'escriure manualment.
+* *RNF10* — La **prioritat és la usabilitat** per sobre de l'estètica.
+* *RNF11* — La navegació ha de ser intuïtiva i no requerir formació específica per als treballadors de l'obrador.
+
+=== Idioma
+
+* *RNF12* — L'aplicació estarà disponible en **castellà i català**.
+* *RNF13* — L'idioma per defecte serà el **castellà**.
+* *RNF14* — Els noms propis de productes i referències internes no es traduiran.
+
+=== Emmagatzematge i seguretat
+
+* *RNF15* — Tota la informació (albarans, imatges, registres) s'ha d'emmagatzemar a la **núvol** per garantir l'accés remot i la disponibilitat en cas d'inspeccions.
+* *RNF16* — Les dades no s'esborraran mai, independentment de la seva antiguitat.
+* *RNF17* — El sistema no gestiona dades especialment sensibles, per la qual cosa no es requereixen mesures de seguretat avançades.
+* *RNF18* — Els lots i albarans han de conservar-se un mínim de **5 mesos** a l'aplicació, i les dades de períodes anteriors han d'estar disponibles a la núvol.
+
+=== Imatge corporativa
+
+* *RNF19* — El **logotip de Saint Honoré** ha d'aparèixer integrat a l'aplicació tal com és, sense modificacions.
+
+[id="user-content-rendiment"]
+=== Rendiment i fluïdesa
+
+* *RNF21* — L'app ha de respondre a les entrades de l'usuari en tot moment, sense bloquejos ni congelacions.
+* *RNF22* — Les operacions lentes (com el processament OCR) han d'executar-se de forma asíncrona, mostrant un indicador de càrrega a l'usuari.
+
+
+
+<<<
+++++
+<br><br><br>
+++++
+
+// ─────────────────────────────────────────────
+//  DEFINICIONS I NOMENCLATURA
+// ─────────────────────────────────────────────
+
+== Definicions i nomenclatura
+
+Aquí es defineixen les principals entitats del sistema EasyTraza. L'objectiu és que tothom que llegeixi aquest document entengui de què parla quan veu un terme específic.
+
+---
+
+**Treballador** +
+Qualsevol persona que treballa a la panificadora i fa servir el sistema. Els treballadors no tenen contrasenya: simplement seleccionen el seu nom d'una llista quan obren l'aplicació. El sistema registra quines accions fa cada treballador al llarg del dia.
+
+---
+
+**Client** +
+Forn de pa, comerç o persona que compra els productes de la panificadora. De cada client se'n guarda el nom, el telèfon, els productes que sol demanar habitualment i les observacions que calgui. En cas d'incidència sanitària, el sistema genera la llista de clients afectats amb el seu telèfon per poder-los contactar.
+
+---
+
+**Proveïdor** +
+Empresa o persona que subministra matèries primeres a la panificadora (farines, llevadura, mantequilla, sal, etc.). Cada albarà va associat a un proveïdor concret. Els proveïdors no tenen accés al sistema.
+
+---
+
+**Producte** +
+Qualsevol matèria primera o article que la panificadora rep dels proveïdors (farina de blat, llevadura, sal, mantequilla, etc.) o que elabora al seu obrador (pa de motlle, baguette, croissant, etc.). El sistema distingeix entre matèria primera (el que s'adquireix) i producte final (el que s'elabora).
+
+---
+
+**Lot de proveïdor** +
+Unitat de control que identifica una partida concreta d'una matèria primera subministrada per un proveïdor. Cada lot té un número únic de lot (el que consta a l'albarà o etiqueta), la data d'entrada, la data de caducitat, el proveïdor i la quantitat. Un albarà pot contenir múltiples lots.
+
+---
+
+**Lot intern de producció** +
+Lote generat internament quan es produeix un producte final. S'identifica per client + data de producció. Conté la relació dels lots de matèria primera que s'han fet servir.
+
+---
+
+**Albarà** +
+Document (en paper o digital) que el proveïdor lliura juntament amb la mercaderia. Conté la informació dels articles subministrats, els números de lot i les dates de caducitat. A EasyTraza, els albarans en paper es registren fent-ne una fotografia, i el sistema n'extreu automàticament les dades per OCR.
+
+---
+
+**OCR** +
+Tecnologia de reconeixement òptic de caràcters (Optical Character Recognition). Permet que el sistema llegeixi text d'una imatge (com la foto d'un albarà) i l'extregui de forma automàtica, evitant que el treballador hagi d'escriure totes les dades manualment.
+
+---
+
+**Traçabilitat** +
+Capacitat del sistema per seguir el recorregut complet d'un lot: des de quin proveïdor ha vingut, en quins productes finals s'ha fet servir i a quins clients s'ha distribuït. Pot ser **ascendent** (seguint la cadena cap amunt: producte → ingredient → proveïdor) o **descendent** (seguint la cadena cap avall: proveïdor → lot → producte → client).
+
+---
+
+**Incidència** +
+Problema sanitari o de qualitat associat a un lot o un producte. Quan es detecta una incidència, el sistema ha de poder generar ràpidament la llista de clients potencialment afectats per poder-los contactar.
+
+---
+
+**pH de l'aigua** +
+Mesura obligatòria de control de qualitat que s'ha de registrar cada 2-3 dies. L'aplicació recorda als treballadors quan toca fer-la i no permet ignorar el recordatori fins que el valor s'ha introduït.
+
+---
+
+**Estat del lot** +
+Indicador que mostra en quina fase es troba un lot. Els estats possibles són: _Rebut_ (ha entrat al magatzem), _En ús_ (s'està fent servir a producció) i _Finalitzat_ (s'ha esgotat o tancat).
+
+---
+
+**Log d'activitat** +
+Registre automàtic de totes les accions que fan els treballadors al sistema: qui ha registrat un albarà, qui ha iniciat o tancat un lot, qui ha fet una fotografia, etc. Permet saber exactament qui ha manipulat cada lot en cas d'inspecció.
+
+---
+
+
+<<<
+++++
+<br><br><br>
+++++
+
+// ─────────────────────────────────────────────
+//  ESPECIFICACIONS DE NEGOCI
+// ─────────────────────────────────────────────
+
+== Especificacions de negoci
+
+En aquest apartat es descriuen els fluxos de treball principals del sistema. Cada flux explica, pas a pas, com funciona un procés concret i quin paper hi té el sistema.
+
+[id="user-content-recepcio-lot"]
+=== Flux 1: Recepció d'un lot de matèria primera
+
+Aquest és el flux més habitual del dia a dia.
+
+. El treballador rep la mercaderia i agafa el telèfon o la tauleta.
+. Des de l'app, prem el botó *"Nou albarà"* (botó gran, visible a la pantalla principal).
+. Fa una fotografia de l'albarà o de l'etiqueta del producte.
+. El sistema processa la imatge amb OCR i omple automàticament els camps: proveïdor, producte, número de lot, quantitat, data d'entrada i data de caducitat.
+. El sistema mostra un formulari amb les dades extretes per a revisió. Si alguna dada és incorrecta (per exemple, la imatge estava borrosa), el treballador la corregeix manualment.
+. Si la data de caducitat és propera o ha passat, el sistema avisa immediatament.
+. El treballador confirma les dades i el lot queda registrat amb l'estat *"Rebut"*.
+. La imatge original de l'albarà es desa associada al lot.
+
+---
+
+[id="user-content-inici-lot"]
+=== Flux 2: Inici de producció (inici d'un lot)
+
+Quan comença la jornada de producció o s'obre un nou ingredient.
+
+. El treballador prem el botó *"Iniciar lot"* a l'app.
+. Selecciona el lot que vol iniciar (el sistema suggereix el més antic o el que caduca aviat, seguint FIFO).
+. El sistema marca el lot com a *"En ús"*.
+. Si hi havia un lot anterior de la mateixa matèria primera en estat "En ús", el sistema el marca automàticament com a *"Finalitzat"*.
+. El log d'activitat registra quin treballador ha iniciat el lot i a quina hora.
+
+---
+
+[id="user-content-Registre-lot"]
+=== Flux 3: Registre d'un lot intern de producció
+
+Quan s'elabora un producte final i cal vincular-lo als ingredients fets servir.
+
+. El treballador prem *"Nou lot de producció"* a l'app.
+. Selecciona el producte final que s'ha elaborat.
+. Selecciona els lots de matèria primera que s'han fet servir (pot ser més d'un).
+. Indica el client o clients als quals s'ha lliurat el producte.
+. El sistema crea el lot intern identificat per client + data.
+. Tota la relació lot-ingredient-producte-client queda registrada per a la traçabilitat.
+
+---
+
+[id="user-content-final-lot"]
+=== Flux 4: Finalització d'un lot
+
+Quan un ingredient s'esgota.
+
+. El treballador prem *"Finalitzar lot"* a l'app.
+. El sistema marca el lot com a *"Finalitzat"* i l'arxiva.
+. Si hi ha un lot posterior de la mateixa matèria primera disponible, el sistema pot activar-lo automàticament (seguint FIFO).
+. El log registra l'acció i el treballador que l'ha realitzada.
+
+---
+
+[id="user-content-gestio-incidencia"]
+=== Flux 5: Gestió d'una incidència sanitària
+
+Quan es detecta un problema amb un lot o producte.
+
+. El responsable identifica el lot problemàtic (per número de lot, data, proveïdor, etc.).
+. El sistema mostra tots els productes finals que s'han elaborat amb aquell lot.
+. Automàticament, es genera la llista de clients als quals s'han lliurat aquells productes, amb el seu nom i telèfon de contacte.
+. El treballador realitza les trucades telefòniques necessàries a partir d'aquesta llista.
+. L'incident queda registrat al sistema associat al lot afectat.
+
+---
+
+=== Flux 6: Control del pH de l'aigua
+
+Obligatori per normativa sanitària, cada 2-3 dies.
+
+. El sistema envia una notificació persistent al treballador assignat quan s'acosta el moment de la mesura.
+. Si el treballador no registra el valor en el temps esperat, la notificació s'escala i s'envia a la resta de treballadors.
+. El treballador fa la mesura i introdueix el valor del pH a l'app.
+. La notificació desapareix i la mesura queda registrada amb data, hora i nom del treballador.
+. Des de la web, es pot consultar l'historial de totes les mesures.
+
+---
+
+=== Flux 7: Alta d'un nou client
+
+. El responsable accedeix a la web i prem *"Nou client"*.
+. Introdueix les dades del client: nom, telèfon i qualsevol altra informació rellevant.
+. Afegeix les seves observacions si cal (per exemple: "no truca, prefereix WhatsApp").
+. Opcionalment, registra la seva cistella habitual de productes.
+. El client queda donat d'alta al sistema.
+
+---
+
+[id="user-content-informe-mensual"]
+=== Flux 8: Generació d'un informe mensual
+
+. A final de mes, el responsable accedeix a la web.
+. Selecciona el mes del qual vol l'informe.
+. El sistema genera automàticament un resum: productes elaborats, ingredients consumits i activitat de producció.
+. L'informe pot revisar-se, editar-se si cal i exportar-se en format PDF.
+
+<<<
+++++
+<br><br><br>
+++++
+
+// ─────────────────────────────────────────────
+//  GUIONS PER ACTORS
+// ─────────────────────────────────────────────
+
+== Guions per actors
+
+=== Treballador
+
+El treballador és l'actor principal del dia a dia. Utilitza principalment l'app mòbil.
+
+[cols="1,3", options="header"]
+|===
+| RF | Acció que pot realitzar
+| RF01 | Seleccionar el seu perfil a l'inici de sessió
+| RF02 | Tancar la sessió
+| RF05 | Fotografiar un albarà
+| RF06 | Veure les dades extretes per OCR
+| RF07 | Revisar i corregir les dades del formulari
+| RF08 | Guardar la imatge de l'albarà
+| RF09 | Registrar un lot manualment
+| RF10 | Afegir múltiples lots d'un mateix albarà
+| RF12 | Rebre un lot (estat: Rebut)
+| RF13 | Iniciar un lot (estat: En ús)
+| RF14 | Finalitzar un lot (estat: Finalitzat)
+| RF17 | Registrar un lot d'emergència
+| RF18 | Consultar l'estat actual dels lots
+| RF20 | Veure el detall d'un lot
+| RF25 | Consultar la llista de productes actius
+| RF29 | Afegir observacions a un client
+| RF35 | Afegir observacions a un proveïdor
+| RF39 | Vincular lots de matèria primera a un lot de producció
+| RF41 | Rebre alertes de caducitat propera
+| RF42 | Rebre alerta de caducitat en fotografiar albarà
+| RF43 | Rebre alerta d'incidència amb lot
+| RF44 | Rebre recordatori del pH de l'aigua
+| RF46 | Fer cerques globals al sistema
+| RF47 | Aplicar filtres combinats a la cerca
+| RF51 | Registrar el valor del pH de l'aigua
+| RF52 | Editar el valor del pH durant el seu període de validesa
+|===
+
+---
+
+=== Responsable
+
+El responsable té accés tant a l'app com a la web. A la web pot realitzar accions de gestió avançada.
+
+Inclou totes les accions del treballador, més:
+
+[cols="1,3", options="header"]
+|===
+| RF | Acció que pot realitzar
+| RF03 | Donar d'alta un treballador
+| RF04 | Desactivar un treballador
+| RF19 | Consultar l'historial complet de lots
+| RF21 | Donar d'alta un producte
+| RF22 | Modificar un producte
+| RF23 | Donar de baixa un producte
+| RF26 | Donar d'alta un client
+| RF27 | Modificar les dades d'un client
+| RF28 | Consultar el detall d'un client
+| RF30 | Registrar la cistella habitual d'un client
+| RF31 | Obtenir la llista de clients afectats per un lot
+| RF32 | Donar d'alta un proveïdor
+| RF33 | Modificar un proveïdor
+| RF34 | Consultar el detall d'un proveïdor
+| RF36 | Filtrar activitat per proveïdor
+| RF37 | Consultar traçabilitat ascendent
+| RF38 | Consultar traçabilitat descendent
+| RF40 | Consultar el log d'activitat dels treballadors
+| RF45 | Rebre escalada del recordatori del pH
+| RF48 | Generar informes mensuals de producció
+| RF49 | Exportar informes en PDF
+| RF50 | Consultar l'historial complet del sistema
+| RF53 | Consultar l'historial de mesures del pH
+|===
+
+---
+
+
+
+<<<
+++++
+<br><br><br>
+++++
+
+// ─────────────────────────────────────────────
+//  SERVEIS OCR AL NÚvol
+// ─────────────────────────────────────────────
+
+[id="user-content-serveis-ocr"]
+== Serveis d'OCR al núvol
+
+L'OCR és una de les funcionalitats clau del projecte. A continuació es recullen tres serveis al núvol que podrien integrar-se a l'app Android per processar les fotografies dels albarans.
+
+=== Google Cloud Vision API
+
+*Funcionalitats rellevants:*
+
+* Extracció de text de qualsevol imatge (TEXT_DETECTION i DOCUMENT_TEXT_DETECTION).
+* Suport per a múltiples idiomes, inclòs el català i el castellà.
+* Alta precisió fins i tot en imatges borroses o en angles.
+
+*Compte gratuït:*
+
+* Fins a 1.000 unitats de detecció de text al mes de forma gratuïta.
+* A partir d'aquí, cost per volum (aproximadament 1,50 $ per cada 1.000 unitats addicionals).
+
+*Integració amb Android:*
+
+* Disponible via REST API o SDK oficial de Google Cloud per a Java/Kotlin.
+* Documentació oficial: https://cloud.google.com/vision
+
+---
+
+=== ML Kit (Google — integrat a Android)
+
+*Funcionalitats rellevants:*
+
+* OCR integrat directament al dispositiu (sense necessitat de connexió a internet per al processament bàsic).
+* Suport per al processament en local (on-device), cosa que encaixa perfectament amb el requisit de mode offline.
+* Detecció de text en temps real des de la càmera.
+
+*Compte gratuït:*
+
+* Completament gratuït per a ús en dispositius Android. No té límit de crides.
+
+*Integració amb Android:*
+
+* S'integra directament com a dependència de Gradle.
+* Documentació oficial: https://developers.google.com/ml-kit/vision/text-recognition
+
+---
+
+=== Microsoft Azure Computer Vision (OCR)
+
+*Funcionalitats rellevants:*
+
+* Extracció de text estructurat (Read API), molt útil per a documents amb taules com els albarans.
+* Alt rendiment en documents en paper, fins i tot amb text manuscrit.
+
+*Compte gratuït:*
+
+* 5.000 transaccions gratuïtes al mes al nivell gratuït (F0).
+
+*Integració amb Android:*
+
+* Disponible via REST API. S'integra amb Retrofit o qualsevol client HTTP a Kotlin.
+* Documentació oficial: https://learn.microsoft.com/azure/ai-services/computer-vision/
+
+---
+
+[id="user-content-recomanacio"]
+=== Recomanació per al projecte
+
+Per a EasyTraza, la opció més recomanada és **ML Kit** per al processament inicial (gratuït, funciona offline, integrat a Android). Si el reconeixement no és suficient per a albarans molt complexos o borrosos, es pot enviar la imatge a **Google Cloud Vision** com a alternativa al núvol.
+
+<<<
+++++
+<br><br><br>
+++++
+
+// ─────────────────────────────────────────────
+//  FASE DE DISSENY
+// ─────────────────────────────────────────────
+
+== Fase de disseny
+
+[id="user-content-diagrama-casos"]
+=== Diagrama de casos d'ús
+
+image::diagrama_casos_us_easytraza.svg[Diagrama casos d'ús, align="center", width=700]
+
+
+---
+
+=== Disseny del diagrama E-R
+
+image::Captura_de_pantalla_2026-04-06_002959.png[Diagrama E-R, align="center", width=700]
+
+
+---
+
+=== Diagrama d'arquitectura
+
+image::diagrama_arquitectura_EasyTraza.svg[Diagrama d'arquitectura, align="center", width=700]
+
+
+---
+
+[id="user-content-mockups"]
+=== Disseny d'interfícies d'usuari (mockups)
+
+Podeu visitar les pantalles de forma interactiva aqui:
+ link:https://www.figma.com/make/EnTglTGBcxqYUJNi68ZywP/EasyTrazaMockups?fullscreen=1&t=q68rmrYhYSNgEWgw-1[**Veure prototip interactiu (Figma)**^]
+
+---
+
+[id="user-content-mobil-seleccio-perfil"]
+==== App mòbil — Pantalla de selecció de perfil
+
+Pantalla d'inici estil Netflix on el treballador selecciona el seu nom d'una llista. No cal contrasenya. Un cop seleccionat, es mostra ressaltat i es pot accedir a l'app amb el botó "Entrar".
+
+image::SeleccioPerfil.png[Mokcup - Selecció de perfil, align="center", width=400]
+
+---
+
+[id="user-content-mobil-pantalla-principal"]
+==== App mòbil — Pantalla principal
+
+La pantalla principal de l'app té 3 botons grans i ben visibles que donen accés directe a les funcions més habituals del dia a dia:
+
+* 📷 *Nou albarà* (fotografia + OCR)
+* ▶️ *Iniciar lot*
+* ✅ *Finalitzar lot*
+
+A la part superior es mostra el nom del treballador actiu i el logotip de Saint Honoré. Inclou també un bàner d'alerta si el pH de l'aigua porta dies sense registrar-se.
+
+image::PantallaPrincipal.png[Mockup — Pantalla principal app mòbil, align="center", width=400]
+
+---
+
+[id="user-content-revisio-ocr"]
+==== App mòbil — Formulari de revisió OCR
+
+Pantalla que apareix després de processar la fotografia d'un albarà. Mostra els camps extrets en una llista editable. Cada camp té un botó per editar-lo si cal. A la part inferior, un botó gran de *"Confirmar i guardar"*.
+
+image::RevisioDades.png[Mockup — Formulari revisió OCR, align="center", width=400]
+
+---
+
+[id="user-content-mobil-lots-actius"]
+==== App mòbil — Llista de lots actius
+
+Vista de llista on es mostren els lots actuals amb el seu estat (Rebut, En ús, Finalitzat) indicat amb un color (verd, groc, gris). Es pot cercar per producte o proveïdor.
+
+image::LotsActius.png[Mockup — Llista de lots actius, align="center", width=400]
+
+---
+
+[id="user-content-web-tracabilitat"]
+==== Web — Pantalla de traçabilitat
+
+Pantalla de la versió web on s'introdueix un número de lot i es mostra la traçabilitat completa: qui l'ha subministrat, en quins productes finals s'ha fet servir i a quins clients s'ha distribuït. Inclou la llista de clients afectats amb els seus telèfons.
+
+image::TracabilitatWeb.png[Mockup — Pantalla de traçabilitat web, align="center", width=500]
+
+---
+
+==== Web — Informe mensual
+
+Vista de la web amb el resum del mes seleccionat: gràfiques de producció, llistat de productes elaborats i taula d'ingredients consumits. Botó d'exportació a PDF a la part superior.
+
+image::InformeWeb.png[Mockup — Informe mensual web, align="center", width=500]
+
+---
+
+[id="user-content-mobil-navegacio"]
+==== Navegació entre pantalles (app mòbil)
+
+image::Navegacio.png[Diagrama — Flux de navegació app mòbil, align="center", width=600]
+
+_El diagrama mostra el flux de navegació de l'app: des de la pantalla de selecció de perfil, a la pantalla principal amb els 3 botons principals. Des de "Nou albarà" s'accedeix a la càmera → revisió OCR → confirmació. Des de "Iniciar lot" s'accedeix al llistat de lots rebuts. Des de "Finalitzar lot" s'accedeix al llistat de lots en ús. Menú inferior amb accés a Cerca, Lots i pH._
+
+<<<
+
+// ─────────────────────────────────────────────
+//  PLANIFICACIÓ INICIAL
+// ─────────────────────────────────────────────
+
+[id="user-content-planificacio-inicial"]
+== Planificació inicial
+
+[id="user-content-organitzacio-general"]
+=== Organització general
+
+Per aquest projecte he decidit treballar amb 5 sprints a GitLab. Cada tasca la tinc controlada amb issues i fites (milestones).
+
+No he repartit la feina a parts iguals perquè m'ha semblat més lògic així: el Sprint 1 és per arrencar i configurar-ho tot sense córrer. El fort de la programació (l'app, la web i el sistema de traçabilitat) cau als Sprints 3 i 4, que és quan el sistema ja agafa forma. El Sprint 5 l'he deixat gairebé lliure per dedicar-lo només a repassar, arreglar bugs de darrera hora i deixar la documentació neta, sense ficar-me en embolics de funcionalitats noves a última hora.
+
+---
+
+=== Sprint 1
+
+image::Projecte4Sprint1.png[Planificació Sprint 1, align="center", width=700]
+
+---
+
+=== Sprint 2
+
+image::Projecte4Sprint2.png[Planificació Sprint 2, align="center", width=700]
+
+---
+
+=== Sprint 3
+
+image::Projecte4Sprint3_1.png[Planificació Sprint 3, align="center", width=700]
+
+image::Projecte4_Sprint3_2.png[Planificació Sprint 3, align="center", width=700]
+
+
+---
+
+=== Sprint 4
+
+image::Projecte4Sprint4_1.png[Planificació Sprint 4, align="center", width=700]
+
+image::Projecte4Sprint4_2.png[Planificació Sprint 4, align="center", width=700]
+
+
+---
+
+=== Sprint 5
+
+image::Projecte4Sprint5.png[Planificació Sprint 5, align="center", width=700]
+
+<<<
+
+'''
