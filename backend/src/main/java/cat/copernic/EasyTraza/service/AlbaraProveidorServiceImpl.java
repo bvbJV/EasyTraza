@@ -10,6 +10,7 @@ import cat.copernic.EasyTraza.model.*;
 import cat.copernic.EasyTraza.repository.*;
 import jakarta.persistence.EntityNotFoundException;
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -158,42 +159,42 @@ public class AlbaraProveidorServiceImpl implements AlbaraProveidorService {
      * mantenen intactes.</p>
      */
     @Override
-@Transactional
-public void delete(Long id) {
-    log.info("Eliminant albarà de proveïdor amb id: {}", id);
+    @Transactional
+    public void delete(Long id) {
+        log.info("Eliminant albarà de proveïdor amb id: {}", id);
 
-    if (!repository.existsById(id)) {
-        throw new EntityNotFoundException(
-                "Albarà de proveïdor no trobat amb id: " + id);
+        if (!repository.existsById(id)) {
+            throw new EntityNotFoundException(
+                    "Albarà de proveïdor no trobat amb id: " + id);
+        }
+
+        if (liniaRepository.existsByAlbaraProveidorIdAndLotEstatIn(
+                id, List.of(EstatLot.OBERT, EstatLot.ACABAT))) {
+            throw new IllegalStateException(
+                    "No es pot eliminar l'albarà #" + id
+                    + " perquè té lots que ja han estat iniciats o finalitzats.");
+        }
+
+        // 1. Recollir lots EN_ESTOC exclusius ABANS d'eliminar les línies
+        List<Lot> lotsAEliminar = liniaRepository.findByAlbaraProveidorId(id).stream()
+                .map(LiniaAlbaraProveidor::getLot)
+                .filter(lot -> lot != null
+                && lot.getEstat() == EstatLot.EN_ESTOC
+                && !liniaRepository.existsByLotIdAndAlbaraProveidorIdNot(lot.getId(), id))
+                .collect(Collectors.toList());
+
+        // 2. Eliminar les línies explícitament (evita que Hibernate posi lot_id = NULL)
+        liniaRepository.deleteByAlbaraProveidorId(id);
+
+        // 3. Eliminar els lots orfes (ara ja no tenen línies que els referencien)
+        lotsAEliminar.forEach(lot -> {
+            lotRepository.delete(lot);
+            log.info("Lot {} eliminat per ser exclusiu de l'albarà #{}", lot.getIdLot(), id);
+        });
+
+        // 4. Eliminar l'albarà
+        repository.deleteById(id);
     }
-
-    if (liniaRepository.existsByAlbaraProveidorIdAndLotEstatIn(
-            id, List.of(EstatLot.OBERT, EstatLot.ACABAT))) {
-        throw new IllegalStateException(
-                "No es pot eliminar l'albarà #" + id
-                + " perquè té lots que ja han estat iniciats o finalitzats.");
-    }
-
-    // 1. Recollir lots EN_ESTOC exclusius ABANS d'eliminar les línies
-    List<Lot> lotsAEliminar = liniaRepository.findByAlbaraProveidorId(id).stream()
-            .map(LiniaAlbaraProveidor::getLot)
-            .filter(lot -> lot != null
-                    && lot.getEstat() == EstatLot.EN_ESTOC
-                    && !liniaRepository.existsByLotIdAndAlbaraProveidorIdNot(lot.getId(), id))
-            .collect(Collectors.toList());
-
-    // 2. Eliminar les línies explícitament (evita que Hibernate posi lot_id = NULL)
-    liniaRepository.deleteByAlbaraProveidorId(id);
-
-    // 3. Eliminar els lots orfes (ara ja no tenen línies que els referencien)
-    lotsAEliminar.forEach(lot -> {
-        lotRepository.delete(lot);
-        log.info("Lot {} eliminat per ser exclusiu de l'albarà #{}", lot.getIdLot(), id);
-    });
-
-    // 4. Eliminar l'albarà
-    repository.deleteById(id);
-}
 
     // ── Helpers privats ───────────────────────────────────────────────────────
     /**
@@ -248,7 +249,7 @@ public void delete(Long id) {
                     .orElseThrow(() -> new EntityNotFoundException(
                     "Matèria primera no trobada amb id: " + ldto.getMateriaPrimeraId()));
 
-            Lot lot = trobarOCrearLot(ldto.getIdLot(), mp, proveidor, albara);
+            Lot lot = trobarOCrearLot(ldto.getIdLot(), mp, proveidor, albara, ldto.getDataCaducitat());
 
             // Passa lot directament al constructor de 7 paràmetres — elimina el setLot() posterior
             LiniaAlbaraProveidor linia = new LiniaAlbaraProveidor(
@@ -269,7 +270,7 @@ public void delete(Long id) {
      * @return el lot existent o el nou lot persistit
      */
     private Lot trobarOCrearLot(String idLot, MateriaPrimera mp,
-            Proveidor proveidor, AlbaraProveidor albara) {
+            Proveidor proveidor, AlbaraProveidor albara, LocalDate dataCaducitat) {
         String idLotNormalitzat = idLot.trim().toUpperCase();
 
         return lotRepository
@@ -281,7 +282,7 @@ public void delete(Long id) {
                 })
                 .orElseGet(() -> {
                     Lot nou = new Lot(null, idLotNormalitzat, EstatLot.EN_ESTOC,
-                            mp, proveidor, null, null, null);
+                            mp, proveidor, dataCaducitat, null, null);
                     Lot saved = lotRepository.save(nou);
                     log.info("Lot {} creat en estat EN_ESTOC (id BD: {})",
                             idLotNormalitzat, saved.getId());
@@ -320,27 +321,25 @@ public void delete(Long id) {
      */
     private AlbaraProveidorDTO toDTO(AlbaraProveidor a) {
 
-    AlbaraProveidorDTO dto = new AlbaraProveidorDTO(
-            a.getId(),
-            a.getDataRecepcio(),
-            a.getProveidor().getCif(),
-            a.getProveidor().getNom());
+        AlbaraProveidorDTO dto = new AlbaraProveidorDTO(
+                a.getId(),
+                a.getDataRecepcio(),
+                a.getProveidor().getCif(),
+                a.getProveidor().getNom());
 
-    dto.setLots(a.getLinies().stream()
-            .map(l -> new LiniaAlbaraProveidorDTO(
-                    l.getId(),
-                    l.getIdLot(),
-                    l.getMateriaPrimera().getId(),
-                    l.getMateriaPrimera().getNom(),
-                    l.getQuantitat(),
-                    l.getUnitats()))
-            .collect(Collectors.toList()));
+        dto.setLots(a.getLinies().stream()
+                .map(l -> new LiniaAlbaraProveidorDTO(
+                l.getId(), l.getIdLot(),
+                l.getMateriaPrimera().getId(), l.getMateriaPrimera().getNom(),
+                l.getQuantitat(), l.getUnitats(),
+                l.getLot() != null ? l.getLot().getDataCaducitat() : null))
+                .collect(Collectors.toList()));
 
-    dto.setTeLotsActius(
-            liniaRepository.existsByAlbaraProveidorIdAndLotEstatIn(
-                    a.getId(),
-                    List.of(EstatLot.OBERT, EstatLot.ACABAT)));
+        dto.setTeLotsActius(
+                liniaRepository.existsByAlbaraProveidorIdAndLotEstatIn(
+                        a.getId(),
+                        List.of(EstatLot.OBERT, EstatLot.ACABAT)));
 
-    return dto;
-}
+        return dto;
+    }
 }

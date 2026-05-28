@@ -180,9 +180,9 @@
             Crear: POST /web/clients
             Editar: POST /web/clients/{nif}/editar
         -->
-        <form th:action="${client.nif != null and !client.nif.isEmpty()}
-                          ? @{/web/clients/{nif}/editar(nif=${client.nif})}
-                          : @{/web/clients}"
+        <form th:action="${accio == 'Crear'}
+                  ? @{/web/clients}
+                  : @{/web/clients/{nif}/editar(nif=${client.nif})}"
               th:object="${client}"
               method="post">
 
@@ -251,7 +251,7 @@
             <!-- Camp: Cognoms -->
             <div class="form-group">
                 <label for="cognoms">
-                    <span th:text="#{field.surnames}">Cognoms</span> <span class="required">*</span>
+                    <span th:text="#{field.surnames}">Cognoms</span>
                 </label>
                 <input type="text"
                        id="cognoms"
@@ -269,7 +269,7 @@
                     </svg>
                     <span th:errors="*{cognoms}"></span>
                 </div>
-                <p class="form-hint" th:text="#{hint.max150}">Màxim 150 caràcters.</p>
+                <p class="form-hint" th:text="#{hint.optional_max150}">Opcional. Màxim 150 caràcters.</p>
             </div>
 
             <!-- ── Contacte ── -->

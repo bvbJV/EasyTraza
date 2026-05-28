@@ -38,7 +38,7 @@
                 border-radius: 12px;
                 box-shadow: 0 1px 3px rgba(0,0,0,0.06);
                 padding: 28px;
-                max-width: 760px;
+                max-width: 920px;
                 margin-bottom: 20px;
             }
 
@@ -180,7 +180,7 @@
             /* ── Línies de lots ── */
             .lines-header {
                 display: grid;
-                grid-template-columns: 1fr 1.4fr 80px 80px 40px;
+                grid-template-columns: 1.2fr 1.6fr 90px 90px 130px 40px;
                 gap: 10px;
                 padding: 0 0 8px 0;
                 font-size: 0.7rem;
@@ -571,6 +571,7 @@
                         <span><span th:text="#{field.raw_material}" th:remove="tag">Matèria Primera</span> <span style="color:#ef4444">*</span></span>
                         <span><span th:text="#{field.quantity}" th:remove="tag">Quantitat</span> <span style="color:#ef4444">*</span></span>
                         <span><span th:text="#{field.units}" th:remove="tag">Unitats</span> <span style="color:#ef4444">*</span></span>
+                        <span th:text="#{field.expiry_date}">Data caducitat</span>
                         <span></span>
                     </div>
 
@@ -629,6 +630,12 @@
                                        maxlength="20"/>
                             </div>
 
+                            <div>
+                                <input type="date"
+                                       th:field="*{lots[__${stat.index}__].dataCaducitat}"/>
+                                <p class="form-hint" th:text="#{hint.optional}">Opcional.</p>
+                            </div>
+
                             <!-- Eliminar lot -->
                             <button type="button" class="btn-remove-line"
                                     th:onclick="'eliminarLinia(this, ' + ${stat.index} + ')'"
@@ -682,56 +689,56 @@
              Gestió dinàmica de lots
              ──────────────────────────────────────────── */
             let lineIndex = document.querySelectorAll('#liniesContainer .line-row').length;
-
             /**
              * Afegeix una nova fila de lot al contenidor.
              */
-            function afegirLinia(idLot, mpId, quantitat, unitats, nomMpNova) {
-                const idx = lineIndex++;
-                const container = document.getElementById('liniesContainer');
+            function afegirLinia(idLot, mpId, quantitat, unitats, nomMpNova, dataCaducitat) {
+            const idx = lineIndex++;
+            const container = document.getElementById('liniesContainer');
+            let options = '<option value="">' + [[#{placeholder.select_raw_material}]] + '</option>';
+            MATERIES_PRIMERES.forEach(function (mp) {
+            const sel = (mpId && String(mp.id) === String(mpId)) ? ' selected' : '';
+            options += '<option value="' + mp.id + '"' + sel + '>' + escHtml(mp.nom) + '</option>';
+            });
+            // Si és una matèria primera nova, injectem opció temporal i camp hidden
+            let hiddenMpNova = '';
+            if (nomMpNova) {
+            options += '<option value="" selected>' + escHtml(nomMpNova) + ' ✦ ' + [[#{ocr.created_on_save}]] + '</option>';
+            hiddenMpNova = '<input type="hidden" name="lots[' + idx + '].nomMateriaPrimeraNova" value="' + escAttr(nomMpNova) + '"/>';
+            }
 
-                let options = '<option value="">' + [[#{placeholder.select_raw_material}]] + '</option>';
-                MATERIES_PRIMERES.forEach(function (mp) {
-                    const sel = (mpId && String(mp.id) === String(mpId)) ? ' selected' : '';
-                    options += '<option value="' + mp.id + '"' + sel + '>' + escHtml(mp.nom) + '</option>';
-                });
-
-                // Si és una matèria primera nova, injectem opció temporal i camp hidden
-                let hiddenMpNova = '';
-                if (nomMpNova) {
-                    options += '<option value="" selected>' + escHtml(nomMpNova) + ' ✦ ' + [[#{ocr.created_on_save}]] + '</option>';
-                    hiddenMpNova = '<input type="hidden" name="lots[' + idx + '].nomMateriaPrimeraNova" value="' + escAttr(nomMpNova) + '"/>';
-                }
-
-                const div = document.createElement('div');
-                div.className = 'line-row';
-                div.id = 'linia-' + idx;
-                div.innerHTML =
-                        '<div>' +
-                        '  <input type="text" name="lots[' + idx + '].idLot"' +
-                        '         placeholder="p.ex. LOT-2024-001" maxlength="100"' +
-                        '         value="' + escAttr(idLot || '') + '"/>' +
-                        '</div>' +
-                        '<div>' +
-                        '  <select name="lots[' + idx + '].materiaPrimeraId">' +
-                        options +
-                        '  </select>' +
-                        hiddenMpNova +
-                        '</div>' +
-                        '<div>' +
-                        '  <input type="number" name="lots[' + idx + '].quantitat"' +
-                        '         placeholder="0.0" min="0.01" step="0.01"' +
-                        '         value="' + (quantitat != null ? quantitat : '') + '"/>' +
-                        '</div>' +
-                        '<div>' +
-                        '  <input type="text" name="lots[' + idx + '].unitats"' +
-                        '         placeholder="kg, L, sacs…" maxlength="20"' +
-                        '         value="' + escAttr(unitats || '') + '"/>' +
-                        '</div>' +
-                        '<button type="button" class="btn-remove-line"' +
-                        '        onclick="eliminarLinia(this, ' + idx + ')" title="Eliminar lot">×</button>';
-
-                container.appendChild(div);
+            const div = document.createElement('div');
+            div.className = 'line-row';
+            div.id = 'linia-' + idx;
+            div.innerHTML =
+                    '<div>' +
+                    '  <input type="text" name="lots[' + idx + '].idLot"' +
+                    '         placeholder="p.ex. LOT-2024-001" maxlength="100"' +
+                    '         value="' + escAttr(idLot || '') + '"/>' +
+                    '</div>' +
+                    '<div>' +
+                    '  <select name="lots[' + idx + '].materiaPrimeraId">' +
+                    options +
+                    '  </select>' +
+                    hiddenMpNova +
+                    '</div>' +
+                    '<div>' +
+                    '  <input type="number" name="lots[' + idx + '].quantitat"' +
+                    '         placeholder="0.0" min="0.01" step="0.01"' +
+                    '         value="' + (quantitat != null ? quantitat : '') + '"/>' +
+                    '</div>' +
+                    '<div>' +
+                    '  <input type="text" name="lots[' + idx + '].unitats"' +
+                    '         placeholder="kg, L, sacs…" maxlength="20"' +
+                    '         value="' + escAttr(unitats || '') + '"/>' +
+                    '</div>' +
+                    '<div>' +
+                    '  <input type="date" name="lots[' + idx + '].dataCaducitat"' +
+                    '         value="' + escAttr(dataCaducitat || '') + '"/>' +
+                    '</div>' +
+                    '<button type="button" class="btn-remove-line"' +
+                    '        onclick="eliminarLinia(this, ' + idx + ')" title="Eliminar lot">×</button>';
+            container.appendChild(div);
             }
 
             /**
@@ -739,14 +746,14 @@
              * No permet eliminar l'última fila.
              */
             function eliminarLinia(btn, idx) {
-                const container = document.getElementById('liniesContainer');
-                const files = container.querySelectorAll('.line-row');
-                if (files.length <= 1) {
-                    alert([[#{error.min_one_lot}]]);
-                    return;
-                }
-                const row = document.getElementById('linia-' + idx) || btn.closest('.line-row');
-                if (row)
+            const container = document.getElementById('liniesContainer');
+            const files = container.querySelectorAll('.line-row');
+            if (files.length <= 1) {
+            alert([[#{error.min_one_lot}]]);
+            return;
+            }
+            const row = document.getElementById('linia-' + idx) || btn.closest('.line-row');
+            if (row)
                     row.remove();
             }
 
@@ -758,93 +765,84 @@
              * Actualitza la UI quan l'usuari selecciona un fitxer per a l'OCR.
              */
             function ocrFitxerSeleccionat(input) {
-                const fitxer = input.files[0];
-                document.getElementById('ocrFileName').textContent = fitxer ? '📎 ' + fitxer.name : '';
-                document.getElementById('btnOcr').disabled = !fitxer;
+            const fitxer = input.files[0];
+            document.getElementById('ocrFileName').textContent = fitxer ? '📎 ' + fitxer.name : '';
+            document.getElementById('btnOcr').disabled = !fitxer;
+            const preview = document.getElementById('ocrPreview');
+            const previewImg = document.getElementById('ocrPreviewImg');
+            const previewPdf = document.getElementById('ocrPreviewPdf');
+            const previewNom = document.getElementById('ocrPreviewNom');
+            if (!fitxer) {
+            preview.style.display = 'none';
+            return;
+            }
 
-                const preview = document.getElementById('ocrPreview');
-                const previewImg = document.getElementById('ocrPreviewImg');
-                const previewPdf = document.getElementById('ocrPreviewPdf');
-                const previewNom = document.getElementById('ocrPreviewNom');
-
-                if (!fitxer) {
-                    preview.style.display = 'none';
-                    return;
-                }
-
-                previewNom.textContent = fitxer.name;
-
-                if (fitxer.type.startsWith('image/')) {
-                    const reader = new FileReader();
-                    reader.onload = function (e) {
-                        previewImg.src = e.target.result;
-                        previewImg.style.display = 'block';
-                        previewPdf.style.display = 'none';
-                        preview.style.display = 'block';
-                    };
-                    reader.readAsDataURL(fitxer);
-                } else {
-                    // PDF
-                    previewImg.style.display = 'none';
-                    previewPdf.style.display = 'block';
-                    preview.style.display = 'block';
-                }
+            previewNom.textContent = fitxer.name;
+            if (fitxer.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+            previewImg.src = e.target.result;
+            previewImg.style.display = 'block';
+            previewPdf.style.display = 'none';
+            preview.style.display = 'block';
+            };
+            reader.readAsDataURL(fitxer);
+            } else {
+            // PDF
+            previewImg.style.display = 'none';
+            previewPdf.style.display = 'block';
+            preview.style.display = 'block';
+            }
             }
 
             /**
              * Envia la imatge al backend per a l'anàlisi OCR amb Gemini i pre-emplena el formulari.
              */
             function executarOcr() {
-                const input = document.getElementById('ocrFile');
-                if (!input.files[0])
+            const input = document.getElementById('ocrFile');
+            if (!input.files[0])
                     return;
-
-                const btn = document.getElementById('btnOcr');
-                const spinner = document.getElementById('ocrSpinner');
-                const status = document.getElementById('ocrStatusText');
-                const alert = document.getElementById('ocrResultAlert');
-
-                btn.disabled = true;
-                spinner.style.display = 'block';
-                status.textContent = [[#{ocr.analyzing}]];
-                alert.style.display = 'none';
-
-                const formData = new FormData();
-                formData.append('imatge', input.files[0]);
-
-                const csrfToken = document.querySelector('meta[name="_csrf"]').content;
-                fetch('/web/albara-proveidor/ocr', {
-                    method: 'POST',
+            const btn = document.getElementById('btnOcr');
+            const spinner = document.getElementById('ocrSpinner');
+            const status = document.getElementById('ocrStatusText');
+            const alert = document.getElementById('ocrResultAlert');
+            btn.disabled = true;
+            spinner.style.display = 'block';
+            status.textContent = [[#{ocr.analyzing}]];
+            alert.style.display = 'none';
+            const formData = new FormData();
+            formData.append('imatge', input.files[0]);
+            const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+            fetch('/web/albara-proveidor/ocr', {
+            method: 'POST',
                     headers: {'X-CSRF-TOKEN': csrfToken},
                     body: formData
-                })
-                        .then(function (resp) {
-                            return resp.json();
-                        })
-                        .then(function (data) {
-                            spinner.style.display = 'none';
-                            btn.disabled = false;
+            })
+                    .then(function (resp) {
+                    return resp.json();
+                    })
+                    .then(function (data) {
+                    spinner.style.display = 'none';
+                    btn.disabled = false;
+                    if (data.error) {
+                    mostrarOcrError(data.error, alert, status);
+                    return;
+                    }
 
-                            if (data.error) {
-                                mostrarOcrError(data.error, alert, status);
-                                return;
-                            }
-
-                            try {
-                                console.log('Resposta OCR backend:', data);
-
-                                // El backend retorna directament l'objecte enriquit (no embolicat en "resultat")
-                                aplicarResultatOcr(data, alert, status);
-                            } catch (e) {
-                                console.error('Error interpretant OCR:', e, data);
-                                mostrarOcrError([[#{ocr.error_parsing}]] + ': ' + e.message, alert, status);
-                            }
-                        })
-                        .catch(function (err) {
-                            spinner.style.display = 'none';
-                            btn.disabled = false;
-                            mostrarOcrError([[#{ocr.error_connection}]] + ': ' + err.message, alert, status);
-                        });
+                    try {
+                    console.log('Resposta OCR backend:', data);
+                    // El backend retorna directament l'objecte enriquit (no embolicat en "resultat")
+                    aplicarResultatOcr(data, alert, status);
+                    } catch (e) {
+                    console.error('Error interpretant OCR:', e, data);
+                    mostrarOcrError([[#{ocr.error_parsing}]] + ': ' + e.message, alert, status);
+                    }
+                    })
+                    .catch(function (err) {
+                    spinner.style.display = 'none';
+                    btn.disabled = false;
+                    mostrarOcrError([[#{ocr.error_connection}]] + ': ' + err.message, alert, status);
+                    });
             }
 
             /**
@@ -855,9 +853,9 @@
              * @returns {boolean}
              */
             function coincidenciaFuzzy(dbNom, ocrNom) {
-                const dbLow = dbNom.trim().toLowerCase();
-                const ocrLow = ocrNom.trim().toLowerCase();
-                return dbLow.includes(ocrLow) || ocrLow.includes(dbLow);
+            const dbLow = dbNom.trim().toLowerCase();
+            const ocrLow = ocrNom.trim().toLowerCase();
+            return dbLow.includes(ocrLow) || ocrLow.includes(dbLow);
             }
 
             /**
@@ -866,125 +864,121 @@
              * @param {Object} r - objecte JSON enriquit retornat pel backend
              */
             function aplicarResultatOcr(r, alertEl, statusEl) {
-                let canvis = 0;
-                const entitatsNoTrobades = [];
+            let canvis = 0;
+            const entitatsNoTrobades = [];
+            // Data de recepció (igual que abans)
+            if (r.dataRecepcio) {
+            document.getElementById('dataRecepcio').value = r.dataRecepcio;
+            canvis++;
+            }
 
-                // Data de recepció (igual que abans)
-                if (r.dataRecepcio) {
-                    document.getElementById('dataRecepcio').value = r.dataRecepcio;
-                    canvis++;
-                }
+            // Proveïdor
+            const sel = document.getElementById('proveidorId');
+            if (sel) {
+            if (!r.proveidorNou && r.proveidorId) {
+            sel.value = String(r.proveidorId);
+            canvis++;
+            } else if (r.proveidorNou) {
+            // No existeix — NO creem, informem en vermell
+            const nomProv = r.nomProveidor || '(desconegut)';
+            const cifProv = r.cifProveidor || '';
+            entitatsNoTrobades.push('Proveïdor: "' + nomProv +
+                    (cifProv ? ' (' + cifProv + ')' : '') + '"');
+            }
+            }
 
-                // Proveïdor
-                const sel = document.getElementById('proveidorId');
-                if (sel) {
-                    if (!r.proveidorNou && r.proveidorId) {
-                        sel.value = String(r.proveidorId);
-                        canvis++;
-                    } else if (r.proveidorNou) {
-                        // No existeix — NO creem, informem en vermell
-                        const nomProv = r.nomProveidor || '(desconegut)';
-                        const cifProv = r.cifProveidor || '';
-                        entitatsNoTrobades.push('Proveïdor: "' + nomProv +
-                                (cifProv ? ' (' + cifProv + ')' : '') + '"');
-                    }
-                }
+            // Lots
+            const lotsOcr = r.lots || r.linies;
+            if (lotsOcr && lotsOcr.length > 0) {
+            document.getElementById('liniesContainer').innerHTML = '';
+            lineIndex = 0;
+            lotsOcr.forEach(function (l) {
+            if (!l.materiaPrimeraNova && l.materiaPrimeraId) {
+            afegirLinia(l.idLot || '', l.materiaPrimeraId,
+                    l.quantitat || '', l.unitats || '', null);
+            } else if (l.materiaPrimeraNova) {
+            // No existeix — afegim fila sense MP seleccionada
+            const nomMp = l.nomMateriaPrimera || '(desconeguda)';
+            afegirLinia(l.idLot || '', null,
+                    l.quantitat || '', l.unitats || '', null);
+            entitatsNoTrobades.push('Matèria primera: "' + nomMp + '"');
+            } else {
+            afegirLinia(l.idLot || '', null, l.quantitat || '', l.unitats || '', null);
+            }
+            canvis++;
+            });
+            }
 
-                // Lots
-                const lotsOcr = r.lots || r.linies;
-                if (lotsOcr && lotsOcr.length > 0) {
-                    document.getElementById('liniesContainer').innerHTML = '';
-                    lineIndex = 0;
-                    lotsOcr.forEach(function (l) {
-                        if (!l.materiaPrimeraNova && l.materiaPrimeraId) {
-                            afegirLinia(l.idLot || '', l.materiaPrimeraId,
-                                    l.quantitat || '', l.unitats || '', null);
-                        } else if (l.materiaPrimeraNova) {
-                            // No existeix — afegim fila sense MP seleccionada
-                            const nomMp = l.nomMateriaPrimera || '(desconeguda)';
-                            afegirLinia(l.idLot || '', null,
-                                    l.quantitat || '', l.unitats || '', null);
-                            entitatsNoTrobades.push('Matèria primera: "' + nomMp + '"');
-                        } else {
-                            afegirLinia(l.idLot || '', null, l.quantitat || '', l.unitats || '', null);
-                        }
-                        canvis++;
-                    });
-                }
-
-                statusEl.textContent = '';
-
-                if (entitatsNoTrobades.length > 0) {
-                    // Missatge VERMELL — cal crear manualment
-                    alertEl.className = 'ocr-result-alert ocr-result-error';
-                    alertEl.innerHTML = '<strong>' + [[#{ocr.attention}]] + ':</strong> ' + [[#{ocr.missing_entities}]] + '<br><br>'
-                            + entitatsNoTrobades.map(function (e) {
-                                return '✗ ' + escHtml(e);
-                            }).join('<br>');
-                } else {
-                    // Tot resolt — missatge VERD
-                    alertEl.className = 'ocr-result-alert ocr-result-ok';
-                    alertEl.textContent = [[#{ocr.success_extracted}]].replace('{0}', canvis);
-                }
-                alertEl.style.display = 'block';
+            statusEl.textContent = '';
+            if (entitatsNoTrobades.length > 0) {
+            // Missatge VERMELL — cal crear manualment
+            alertEl.className = 'ocr-result-alert ocr-result-error';
+            alertEl.innerHTML = '<strong>' + [[#{ocr.attention}]] + ':</strong> ' + [[#{ocr.missing_entities}]] + '<br><br>'
+                    + entitatsNoTrobades.map(function (e) {
+                    return '✗ ' + escHtml(e);
+                    }).join('<br>');
+            } else {
+            // Tot resolt — missatge VERD
+            alertEl.className = 'ocr-result-alert ocr-result-ok';
+            alertEl.textContent = [[#{ocr.success_extracted}]].replace('{0}', canvis);
+            }
+            alertEl.style.display = 'block';
             }
 
             function mostrarOcrError(msg, alertEl, statusEl) {
-                statusEl.textContent = '';
-                alertEl.className = 'ocr-result-alert ocr-result-error';
-                alertEl.textContent = '✗ ' + msg;
-                alertEl.style.display = 'block';
+            statusEl.textContent = '';
+            alertEl.className = 'ocr-result-alert ocr-result-error';
+            alertEl.textContent = '✗ ' + msg;
+            alertEl.style.display = 'block';
             }
 
             /* ── Utilitats ── */
             function escHtml(s) {
-                if (s == null)
+            if (s == null)
                     return '';
-                return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
-                        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             }
             function escAttr(s) {
-                return escHtml(s).replace(/'/g, '&#39;');
+            return escHtml(s).replace(/'/g, '&#39;');
             }
 
             document.getElementById('formPrincipal').addEventListener('submit', function () {
-                const ocrFitxer = document.getElementById('ocrFile').files[0];
-                const fitxersInput = document.getElementById('fitxers');
-
-                if (ocrFitxer) {
-                    const dt = new DataTransfer();
-                    dt.items.add(ocrFitxer);
-                    Array.from(fitxersInput.files).forEach(function (f) {
-                        dt.items.add(f);
-                    });
-                    fitxersInput.files = dt.files;
-                }
+            const ocrFitxer = document.getElementById('ocrFile').files[0];
+            const fitxersInput = document.getElementById('fitxers');
+            if (ocrFitxer) {
+            const dt = new DataTransfer();
+            dt.items.add(ocrFitxer);
+            Array.from(fitxersInput.files).forEach(function (f) {
+            dt.items.add(f);
             });
-
+            fitxersInput.files = dt.files;
+            }
+            });
             /**
              * Desactiva el botó de submit un cop premut per evitar l'enviament doble.
              * La validació de duplicat al backend és la barrera definitiva; aquesta
              * mesura millorar únicament l'experiència d'usuari.
              */
             document.getElementById('formPrincipal').addEventListener('submit', function (e) {
-                // Primer deixem que l'event OCR copii la imatge al camp fitxers (ja existia)
-                const ocrFitxer = document.getElementById('ocrFile').files[0];
-                const fitxersInput = document.getElementById('fitxers');
-                if (ocrFitxer) {
-                    const dt = new DataTransfer();
-                    dt.items.add(ocrFitxer);
-                    Array.from(fitxersInput.files).forEach(function (f) {
-                        dt.items.add(f);
-                    });
-                    fitxersInput.files = dt.files;
-                }
+            // Primer deixem que l'event OCR copii la imatge al camp fitxers (ja existia)
+            const ocrFitxer = document.getElementById('ocrFile').files[0];
+            const fitxersInput = document.getElementById('fitxers');
+            if (ocrFitxer) {
+            const dt = new DataTransfer();
+            dt.items.add(ocrFitxer);
+            Array.from(fitxersInput.files).forEach(function (f) {
+            dt.items.add(f);
+            });
+            fitxersInput.files = dt.files;
+            }
 
-                // Desactivem el botó per evitar el doble submit
-                const btnSubmit = this.querySelector('button[type="submit"].btn-primary');
-                if (btnSubmit) {
-                    btnSubmit.disabled = true;
-                    btnSubmit.textContent = [[#{action.saving}]];
-                }
+            // Desactivem el botó per evitar el doble submit
+            const btnSubmit = this.querySelector('button[type="submit"].btn-primary');
+            if (btnSubmit) {
+            btnSubmit.disabled = true;
+            btnSubmit.textContent = [[#{action.saving}]];
+            }
             }, {once: true}); // once:true garanteix que l'event s'elimina ell sol
         </script>
     </body>

@@ -33,7 +33,7 @@ public class ClientDTO {
     /**
      * Cognoms del client. Obligatoris.
      */
-    @NotBlank(message = "{validation.cognoms.blank}")
+    
     @Size(max = 150, message = "{validation.cognoms.size150}")
     private String cognoms;
 

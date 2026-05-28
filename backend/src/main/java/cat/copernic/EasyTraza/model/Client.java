@@ -21,7 +21,7 @@ public class Client {
     @Column(nullable = false, length = 150)
     private String nom;
 
-    @Column(nullable = false, length = 150)
+    @Column(length = 150)
     private String cognoms;
 
     @Column(length = 300)

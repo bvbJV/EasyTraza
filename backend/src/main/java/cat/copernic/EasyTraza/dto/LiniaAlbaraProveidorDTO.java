@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
+import java.time.LocalDate;
 
 /**
  * DTO per a les línies d'un albarà de proveïdor. Cada línia identifica un lot,
@@ -29,8 +30,6 @@ public class LiniaAlbaraProveidorDTO {
     @NotNull(message = "{validation.materiaprimera.null}")
     private Long materiaPrimeraId;
 
-
-
     /**
      * Nom de la matèria primera (sols per a la vista).
      */
@@ -47,17 +46,20 @@ public class LiniaAlbaraProveidorDTO {
     @Size(max = 20, message = "{validation.unitats.size20}")
     private String unitats;
 
+    private LocalDate dataCaducitat;
+
     public LiniaAlbaraProveidorDTO() {
     }
 
     public LiniaAlbaraProveidorDTO(Long id, String idLot, Long materiaPrimeraId,
-            String materiaPrimeraNom, Double quantitat, String unitats) {
+            String materiaPrimeraNom, Double quantitat, String unitats, LocalDate dataCaducitat) {
         this.id = id;
         this.idLot = idLot;
         this.materiaPrimeraId = materiaPrimeraId;
         this.materiaPrimeraNom = materiaPrimeraNom;
         this.quantitat = quantitat;
         this.unitats = unitats;
+        this.dataCaducitat = dataCaducitat;
     }
 
     public Long getId() {
@@ -106,5 +108,13 @@ public class LiniaAlbaraProveidorDTO {
 
     public void setUnitats(String unitats) {
         this.unitats = unitats;
+    }
+
+    public LocalDate getDataCaducitat() {
+        return dataCaducitat;
+    }
+
+    public void setDataCaducitat(LocalDate dataCaducitat) {
+        this.dataCaducitat = dataCaducitat;
     }
 }

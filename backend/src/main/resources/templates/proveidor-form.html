@@ -191,9 +191,9 @@
                     Crear: POST /web/proveidors
                     Editar: POST /web/proveidors/{id}/editar
                 -->
-                <form th:action="${proveidor.cif != null and !#strings.isEmpty(proveidor.cif)}
-                      ? @{/web/proveidors/{cif}/editar(cif=${proveidor.cif})}
-                      : @{/web/proveidors}"
+                <form th:action="${accio == 'Crear'}
+                      ? @{/web/proveidors}
+                      : @{/web/proveidors/{cif}/editar(cif=${proveidor.cif})}"
                       th:object="${proveidor}"
                       method="post">
 
