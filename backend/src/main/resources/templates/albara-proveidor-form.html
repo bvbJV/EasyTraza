@@ -4,7 +4,7 @@
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
         <meta name="_csrf" th:content="${_csrf.token}"/>
-        <title th:text="${accio} + ' Albarà Proveïdor – EasyTraza'">Albarà Proveïdor – EasyTraza</title>
+        <title th:text="${accio == 'Crear'} ? #{title.supplier_delivery_form.create} : #{title.supplier_delivery_form.edit}">Albarà Proveïdor – EasyTraza</title>
         <link rel="stylesheet" th:href="@{/css/shared.css}"/>
         <style>
 
@@ -401,11 +401,11 @@
 
             <div class="page-header">
                 <div class="breadcrumb">
-                    <a th:href="@{/web/albara-proveidor}">Albarans de proveïdor</a>
+                    <a th:href="@{/web/albara-proveidor}" th:text="#{entity.supplier_delivery_notes}">Albarans de proveïdor</a>
                     <span>›</span>
-                    <span th:text="${accio}">Crear</span>
+                    <span th:text="${accio == 'Crear'} ? #{action.create} : #{action.edit}">Crear</span>
                 </div>
-                <h1 th:text="${accio} + ' Albarà de Proveïdor'">Albarà de Proveïdor</h1>
+                <h1 th:text="${accio == 'Crear'} ? #{form.supplier_delivery.heading.create} : #{form.supplier_delivery.heading.edit}">Albarà de Proveïdor</h1>
             </div>
 
             <!-- Error general -->
@@ -426,9 +426,9 @@
                     <rect x="3" y="3" width="18" height="18" rx="2"/>
                     <path d="M3 9h18M9 21V9"/>
                     </svg>
-                    Escaneig OCR amb IA (opcional)
+                    <span th:text="#{ocr.title}" th:remove="tag">Escaneig OCR amb IA (opcional)</span>
                 </div>
-                <p class="ocr-description">
+                <p class="ocr-description" th:text="#{ocr.description}">
                     Selecciona una foto o escaneig de l'albarà del proveïdor. La intel·ligència artificial
                     intentarà extreure automàticament les dades i pre-emplenarà el formulari.
                     Pots revisar i corregir els camps abans de desar.
@@ -441,7 +441,7 @@
                         <polyline points="17 8 12 3 7 8"/>
                         <line x1="12" y1="3" x2="12" y2="15"/>
                         </svg>
-                        Fes clic per seleccionar una imatge (JPG, PNG, WebP, PDF)
+                        <span th:text="#{ocr.upload_prompt}" th:remove="tag">Fes clic per seleccionar una imatge (JPG, PNG, WebP, PDF)</span>
                     </label>
                     <input type="file" id="ocrFile" accept="image/*,application/pdf"
                            onchange="ocrFitxerSeleccionat(this)"/>
@@ -460,7 +460,7 @@
                         <circle cx="11" cy="11" r="8"/>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"/>
                         </svg>
-                        Escanejar i emplenar
+                        <span th:text="#{ocr.scan_button}" th:remove="tag">Escanejar i emplenar</span>
                     </button>
                     <div class="ocr-status">
                         <div class="spinner" id="ocrSpinner"></div>
@@ -488,16 +488,16 @@
                         <line x1="8" y1="2" x2="8" y2="6"/>
                         <line x1="3" y1="10" x2="21" y2="10"/>
                         </svg>
-                        Dades de l'albarà
+                        <span th:text="#{form.delivery_note_data}" th:remove="tag">Dades de l'albarà</span>
                     </div>
 
                     <!-- Fitxers de l'albarà -->
                     <div class="form-group">
-                        <label for="fitxers">Documents de l'albarà (imatges o PDF)</label>
+                        <label for="fitxers" th:text="#{form.delivery_note_documents}">Documents de l'albarà (imatges o PDF)</label>
                         <input type="file" id="fitxers" name="fitxers"
                                accept="image/*,application/pdf" multiple/>
                         <p class="form-hint"
-                           id="fitxersHint">
+                           id="fitxersHint" th:text="#{form.delivery_note_documents_hint}">
                             Opcional. Si has escanejat l'albarà, la imatge es guardarà automàticament.
                             Pots afegir documents addicionals (JPG, PNG, PDF).
                         </p>
@@ -507,7 +507,7 @@
                         <!-- Data de recepció -->
                         <div class="form-group">
                             <label for="dataRecepcio">
-                                Data de recepció <span class="required">*</span>
+                                <span th:text="#{field.reception_date}" th:remove="tag">Data de recepció</span> <span class="required">*</span>
                             </label>
                             <input type="date"
                                    id="dataRecepcio"
@@ -527,12 +527,12 @@
                         <!-- Proveïdor -->
                         <div class="form-group">
                             <label for="proveidorId">
-                                Proveïdor <span class="required">*</span>
+                                <span th:text="#{field.supplier}" th:remove="tag">Proveïdor</span> <span class="required">*</span>
                             </label>
                             <select id="proveidorId"
                                     th:field="*{proveidorId}"
                                     th:classappend="${#fields.hasErrors('proveidorId')} ? 'is-invalid'">
-                                <option value="">— Selecciona un proveïdor —</option>
+                                <option value="" th:text="#{placeholder.select_supplier}">— Selecciona un proveïdor —</option>
                                 <option th:each="p : ${proveidors}"
                                         th:value="${p.cif}"
                                         th:text="${p.nom} + ' (' + ${p.cif} + ')'">
@@ -562,15 +562,15 @@
                         <rect x="2" y="7" width="20" height="14" rx="2"/>
                         <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
                         </svg>
-                        Lots rebuts
+                        <span th:text="#{section.lots_received}" th:remove="tag">Lots rebuts</span>
                     </div>
 
                     <!-- Capçalera -->
                     <div class="lines-header" style="grid-template-columns: 1fr 1.4fr 80px 80px 40px">
-                        <span>Id Lot <span style="color:#ef4444">*</span></span>
-                        <span>Matèria Primera <span style="color:#ef4444">*</span></span>
-                        <span>Quantitat <span style="color:#ef4444">*</span></span>
-                        <span>Unitats <span style="color:#ef4444">*</span></span>
+                        <span><span th:text="#{field.lot_id}" th:remove="tag">Id Lot</span> <span style="color:#ef4444">*</span></span>
+                        <span><span th:text="#{field.raw_material}" th:remove="tag">Matèria Primera</span> <span style="color:#ef4444">*</span></span>
+                        <span><span th:text="#{field.quantity}" th:remove="tag">Quantitat</span> <span style="color:#ef4444">*</span></span>
+                        <span><span th:text="#{field.units}" th:remove="tag">Unitats</span> <span style="color:#ef4444">*</span></span>
                         <span></span>
                     </div>
 
@@ -597,7 +597,7 @@
                             <div>
                                 <select th:field="*{lots[__${stat.index}__].materiaPrimeraId}"
                                         th:classappend="${#fields.hasErrors('lots[' + stat.index + '].materiaPrimeraId')} ? 'is-invalid'">
-                                    <option value="">— Selecciona —</option>
+                                    <option value="" th:text="#{placeholder.select_raw_material}">— Selecciona —</option>
                                     <option th:each="mp : ${materiesPrimeres}"
                                             th:value="${mp.id}"
                                             th:text="${mp.nom}">
@@ -625,7 +625,7 @@
                             <div>
                                 <input type="text"
                                        th:field="*{lots[__${stat.index}__].unitats}"
-                                       placeholder="kg, L, sacs…"
+                                       th:placeholder="#{placeholder.units}" placeholder="kg, L, sacs…"
                                        maxlength="20"/>
                             </div>
 
@@ -653,7 +653,7 @@
                         <line x1="12" y1="5" x2="12" y2="19"/>
                         <line x1="5" y1="12" x2="19" y2="12"/>
                         </svg>
-                        Afegir lot
+                        <span th:text="#{action.add_lot}" th:remove="tag">Afegir lot</span>
                     </button>
 
                 </div>
@@ -661,11 +661,11 @@
                 <!-- Botons -->
                 <div class="form-actions">
                     <button type="submit" class="btn-primary"
-                            th:text="${accio == 'Crear'} ? 'Crear Albarà' : 'Desar Canvis'">
+                            th:text="${accio == 'Crear'} ? #{action.save} : #{action.save_changes}">
                         Desar
                     </button>
                     <a th:href="@{/web/albara-proveidor}" class="btn-secondary">
-                        Cancel·lar
+                        <span th:text="#{action.cancel}" th:remove="tag">Cancel·lar</span>
                     </a>
                 </div>
 
@@ -690,7 +690,7 @@
                 const idx = lineIndex++;
                 const container = document.getElementById('liniesContainer');
 
-                let options = '<option value="">— Selecciona —</option>';
+                let options = '<option value="">' + [[#{placeholder.select_raw_material}]] + '</option>';
                 MATERIES_PRIMERES.forEach(function (mp) {
                     const sel = (mpId && String(mp.id) === String(mpId)) ? ' selected' : '';
                     options += '<option value="' + mp.id + '"' + sel + '>' + escHtml(mp.nom) + '</option>';
@@ -699,7 +699,7 @@
                 // Si és una matèria primera nova, injectem opció temporal i camp hidden
                 let hiddenMpNova = '';
                 if (nomMpNova) {
-                    options += '<option value="" selected>' + escHtml(nomMpNova) + ' ✦ es crearà al desar</option>';
+                    options += '<option value="" selected>' + escHtml(nomMpNova) + ' ✦ ' + [[#{ocr.created_on_save}]] + '</option>';
                     hiddenMpNova = '<input type="hidden" name="lots[' + idx + '].nomMateriaPrimeraNova" value="' + escAttr(nomMpNova) + '"/>';
                 }
 
@@ -742,7 +742,7 @@
                 const container = document.getElementById('liniesContainer');
                 const files = container.querySelectorAll('.line-row');
                 if (files.length <= 1) {
-                    alert('Cal mantenir almenys un lot a l\'albarà.');
+                    alert([[#{error.min_one_lot}]]);
                     return;
                 }
                 const row = document.getElementById('linia-' + idx) || btn.closest('.line-row');
@@ -806,7 +806,7 @@
 
                 btn.disabled = true;
                 spinner.style.display = 'block';
-                status.textContent = 'Analitzant imatge amb IA…';
+                status.textContent = [[#{ocr.analyzing}]];
                 alert.style.display = 'none';
 
                 const formData = new FormData();
@@ -837,13 +837,13 @@
                                 aplicarResultatOcr(data, alert, status);
                             } catch (e) {
                                 console.error('Error interpretant OCR:', e, data);
-                                mostrarOcrError('No s\'ha pogut interpretar la resposta de la IA. Detall: ' + e.message, alert, status);
+                                mostrarOcrError([[#{ocr.error_parsing}]] + ': ' + e.message, alert, status);
                             }
                         })
                         .catch(function (err) {
                             spinner.style.display = 'none';
                             btn.disabled = false;
-                            mostrarOcrError('Error de connexió: ' + err.message, alert, status);
+                            mostrarOcrError([[#{ocr.error_connection}]] + ': ' + err.message, alert, status);
                         });
             }
 
@@ -917,15 +917,14 @@
                 if (entitatsNoTrobades.length > 0) {
                     // Missatge VERMELL — cal crear manualment
                     alertEl.className = 'ocr-result-alert ocr-result-error';
-                    alertEl.innerHTML = '<strong>Atenció:</strong> Les entitats següents no existeixen al sistema '
-                            + 'i cal crear-les manualment abans de desar l\'albarà:<br><br>'
+                    alertEl.innerHTML = '<strong>' + [[#{ocr.attention}]] + ':</strong> ' + [[#{ocr.missing_entities}]] + '<br><br>'
                             + entitatsNoTrobades.map(function (e) {
                                 return '✗ ' + escHtml(e);
                             }).join('<br>');
                 } else {
                     // Tot resolt — missatge VERD
                     alertEl.className = 'ocr-result-alert ocr-result-ok';
-                    alertEl.textContent = 'S\'han extret ' + canvis + ' camp(s). Revisa i corregeix si cal.';
+                    alertEl.textContent = [[#{ocr.success_extracted}]].replace('{0}', canvis);
                 }
                 alertEl.style.display = 'block';
             }
@@ -984,7 +983,7 @@
                 const btnSubmit = this.querySelector('button[type="submit"].btn-primary');
                 if (btnSubmit) {
                     btnSubmit.disabled = true;
-                    btnSubmit.textContent = 'Desant…';
+                    btnSubmit.textContent = [[#{action.saving}]];
                 }
             }, {once: true}); // once:true garanteix que l'event s'elimina ell sol
         </script>

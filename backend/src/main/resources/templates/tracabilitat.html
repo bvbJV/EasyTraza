@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Traçabilitat – EasyTraza</title>
+    <title th:text="#{title.traceability}">Traçabilitat</title>
     <link rel="stylesheet" th:href="@{/css/shared.css}"/>
     <style>
         .page-header {
@@ -132,8 +132,8 @@
 
     <div class="page-header">
         <div>
-            <h1>Traçabilitat per lot</h1>
-            <p>Consulta la producció generada amb un lot determinat</p>
+            <h1 th:text="#{page.traceability.heading}">Traçabilitat per lot</h1>
+            <p th:text="#{page.traceability.subtitle}">Consulta la producció generada amb un lot determinat</p>
         </div>
     </div>
 
@@ -156,7 +156,7 @@
              stroke="currentColor" stroke-width="2">
             <polyline points="15 18 9 12 15 6"/>
         </svg>
-        Tornar als lots
+        <span th:text="#{action.back_to_lots}">Tornar als lots</span>
     </a>
 
     <!-- Resum total -->
@@ -165,20 +165,21 @@
              stroke="currentColor" stroke-width="2">
             <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
         </svg>
-        Total unitats lliurades:
+        <span th:text="#{page.traceability.total_units}">Total unitats lliurades:</span>
         <strong th:text="${#aggregates.sum(linies.![quantitat])}"></strong>
     </div>
 
     <!-- Taula de línies -->
     <div class="card">
-        <table>
+        <div class="table-wrapper">
+<table>
             <thead>
                 <tr>
-                    <th>Producte fabricat</th>
-                    <th>Quantitat</th>
-                    <th>Client</th>
-                    <th>Núm. albarà</th>
-                    <th>Data albarà</th>
+                    <th th:text="#{field.manufactured_product}">Producte fabricat</th>
+                    <th th:text="#{field.quantity}">Quantitat</th>
+                    <th th:text="#{field.client}">Client</th>
+                    <th th:text="#{field.delivery_note_number}">Núm. albarà</th>
+                    <th th:text="#{field.delivery_note_date}">Data albarà</th>
                 </tr>
             </thead>
             <tbody>
@@ -192,7 +193,7 @@
                                 <circle cx="11" cy="11" r="8"/>
                                 <line x1="21" y1="21" x2="16.65" y2="16.65"/>
                             </svg>
-                            <p>No hi ha producció registrada per a aquest lot.</p>
+                            <p th:text="#{page.traceability.empty}">No hi ha producció registrada per a aquest lot.</p>
                         </div>
                     </td>
                 </tr>
@@ -216,6 +217,7 @@
 
             </tbody>
         </table>
+</div>
     </div>
 
 </main>

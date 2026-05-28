@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-        <title th:text="${accio} + ' Albarà Client – EasyTraza'">Albarà Client – EasyTraza</title>
+        <title th:text="${accio == 'Crear'} ? #{title.client_delivery_form.create} : #{title.client_delivery_form.edit}">Albarà Client – EasyTraza</title>
         <link rel="stylesheet" th:href="@{/css/shared.css}"/>
         <style>
             .page-header {
@@ -249,11 +249,11 @@
 
             <div class="page-header">
                 <div class="breadcrumb">
-                    <a th:href="@{/web/albara-client}">Albarans Client</a>
+                    <a th:href="@{/web/albara-client}" th:text="#{entity.client_delivery_notes}">Albarans Client</a>
                     <span>›</span>
-                    <span th:text="${accio}">Crear</span>
+                    <span th:text="${accio == 'Crear'} ? #{action.create} : #{action.edit}">Crear</span>
                 </div>
-                <h1 th:text="${accio} + ' Albarà de Client'">Albarà de Client</h1>
+                <h1 th:text="${accio == 'Crear'} ? #{form.client_delivery.heading.create} : #{form.client_delivery.heading.edit}">Albarà de Client</h1>
             </div>
 
             <!-- Error general -->
@@ -279,14 +279,14 @@
                       method="post">
 
                     <!-- ═══ CAPÇALERA ═══ -->
-                    <p class="section-title">Dades de la capçalera</p>
+                    <p class="section-title" th:text="#{section.header_data}">Dades de la capçalera</p>
 
                     <div class="form-grid">
 
                         <!-- Camp: Data i hora -->
                         <div class="form-group">
                             <label for="dataHora">
-                                Data i hora <span class="required">*</span>
+                                <span th:text="#{field.date_time}" th:remove="tag">Data i hora</span> <span class="required">*</span>
                             </label>
                             <input type="datetime-local"
                                    id="dataHora"
@@ -306,12 +306,12 @@
                         <!-- Camp: Client -->
                         <div class="form-group">
                             <label for="clientNif">
-                                Client <span class="required">*</span>
+                                <span th:text="#{field.client}" th:remove="tag">Client</span> <span class="required">*</span>
                             </label>
                             <select id="clientNif"
                                     th:field="*{clientNif}"
                                     th:classappend="${#fields.hasErrors('clientNif')} ? 'is-invalid'">
-                                <option value="">-- Selecciona un client --</option>
+                                <option value="" th:text="#{placeholder.select_client}">-- Selecciona un client --</option>
                                 <option th:each="c : ${clients}"
                                         th:value="${c.nif}"
                                         th:text="${c.nom} + ' ' + ${c.cognoms} + ' (' + ${c.nif} + ')'">
@@ -331,7 +331,7 @@
                     </div>
 
                     <!-- ═══ LÍNIES DE PRODUCCIÓ ═══ -->
-                    <p class="section-title" style="margin-top: 8px;">Línies de producció</p>
+                    <p class="section-title" style="margin-top: 8px;" th:text="#{section.production_lines}">Línies de producció</p>
 
                     <!-- Error global línies -->
                     <div class="linies-error" th:if="${#fields.hasErrors('linies')}">
@@ -346,9 +346,9 @@
 
                     <!-- Capçalera columnes -->
                     <div class="lines-header">
-                        <span>Producte <span style="color:#ef4444">*</span></span>
-                        <span>Operari <span style="color:#ef4444">*</span></span>
-                        <span>Quantitat <span style="color:#ef4444">*</span></span>
+                        <span><span th:text="#{field.product}" th:remove="tag">Producte</span> <span style="color:#ef4444">*</span></span>
+                        <span><span th:text="#{field.worker}" th:remove="tag">Operari</span> <span style="color:#ef4444">*</span></span>
+                        <span><span th:text="#{field.quantity}" th:remove="tag">Quantitat</span> <span style="color:#ef4444">*</span></span>
                         <span></span>
                     </div>
 
@@ -365,7 +365,7 @@
                             <div>
                                 <select th:name="'linies[' + ${iter.index} + '].producteId'"
                                         th:classappend="${#fields.hasErrors('linies[' + iter.index + '].producteId')} ? 'is-invalid'">
-                                    <option value="">— Producte —</option>
+                                    <option value="" th:text="#{placeholder.select_product}">— Producte —</option>
                                     <option th:each="p : ${productes}"
                                             th:value="${p.id}"
                                             th:text="${p.nom}"
@@ -381,7 +381,7 @@
                             <div>
                                 <select th:name="'linies[' + ${iter.index} + '].operariId'"
                                         th:classappend="${#fields.hasErrors('linies[' + iter.index + '].operariId')} ? 'is-invalid'">
-                                    <option value="">— Operari —</option>
+                                    <option value="" th:text="#{placeholder.select_worker}">— Operari —</option>
                                     <option th:each="o : ${operaris}"
                                             th:value="${o.id}"
                                             th:text="${o.nom} + ' ' + ${o.cognoms}"
@@ -418,17 +418,17 @@
                             <line x1="12" y1="5" x2="12" y2="19"/>
                             <line x1="5" y1="12" x2="19" y2="12"/>
                         </svg>
-                        Afegir línia
+                        <span th:text="#{action.add_line}" th:remove="tag">Afegir línia</span>
                     </button>
 
                     <!-- ═══ BOTONS ═══ -->
                     <div class="form-actions">
                         <button type="submit" class="btn-primary"
-                                th:text="${accio == 'Crear'} ? 'Crear Albarà' : 'Desar Canvis'">
+                                th:text="${accio == 'Crear'} ? #{action.save} : #{action.save_changes}">
                             Desar
                         </button>
                         <a th:href="@{/web/albara-client}" class="btn-secondary">
-                            Cancel·lar
+                            <span th:text="#{action.cancel}" th:remove="tag">Cancel·lar</span>
                         </a>
                     </div>
 
@@ -449,7 +449,7 @@
 
             /* ── Construeix opcions de producte ── */
             function opcionesProducte(selectedId) {
-                let html = '<option value="">— Producte —</option>';
+                let html = '<option value="">' + [[#{placeholder.select_product}]] + '</option>';
                 productes.forEach(function (p) {
                     const sel = (selectedId && String(p.id) === String(selectedId)) ? ' selected' : '';
                     html += '<option value="' + escHtml(p.id) + '"' + sel + '>'
@@ -460,7 +460,7 @@
 
             /* ── Construeix opcions d'operari ── */
             function opcionesOperari(selectedId) {
-                let html = '<option value="">— Operari —</option>';
+                let html = '<option value="">' + [[#{placeholder.select_worker}]] + '</option>';
                 operaris.forEach(function (o) {
                     const sel = (selectedId && String(o.id) === String(selectedId)) ? ' selected' : '';
                     const nom = escHtml(o.nom) + ' ' + escHtml(o.cognoms || '');

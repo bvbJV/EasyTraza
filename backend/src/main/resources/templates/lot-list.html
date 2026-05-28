@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-        <title>Lots – EasyTraza</title>
+        <title th:text="#{title.lots}">Lots – EasyTraza</title>
         <link rel="stylesheet" th:href="@{/css/shared.css}"/>
         <style>
             .page-header {
@@ -218,32 +218,33 @@
 
             <div class="page-header">
                 <div>
-                    <h1>Lots</h1>
-                    <p>Llistat i gestió de tots els lots del sistema</p>
+                    <h1 th:text="#{page.lots.heading}">Lots</h1>
+                    <p th:text="#{page.lots.subtitle}">Llistat i gestió de tots els lots del sistema</p>
                 </div>
             </div>
 
             <!-- ── Filtres RF22 ── -->
             <div class="filter-bar">
                 <div class="filter-group">
-                    <label for="filtreId">Identificador</label>
+                    <label for="filtreId" th:text="#{filter.identifier}">Identificador</label>
                     <input type="text" id="filtreId"
+                           th:placeholder="#{placeholder.search_lot_id}"
                            placeholder="Cerca per ID de lot…"
                            oninput="aplicarFiltres()"/>
                 </div>
                 <div class="filter-group">
-                    <label for="filtreEstat">Estat</label>
+                    <label for="filtreEstat" th:text="#{filter.status}">Estat</label>
                     <select id="filtreEstat" onchange="aplicarFiltres()">
-                        <option value="">Tots els estats</option>
-                        <option value="EN_ESTOC">En estoc</option>
-                        <option value="OBERT">Obert</option>
-                        <option value="ACABAT">Acabat</option>
+                        <option value="" th:text="#{status.all_states}">Tots els estats</option>
+                        <option value="EN_ESTOC" th:text="#{status.in_stock}">En estoc</option>
+                        <option value="OBERT" th:text="#{status.open}">Obert</option>
+                        <option value="ACABAT" th:text="#{status.finished}">Acabat</option>
                     </select>
                 </div>
                 <div class="filter-group">
-                    <label for="filtreMateria">Matèria primera</label>
+                    <label for="filtreMateria" th:text="#{filter.raw_material}">Matèria primera</label>
                     <select id="filtreMateria" onchange="aplicarFiltres()">
-                        <option value="">Totes les matèries</option>
+                        <option value="" th:text="#{placeholder.all_raw_materials}">Totes les matèries</option>
                         <option th:each="mp : ${materiesPrimeres}"
                                 th:value="${mp.nom}"
                                 th:text="${mp.nom}">
@@ -251,21 +252,21 @@
                     </select>
                 </div>
                 <div class="filter-group">
-                    <label for="filtreDataDes">Data obertura des de</label>
+                    <label for="filtreDataDes" th:text="#{filter.opening_from}">Data obertura des de</label>
                     <input type="date" id="filtreDataDes" onchange="aplicarFiltres()"/>
                 </div>
                 <div class="filter-group">
-                    <label for="filtreDataFins">Data obertura fins a</label>
+                    <label for="filtreDataFins" th:text="#{filter.opening_to}">Data obertura fins a</label>
                     <input type="date" id="filtreDataFins" onchange="aplicarFiltres()"/>
                 </div>
-                <button class="btn-reset" onclick="resetFiltres()">
+                <button class="btn-reset" onclick="resetFiltres()" th:text="#{action.clear_filters}">
                     ✕ Netejar filtres
                 </button>
             </div>
 
             <!-- Comptador de resultats -->
             <p class="comptador">
-                Mostrant <strong id="comptador">0</strong> lots
+                <span th:text="#{page.lots.counter}">Mostrant</span> <strong id="comptador">0</strong> <span th:text="#{page.lots.counter_suffix}">lots</span>
             </p>
 
             <!-- Taula RF21 + RF22 -->
@@ -274,14 +275,14 @@
                     <table id="taulaLots">
                         <thead>
                             <tr>
-                                <th onclick="ordenar(0)">Identificador <span class="sort-icon" id="icon-0">↕</span></th>
-                                <th onclick="ordenar(1)">Estat <span class="sort-icon" id="icon-1">↕</span></th>
-                                <th onclick="ordenar(2)">Matèria primera <span class="sort-icon" id="icon-2">↕</span></th>
-                                <th onclick="ordenar(3)">Proveïdor <span class="sort-icon" id="icon-3">↕</span></th>
-                                <th onclick="ordenar(4)">Data caducitat <span class="sort-icon" id="icon-4">↕</span></th>
-                                <th onclick="ordenar(5)">Data obertura <span class="sort-icon" id="icon-5">↕</span></th>
-                                <th onclick="ordenar(6)">Data acabament <span class="sort-icon" id="icon-6">↕</span></th>
-                                <th>Accions</th>
+                                <th onclick="ordenar(0)"><span th:text="#{filter.identifier}" th:remove="tag">Identificador</span> <span class="sort-icon" id="icon-0">↕</span></th>
+                                <th onclick="ordenar(1)"><span th:text="#{field.status}" th:remove="tag">Estat</span> <span class="sort-icon" id="icon-1">↕</span></th>
+                                <th onclick="ordenar(2)"><span th:text="#{field.raw_material}" th:remove="tag">Matèria primera</span> <span class="sort-icon" id="icon-2">↕</span></th>
+                                <th onclick="ordenar(3)"><span th:text="#{field.supplier}" th:remove="tag">Proveïdor</span> <span class="sort-icon" id="icon-3">↕</span></th>
+                                <th onclick="ordenar(4)"><span th:text="#{field.expiry_date}" th:remove="tag">Data caducitat</span> <span class="sort-icon" id="icon-4">↕</span></th>
+                                <th onclick="ordenar(5)"><span th:text="#{field.opening_date}" th:remove="tag">Data obertura</span> <span class="sort-icon" id="icon-5">↕</span></th>
+                                <th onclick="ordenar(6)"><span th:text="#{field.finish_date}" th:remove="tag">Data acabament</span> <span class="sort-icon" id="icon-6">↕</span></th>
+                                <th th:text="#{field.actions}">Accions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -293,7 +294,7 @@
                                         <rect x="2" y="7" width="20" height="14" rx="2"/>
                                         <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
                                         </svg>
-                                        <p>No hi ha lots registrats.</p>
+                                        <p th:text="#{page.lots.empty}">No hi ha lots registrats.</p>
                                     </div>
                                 </td>
                             </tr>
@@ -310,8 +311,8 @@
                                 <td>
                                     <span class="badge-estat"
                                           th:classappend="'badge-' + ${lot.estat}"
-                                          th:text="${lot.estat.name() == 'EN_ESTOC' ? 'En estoc'
-                                          : (lot.estat.name() == 'OBERT' ? 'Obert' : 'Acabat')}">
+                                          th:text="${lot.estat.name() == 'EN_ESTOC' ? #messages.msg('status.in_stock')
+                                          : (lot.estat.name() == 'OBERT' ? #messages.msg('status.open') : #messages.msg('status.finished'))}">
                                     </span>
                                 </td>
                                 <td th:text="${lot.materiaPrimeraNom}"></td>
@@ -341,7 +342,7 @@
                                         <circle cx="11" cy="11" r="8"/>
                                         <line x1="21" y1="21" x2="16.65" y2="16.65"/>
                                         </svg>
-                                        Traçabilitat
+                                        <span th:text="#{title.traceability}" th:remove="tag">Traçabilitat</span>
                                     </a>
 
                                     <span th:if="${lot.estat.name() == 'EN_ESTOC'}"

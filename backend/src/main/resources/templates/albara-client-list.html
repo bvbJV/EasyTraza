@@ -4,7 +4,7 @@
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
         <meta name="_csrf" th:content="${_csrf.token}"/>
-        <title>Albarans Client – EasyTraza</title>
+        <title th:text="#{title.client_delivery_notes}">Albarans Client – EasyTraza</title>
         <link rel="stylesheet" th:href="@{/css/shared.css}"/>
         <style>
             .page-header {
@@ -362,8 +362,8 @@
 
             <div class="page-header">
                 <div>
-                    <h1>Albarans de Client</h1>
-                    <p>Gestiona els lliuraments de producte als clients</p>
+                    <h1 th:text="#{page.client_delivery.heading}">Albarans de Client</h1>
+                    <p th:text="#{page.client_delivery.subtitle}">Gestiona els lliuraments de producte als clients</p>
                 </div>
                 <a th:href="@{/web/albara-client/nou}" class="btn-primary">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -371,7 +371,7 @@
                     <line x1="12" y1="5" x2="12" y2="19"/>
                     <line x1="5" y1="12" x2="19" y2="12"/>
                     </svg>
-                    Nou albarà
+                    <span th:text="#{page.client_delivery.new}">Nou albarà</span>
                 </a>
             </div>
 
@@ -395,25 +395,26 @@
 
             <!-- Filtres -->
             <div class="filter-bar">
-                <label for="filtreClient">Client:</label>
+                <label for="filtreClient" th:text="#{filter.client}">Client:</label>
                 <input type="text" id="filtreClient"
-                       placeholder="Cerca per client…" oninput="filtrarTaula()"/>
-                <label for="filtreEstat">Estat:</label>
+                       th:placeholder="#{placeholder.search_client}" placeholder="Cerca per client…" oninput="filtrarTaula()"/>
+                <label for="filtreEstat" th:text="#{filter.status}">Estat:</label>
                 <select id="filtreEstat" onchange="filtrarTaula()">
-                    <option value="">Tots</option>
-                    <option value="PENDENT">Pendent</option>
-                    <option value="LLIURAT">Lliurat</option>
+                    <option value="" th:text="#{status.all}">Tots</option>
+                    <option value="PENDENT" th:text="#{status.pending}">Pendent</option>
+                    <option value="LLIURAT" th:text="#{status.delivered}">Lliurat</option>
                 </select>
             </div>
 
             <!-- Taula -->
             <div class="card">
-                <table>
+                <div class="table-wrapper">
+<table>
                     <thead>
                         <tr>
                             <th>#</th>
                             <th>
-                                Data i hora
+                                <span th:text="#{field.date_time}" th:remove="tag">Data i hora</span>
                                 <button type="button" onclick="ordenarPerData()"
                                         id="btnOrdre"
                                         style="background:none;border:none;cursor:pointer;
@@ -421,10 +422,10 @@
                                     ↕
                                 </button>
                             </th>
-                            <th>Client</th>
+                            <th th:text="#{field.client}">Client</th>
                             <th>Línies</th>
-                            <th>Estat</th>
-                            <th>Accions</th>
+                            <th th:text="#{field.status}">Estat</th>
+                            <th th:text="#{field.actions}">Accions</th>
                         </tr>
                     </thead>
                     <tbody id="taulaBody">
@@ -438,7 +439,7 @@
                                           2h12a2 2 0 0 0 2-2V8z"/>
                                     <polyline points="14 2 14 8 20 8"/>
                                     </svg>
-                                    <p>No hi ha albarans de client registrats.</p>
+                                    <p th:text="#{page.client_delivery.empty}">No hi ha albarans de client registrats.</p>
                                 </div>
                             </td>
                         </tr>
@@ -456,17 +457,17 @@
 
                             <td>
                                 <span class="badge-linies"
-                                      th:text="${#lists.size(a.linies)} + ' línia(es)'">
+                                      th:text="#{badge.lines_count(${#lists.size(a.linies)})}">
                                 </span>
                             </td>
 
                             <td>
                                 <span class="badge-pendent"
-                                      th:if="${a.estat.name() == 'PENDENT'}">
+                                      th:if="${a.estat.name() == 'PENDENT'}" th:text="#{status.pending}">
                                     Pendent
                                 </span>
                                 <span class="badge-lliurat"
-                                      th:if="${a.estat.name() == 'LLIURAT'}">
+                                      th:if="${a.estat.name() == 'LLIURAT'}" th:text="#{status.delivered}">
                                     Lliurat
                                 </span>
                             </td>
@@ -478,18 +479,18 @@
                                     <button type="button" class="btn-detail"
                                             th:data-id="${a.id}"
                                             onclick="obreDetall(this)">
-                                        Detall
+                                        <span th:text="#{action.detail}" th:remove="tag">Detall</span>
                                     </button>
 
                                     <!-- Albarà PENDENT: botons d'acció -->
                                     <th:block th:if="${a.estat.name() == 'PENDENT'}">
                                         <a th:href="@{/web/albara-client/{id}/editar(id=${a.id})}"
-                                           class="btn-edit">Editar</a>
+                                           class="btn-edit"><span th:text="#{action.edit}" th:remove="tag">Editar</span></a>
 
                                         <button type="button" class="btn-delete"
                                                 th:data-id="${a.id}"
                                                 onclick="obreModalEliminar(this)">
-                                            Eliminar
+                                            <span th:text="#{action.delete}" th:remove="tag">Eliminar</span>
                                         </button>
 
                                         <button type="button" class="btn-lliurar"
@@ -502,7 +503,7 @@
                                             <circle cx="5.5" cy="18.5" r="2.5"/>
                                             <circle cx="18.5" cy="18.5" r="2.5"/>
                                             </svg>
-                                            Lliurar
+                                            <span th:text="#{action.deliver}" th:remove="tag">Lliurar</span>
                                         </button>
                                     </th:block>
 
@@ -512,20 +513,21 @@
 
                     </tbody>
                 </table>
+</div>
             </div>
         </main>
 
         <!-- ═══ MODAL eliminació ═══ -->
         <div class="modal-overlay" id="modalEliminar">
             <div class="modal">
-                <h3>Confirmar eliminació</h3>
-                <p>Estàs a punt d'eliminar l'albarà <strong id="modalEliminarId"></strong>
-                    i totes les seves línies. Aquesta acció no es pot desfer.</p>
+                <h3 th:text="#{modal.confirm_delete}">Confirmar eliminació</h3>
+                <p><span th:text="#{modal.delete.client_delivery}" th:remove="tag">Estàs a punt d'eliminar l'albarà</span> <strong id="modalEliminarId"></strong>
+                    <span th:text="#{modal.delete.client_delivery_suffix}" th:remove="tag">i totes les seves línies. Aquesta acció no es pot desfer.</span></p>
                 <div class="modal-actions">
                     <button class="btn-cancel"
-                            onclick="tancaModal('modalEliminar')">Cancel·lar</button>
+                            onclick="tancaModal('modalEliminar')"><span th:text="#{action.cancel}" th:remove="tag">Cancel·lar</span></button>
                     <form id="formEliminar" method="post">
-                        <button type="submit" class="btn-confirm-delete">Eliminar</button>
+                        <button type="submit" class="btn-confirm-delete"><span th:text="#{action.delete}" th:remove="tag">Eliminar</span></button>
                     </form>
                 </div>
             </div>
@@ -534,16 +536,16 @@
         <!-- ═══ MODAL lliurament ═══ -->
         <div class="modal-overlay" id="modalLliurar">
             <div class="modal">
-                <h3>Confirmar lliurament</h3>
-                <p>Estàs a punt de marcar l'albarà <strong id="modalLliurarId"></strong>
-                    com a <strong>lliurat</strong>. Un cop lliurat, no es podrà modificar
-                    ni eliminar. Aquesta acció no es pot desfer.</p>
+                <h3 th:text="#{modal.confirm_delivery}">Confirmar lliurament</h3>
+                <p><span th:text="#{modal.delivery.prefix}" th:remove="tag">Estàs a punt de marcar l'albarà</span> <strong id="modalLliurarId"></strong>
+                    <span th:text="#{modal.delivery.middle}" th:remove="tag">com a</span> <strong th:text="#{status.delivered}">lliurat</strong>. <span th:text="#{modal.delivery.suffix}" th:remove="tag">Un cop lliurat, no es podrà modificar
+                    ni eliminar. Aquesta acció no es pot desfer.</span></p>
                 <div class="modal-actions">
                     <button class="btn-cancel"
-                            onclick="tancaModal('modalLliurar')">Cancel·lar</button>
+                            onclick="tancaModal('modalLliurar')"><span th:text="#{action.cancel}" th:remove="tag">Cancel·lar</span></button>
                     <form id="formLliurar" method="post">
                         <button type="submit" class="btn-confirm-lliurar">
-                            Confirmar lliurament
+                            <span th:text="#{action.confirm_delivery}" th:remove="tag">Confirmar lliurament</span>
                         </button>
                     </form>
                 </div>
@@ -553,11 +555,11 @@
         <!-- ═══ MODAL detall línies ═══ -->
         <div class="modal-overlay" id="modalDetall">
             <div class="modal modal-wide">
-                <h3>Detall albarà <span id="detallId"></span></h3>
+                <h3><span th:text="#{modal.detail_delivery_note}" th:remove="tag">Detall albarà</span> <span id="detallId"></span></h3>
                 <div id="detallContingut"></div>
                 <div class="modal-actions" style="margin-top:16px">
                     <button class="btn-cancel"
-                            onclick="tancaModal('modalDetall')">Tancar</button>
+                            onclick="tancaModal('modalDetall')"><span th:text="#{action.close}" th:remove="tag">Tancar</span></button>
                 </div>
             </div>
         </div>
@@ -637,29 +639,29 @@
 
                 let html = '';
                 if (!albara) {
-                    html = '<p style="color:#9ca3af;font-size:0.875rem">Sense dades.</p>';
+                    html = '<p style="color:#9ca3af;font-size:0.875rem">' + [[#{modal.no_data}]] + '</p>';
                 } else {
                     const estatBadge = albara.estat === 'LLIURAT'
-                            ? '<span class="badge-lliurat">Lliurat</span>'
-                            : '<span class="badge-pendent">Pendent</span>';
+                            ? '<span class="badge-lliurat">' + [[#{status.delivered}]] + '</span>'
+                            : '<span class="badge-pendent">' + [[#{status.pending}]] + '</span>';
 
                     html += '<div class="modal-info-grid">';
-                    html += '<div><p class="modal-info-label">Data i hora</p>'
+                    html += '<div><p class="modal-info-label">' + [[#{field.date_time}]] + '</p>'
                             + '<p class="modal-info-value">'
                             + escHtml(albara.dataHora) + '</p></div>';
-                    html += '<div><p class="modal-info-label">Client</p>'
+                    html += '<div><p class="modal-info-label">' + [[#{field.client}]] + '</p>'
                             + '<p class="modal-info-value"><strong>'
                             + escHtml(albara.clientNom) + '</strong></p></div>';
-                    html += '<div><p class="modal-info-label">Estat</p>'
+                    html += '<div><p class="modal-info-label">' + [[#{field.status}]] + '</p>'
                             + '<p class="modal-info-value">' + estatBadge + '</p></div>';
                     html += '</div>';
 
                     if (!albara.linies || albara.linies.length === 0) {
                         html += '<p style="color:#9ca3af;font-size:0.875rem">'
-                                + 'Sense línies registrades.</p>';
+                                + [[#{modal.no_lines}]] + '</p>';
                     } else {
                         html += '<table class="linies-table"><thead><tr>'
-                                + '<th>Producte</th><th>Operari</th><th>Quantitat</th>'
+                                + '<th>' + [[#{field.product}]] + '</th><th>' + [[#{field.worker}]] + '</th><th>' + [[#{field.quantity}]] + '</th>'
                                 + '</tr></thead><tbody>';
                         albara.linies.forEach(function (l) {
                             html += '<tr>';

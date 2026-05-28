@@ -4,7 +4,7 @@
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
         <meta name="_csrf" th:content="${_csrf.token}"/>
-        <title>Albarans Proveïdor – EasyTraza</title>
+        <title th:text="#{title.supplier_delivery_notes}">Albarans Proveïdor – EasyTraza</title>
         <link rel="stylesheet" th:href="@{/css/shared.css}"/>
         <style>
 
@@ -323,8 +323,8 @@
 
             <div class="page-header">
                 <div>
-                    <h1>Albarans de Proveïdor</h1>
-                    <p>Gestiona les recepcions de matèria primera</p>
+                    <h1 th:text="#{page.supplier_delivery.heading}">Albarans de Proveïdor</h1>
+                    <p th:text="#{page.supplier_delivery.subtitle}">Gestiona les recepcions de matèria primera</p>
                 </div>
                 <a th:href="@{/web/albara-proveidor/nou}" class="btn-primary">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -332,7 +332,7 @@
                     <line x1="12" y1="5" x2="12" y2="19"/>
                     <line x1="5" y1="12" x2="19" y2="12"/>
                     </svg>
-                    Nou albarà
+                    <span th:text="#{page.supplier_delivery.new}">Nou albarà</span>
                 </a>
             </div>
 
@@ -358,30 +358,31 @@
 
             <!-- Filtres -->
             <div class="filter-bar">
-                <label for="filtreProveidor">Proveïdor:</label>
-                <input type="text" id="filtreProveidor" placeholder="Cerca per proveïdor…"
+                <label for="filtreProveidor" th:text="#{filter.supplier}">Proveïdor:</label>
+                <input type="text" id="filtreProveidor" th:placeholder="#{placeholder.search_supplier}" placeholder="Cerca per proveïdor…"
                        oninput="filtrarTaula()"/>
-                <label for="filtreData">Data:</label>
+                <label for="filtreData" th:text="#{filter.date}">Data:</label>
                 <input type="date" id="filtreData" oninput="filtrarTaula()"/>
             </div>
 
             <!-- Taula -->
             <div class="card">
-                <table>
+                <div class="table-wrapper">
+<table>
                     <thead>
                         <tr>
                             <th>#</th>
                             <th>
-                                Data recepció
+                                <span th:text="#{field.reception_date}" th:remove="tag">Data recepció</span>
                                 <button type="button" onclick="ordenarPerData()"
                                         id="btnOrdre"
                                         style="background:none;border:none;cursor:pointer;color:#9ca3af;font-size:0.75rem;margin-left:4px">
                                     ↕
                                 </button>
                             </th>
-                            <th>Proveïdor</th>
-                            <th>Lots</th>
-                            <th>Accions</th>
+                            <th th:text="#{field.supplier}">Proveïdor</th>
+                            <th><span th:text="#{section.lots}" th:remove="tag">Lots</span></th>
+                            <th th:text="#{field.actions}">Accions</th>
                         </tr>
                     </thead>
                     <tbody id="taulaBody">
@@ -394,7 +395,7 @@
                                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                                     <polyline points="14 2 14 8 20 8"/>
                                     </svg>
-                                    <p>No hi ha albarans de proveïdor registrats.</p>
+                                    <p th:text="#{page.supplier_delivery.empty}">No hi ha albarans de proveïdor registrats.</p>
                                 </div>
                             </td>
                         </tr>
@@ -407,14 +408,14 @@
                             <td><strong th:text="${a.proveidorNom}"></strong></td>
                             <td>
                                 <span class="badge-linies"
-                                      th:text="${#lists.size(a.lots)} + ' lot(s)'"></span>
+                                      th:text="#{badge.lots_count(${#lists.size(a.lots)})}"></span>
                             </td>
                             <td>
                                 <div class="actions">
                                     <!-- Botó detall sempre visible -->
                                     <button type="button" class="btn-detail"
                                             th:data-id="${a.id}"
-                                            onclick="obreDetall(this)">Detall</button>
+                                            onclick="obreDetall(this)"><span th:text="#{action.detail}" th:remove="tag">Detall</span></button>
 
                                     <!-- Lots actius: mostrar avís en lloc dels botons -->
                                     <span class="badge-bloquejat" th:if="${a.teLotsActius}">
@@ -423,35 +424,35 @@
                                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
                                         <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                                         </svg>
-                                        Té lots iniciats/finalitzats
+                                        <span th:text="#{badge.has_active_lots}" th:remove="tag">Té lots iniciats/finalitzats</span>
                                     </span>
 
                                     <!-- Sense lots actius: botons normals -->
                                     <th:block th:unless="${a.teLotsActius}">
                                         <a th:href="@{/web/albara-proveidor/{id}/editar(id=${a.id})}"
-                                           class="btn-edit">Editar</a>
+                                           class="btn-edit"><span th:text="#{action.edit}" th:remove="tag">Editar</span></a>
                                         <button type="button" class="btn-delete"
                                                 th:data-id="${a.id}"
-                                                onclick="obreModal(this)">Eliminar</button>
+                                                onclick="obreModal(this)"><span th:text="#{action.delete}" th:remove="tag">Eliminar</span></button>
                                     </th:block>
                                 </div>
                             </td>
                         </tr>
                     </tbody>
                 </table>
+</div>
             </div>
         </main>
 
         <!-- ═══ MODAL eliminació ═══ -->
         <div class="modal-overlay" id="modalConfirm">
             <div class="modal">
-                <h3>Confirmar eliminació</h3>
-                <p>Estàs a punt d'eliminar l'albarà <strong id="modalId"></strong> i tots els seus lots.
-                    Aquesta acció no es pot desfer.</p>
+                <h3 th:text="#{modal.confirm_delete}">Confirmar eliminació</h3>
+                <p><span th:text="#{modal.delete.supplier_delivery}" th:remove="tag">Estàs a punt d'eliminar l'albarà</span> <strong id="modalId"></strong> <span th:text="#{modal.delete.supplier_delivery_suffix}" th:remove="tag">i tots els seus lots. Aquesta acció no es pot desfer.</span></p>
                 <div class="modal-actions">
-                    <button class="btn-cancel" onclick="tancaModal('modalConfirm')">Cancel·lar</button>
+                    <button class="btn-cancel" onclick="tancaModal('modalConfirm')"><span th:text="#{action.cancel}" th:remove="tag">Cancel·lar</span></button>
                     <form id="formEliminar" method="post">
-                        <button type="submit" class="btn-confirm-delete">Eliminar</button>
+                        <button type="submit" class="btn-confirm-delete"><span th:text="#{action.delete}" th:remove="tag">Eliminar</span></button>
                     </form>
                 </div>
             </div>
@@ -460,10 +461,10 @@
         <!-- ═══ MODAL detall lots ═══ -->
         <div class="modal-overlay" id="modalDetall">
             <div class="modal modal-wide">
-                <h3>Lots de l'albarà <span id="detallId"></span></h3>
+                <h3><span th:text="#{modal.detail_lots}" th:remove="tag">Lots de l'albarà</span> <span id="detallId"></span></h3>
                 <div id="detallContingut"></div>
                 <div class="modal-actions" style="margin-top:16px">
-                    <button class="btn-cancel" onclick="tancaModal('modalDetall')">Tancar</button>
+                    <button class="btn-cancel" onclick="tancaModal('modalDetall')"><span th:text="#{action.close}" th:remove="tag">Tancar</span></button>
                 </div>
             </div>
         </div>
@@ -530,22 +531,22 @@
                 });
                 let html = '';
                 if (!albara) {
-                    html = '<p style="color:#9ca3af;font-size:0.875rem">Sense dades.</p>';
+                    html = '<p style="color:#9ca3af;font-size:0.875rem">' + [[#{modal.no_data}]] + '</p>';
                 } else {
                     // Capçalera del albarà
                     html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;padding:14px;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb">';
-                    html += '<div><span style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#9ca3af">Data recepció</span>';
+                    html += '<div><span style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#9ca3af">' + [[#{field.reception_date}]] + '</span>';
                     html += '<p style="font-size:0.9rem;color:#111827;margin-top:4px">' + escHtml(albara.dataRecepcio) + '</p></div>';
-                    html += '<div><span style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#9ca3af">Proveïdor</span>';
+                    html += '<div><span style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#9ca3af">' + [[#{field.supplier}]] + '</span>';
                     html += '<p style="font-size:0.9rem;color:#111827;margin-top:4px"><strong>' + escHtml(albara.proveidorNom) + '</strong></p></div>';
                     html += '</div>';
 
                     // Taula de lots
                     if (!albara.lots || albara.lots.length === 0) {
-                        html += '<p style="color:#9ca3af;font-size:0.875rem">Sense lots registrats.</p>';
+                        html += '<p style="color:#9ca3af;font-size:0.875rem">' + [[#{modal.no_lots}]] + '</p>';
                     } else {
                         html += '<table class="linies-table">';
-                        html += '<thead><tr><th>Id Lot</th><th>Matèria Primera</th><th>Quantitat</th><th>Unitats</th></tr></thead>';
+                        html += '<thead><tr><th>' + [[#{field.lot_id}]] + '</th><th>' + [[#{field.raw_material}]] + '</th><th>' + [[#{field.quantity}]] + '</th><th>' + [[#{field.units}]] + '</th></tr></thead>';
                         html += '<tbody>';
                         albara.lots.forEach(function (l) {
                             html += '<tr>';

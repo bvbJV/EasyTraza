@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Gràfic mensual – EasyTraza</title>
+    <title th:text="#{title.monthly_chart}">Gràfic mensual – EasyTraza</title>
     <link rel="stylesheet" th:href="@{/css/shared.css}"/>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
@@ -119,23 +119,23 @@
 
     <div class="page-header" style="margin-bottom:24px">
         <div>
-            <h1>Gràfic mensual de productes</h1>
-            <p>Evolució diària de la quantitat d'unitats venudes durant el mes seleccionat</p>
+            <h1 th:text="#{page.monthly_chart.heading}">Gràfic mensual de productes</h1>
+            <p th:text="#{page.monthly_chart.subtitle}">Evolució diària de la quantitat d'unitats venudes durant el mes seleccionat</p>
         </div>
     </div>
 
     <!-- ── Filtres RF23 ── -->
     <div class="filter-bar">
         <div class="filter-group">
-            <label for="selMes">Mes</label>
+            <label for="selMes" th:text="#{field.month}">Mes</label>
             <select id="selMes" onchange="carregarDades()">
                 <!-- Poblat per JS: últims 12 mesos -->
             </select>
         </div>
         <div class="filter-group">
-            <label for="selProducte">Producte</label>
+            <label for="selProducte" th:text="#{field.product}">Producte</label>
             <select id="selProducte" onchange="carregarDades()">
-                <option value="">Tots els productes</option>
+                <option value="" th:text="#{placeholder.all_products}">Tots els productes</option>
                 <option th:each="p : ${productes}"
                         th:value="${p.id}"
                         th:text="${p.nom}">
@@ -145,9 +145,9 @@
 
         <!-- Resum total RF23 -->
         <div class="total-box">
-            <span class="total-label">Total del mes</span>
+            <span class="total-label" th:text="#{page.monthly_chart.total}">Total del mes</span>
             <span class="total-valor" id="totalUnitats">—</span>
-            <span class="total-sub">unitats</span>
+            <span class="total-sub" th:text="#{page.monthly_chart.units}">unitats</span>
         </div>
     </div>
 
@@ -155,14 +155,14 @@
     <div class="card">
         <div class="card-header" id="titolGrafic">—</div>
         <div class="chart-container">
-            <div class="loading-overlay" id="loadingOverlay">Carregant dades…</div>
+            <div class="loading-overlay" id="loadingOverlay" th:text="#{page.monthly_chart.loading}">Carregant dades…</div>
             <canvas id="grafic"></canvas>
         </div>
     </div>
 
 </main>
 
-<script>
+<script th:inline="javascript">
     let grafic = null;
 
     /* ── Genera els últims 12 mesos al desplegable ── */
@@ -196,7 +196,7 @@
             const data = await res.json();
             renderGrafic(data, any, mes);
         } catch (err) {
-            console.error('Error carregant dades del gràfic:', err);
+            console.error([[#{chart.error_loading}]], err);
         } finally {
             document.getElementById('loadingOverlay').classList.remove('visible');
         }
@@ -242,8 +242,8 @@
                     legend: { display: false },
                     tooltip: {
                         callbacks: {
-                            title: ctx => `Dia ${ctx[0].label}`,
-                            label: ctx => ` ${ctx.parsed.y} unitats`
+                            title: ctx => `${[[#{chart.day}]]} ${ctx[0].label}`,
+                            label: ctx => ` ${ctx.parsed.y} ${[[#{chart.units}]]}`
                         }
                     }
                 },
@@ -251,7 +251,7 @@
                     x: {
                         title: {
                             display: true,
-                            text: 'Dia del mes',
+                            text: [[#{chart.day_of_month}]],
                             color: '#9ca3af',
                             font: { size: 11 }
                         },
@@ -261,7 +261,7 @@
                         beginAtZero: true,
                         title: {
                             display: true,
-                            text: 'Quantitat (unitats)',
+                            text: [[#{chart.quantity_units}]],
                             color: '#9ca3af',
                             font: { size: 11 }
                         },
