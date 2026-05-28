@@ -8,7 +8,7 @@
 :sectnumlevels: 3
 :icons: font
 :source-highlighter: highlight.js
-:imagesdir: ./Imatges
+:imagesdir: ./imatges
 :lang: ca
 :encoding: UTF-8
 
