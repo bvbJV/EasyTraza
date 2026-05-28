@@ -86,7 +86,7 @@ fun IdentificacioScreen(
                     modifier = Modifier
                         .size(80.dp)
                         .clip(CircleShape)
-                        .border(2.dp, Color(0xFFE5E7EB), CircleShape)  // ← afegit
+                        .border(2.dp, Color(0xFFE5E7EB), CircleShape)
                         .background(Color.White),
                     contentAlignment = Alignment.Center
                 ) {
