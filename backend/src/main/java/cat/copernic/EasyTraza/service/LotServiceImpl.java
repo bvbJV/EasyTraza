@@ -12,6 +12,8 @@ import jakarta.persistence.EntityNotFoundException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -28,14 +30,16 @@ public class LotServiceImpl implements LotService {
     private static final Logger log = LoggerFactory.getLogger(LotServiceImpl.class);
 
     private final LotRepository lotRepository;
+    private final MessageSource messageSource;
 
     /**
      * Constructor amb injecció del repositori de lots.
      *
      * @param lotRepository repositori JPA dels lots
      */
-    public LotServiceImpl(LotRepository lotRepository) {
+    public LotServiceImpl(LotRepository lotRepository, MessageSource messageSource) {
         this.lotRepository = lotRepository;
+        this.messageSource = messageSource;
     }
 
     /**
@@ -82,7 +86,7 @@ public class LotServiceImpl implements LotService {
     public LotDTO findById(Long id) {
         log.info("Cercant lot amb id: {}", id);
         return toDTO(lotRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Lot no trobat amb id: " + id)));
+                .orElseThrow(() -> new EntityNotFoundException(messageSource.getMessage("error.lot.notfound", new Object[]{id}, LocaleContextHolder.getLocale()))));
     }
 
     /**
@@ -94,11 +98,11 @@ public class LotServiceImpl implements LotService {
     public LotDTO iniciarLot(Long id) {
         log.info("Iniciant lot amb id: {}", id);
         Lot lot = lotRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Lot no trobat amb id: " + id));
+                .orElseThrow(() -> new EntityNotFoundException(messageSource.getMessage("error.lot.notfound", new Object[]{id}, LocaleContextHolder.getLocale())));
 
         if (lot.getEstat() != EstatLot.EN_ESTOC) {
             throw new IllegalStateException(
-                    "El lot " + lot.getIdLot() + " no es troba en estat EN_ESTOC (estat actual: " + lot.getEstat() + ")");
+                    messageSource.getMessage("error.lot.not_en_estoc", new Object[]{lot.getIdLot(), lot.getEstat()}, LocaleContextHolder.getLocale()));
         }
 
         // Tancar automàticament qualsevol lot OBERT de la mateixa matèria primera
@@ -126,11 +130,11 @@ public class LotServiceImpl implements LotService {
     public LotDTO finalitzarLot(Long id) {
         log.info("Finalitzant lot amb id: {}", id);
         Lot lot = lotRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Lot no trobat amb id: " + id));
+                .orElseThrow(() -> new EntityNotFoundException(messageSource.getMessage("error.lot.notfound", new Object[]{id}, LocaleContextHolder.getLocale())));
 
         if (lot.getEstat() != EstatLot.OBERT) {
             throw new IllegalStateException(
-                    "El lot " + lot.getIdLot() + " no es troba en estat OBERT (estat actual: " + lot.getEstat() + ")");
+                    messageSource.getMessage("error.lot.not_obert", new Object[]{lot.getIdLot(), lot.getEstat()}, LocaleContextHolder.getLocale()));
         }
 
         lot.setEstat(EstatLot.ACABAT);
@@ -172,7 +176,7 @@ public class LotServiceImpl implements LotService {
 
         // Comprovem que el lot existeix abans de fer la query
         if (!lotRepository.existsById(lotId)) {
-            throw new EntityNotFoundException("Lot no trobat amb id: " + lotId);
+            throw new EntityNotFoundException(messageSource.getMessage("error.lot.notfound", new Object[]{lotId}, LocaleContextHolder.getLocale()));
         }
 
         List<LlistatLotLiniaDTO> resultat = lotRepository.findLlistatPerLot(lotId);

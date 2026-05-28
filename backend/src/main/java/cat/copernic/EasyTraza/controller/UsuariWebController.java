@@ -16,6 +16,8 @@ import org.springframework.util.StringUtils;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 /**
  * Controlador web (Thymeleaf) per a la gestió d'usuaris.
@@ -30,6 +32,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class UsuariWebController {
 
     private final UsuariService service;
+    private final MessageSource messageSource;
     private static final Logger log = LoggerFactory.getLogger(UsuariWebController.class);
 
     /**
@@ -37,8 +40,9 @@ public class UsuariWebController {
      *
      * @param service el servei d'usuaris
      */
-    public UsuariWebController(UsuariService service) {
+    public UsuariWebController(UsuariService service, MessageSource messageSource) {
         this.service = service;
+        this.messageSource = messageSource;
     }
 
     /**
@@ -90,10 +94,10 @@ public class UsuariWebController {
         // Validació manual: contrasenya obligatòria i mínim 8 caràcters en creació
         if (!StringUtils.hasText(dto.getContrasenya())) {
             bindingResult.rejectValue("contrasenya", "NotBlank",
-                    "La contrasenya és obligatòria en crear un usuari");
+                    messageSource.getMessage("error.usuari.pwd.blank", null, LocaleContextHolder.getLocale()));
         } else if (dto.getContrasenya().length() < 8) {
             bindingResult.rejectValue("contrasenya", "Size",
-                    "La contrasenya ha de tenir com a mínim 8 caràcters");
+                    messageSource.getMessage("error.usuari.pwd.size", null, LocaleContextHolder.getLocale()));
         }
 
         if (bindingResult.hasErrors()) {
@@ -106,8 +110,8 @@ public class UsuariWebController {
 
         try {
             service.create(dto);
-            redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Usuari '" + dto.getNom() + " " + dto.getCognoms() + "' creat correctament.");
+            String msg = messageSource.getMessage("flash.usuari.created", new Object[]{dto.getNom(), dto.getCognoms()}, LocaleContextHolder.getLocale());
+            redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (IllegalArgumentException e) {
             model.addAttribute("missatgeError", e.getMessage());
             model.addAttribute("accio", "Crear");
@@ -163,7 +167,7 @@ public class UsuariWebController {
         // Validació manual: si s'informa contrasenya nova, mínim 8 caràcters
         if (StringUtils.hasText(dto.getContrasenya()) && dto.getContrasenya().length() < 8) {
             bindingResult.rejectValue("contrasenya", "Size",
-                    "La contrasenya ha de tenir com a mínim 8 caràcters");
+                    messageSource.getMessage("error.usuari.pwd.size", null, LocaleContextHolder.getLocale()));
         }
 
         if (bindingResult.hasErrors()) {
@@ -176,8 +180,8 @@ public class UsuariWebController {
 
         try {
             service.update(id, dto);
-            redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Usuari '" + dto.getNom() + " " + dto.getCognoms() + "' actualitzat correctament.");
+            String msg = messageSource.getMessage("flash.usuari.updated", new Object[]{dto.getNom(), dto.getCognoms()}, LocaleContextHolder.getLocale());
+            redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (EntityNotFoundException | IllegalArgumentException e) {
             model.addAttribute("missatgeError", e.getMessage());
             model.addAttribute("accio", "Editar");
@@ -199,8 +203,8 @@ public class UsuariWebController {
         try {
             UsuariDTO dto = service.findById(id);
             service.delete(id);
-            redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Usuari '" + dto.getNom() + " " + dto.getCognoms() + "' eliminat correctament.");
+            String msg = messageSource.getMessage("flash.usuari.deleted", new Object[]{dto.getNom(), dto.getCognoms()}, LocaleContextHolder.getLocale());
+            redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (EntityNotFoundException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("missatgeError", e.getMessage());
         }
@@ -225,8 +229,8 @@ public class UsuariWebController {
             UsuariDTO dto = service.findById(id);
             service.toggleAutenticacio(id, activa);
             String estat = activa ? "activada" : "desactivada";
-            redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Autenticació " + estat + " per a l'usuari '" + dto.getNom() + " " + dto.getCognoms() + "'.");
+            String msg = messageSource.getMessage("flash.usuari.auth_toggled", new Object[]{estat, dto.getNom(), dto.getCognoms()}, LocaleContextHolder.getLocale());
+            redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (EntityNotFoundException e) {
             redirectAttributes.addFlashAttribute("missatgeError", e.getMessage());
         }

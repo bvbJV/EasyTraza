@@ -13,6 +13,8 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 /**
  * Servei d'autenticació de Spring Security.
@@ -29,14 +31,16 @@ public class UsuariUserDetailsService implements UserDetailsService {
     private static final Logger log = LoggerFactory.getLogger(UsuariUserDetailsService.class);
 
     private final UsuariRepository repository;
+    private final MessageSource messageSource;
 
     /**
      * Constructor amb injecció de dependències.
      *
      * @param repository el repositori d'usuaris
      */
-    public UsuariUserDetailsService(UsuariRepository repository) {
+    public UsuariUserDetailsService(UsuariRepository repository, MessageSource messageSource) {
         this.repository = repository;
+        this.messageSource = messageSource;
     }
 
     /**
@@ -54,8 +58,8 @@ public class UsuariUserDetailsService implements UserDetailsService {
         Usuari usuari = repository.findByEmail(email)
                 .orElseThrow(() -> {
                     log.warn("Login fallit: correu no trobat → {}", email);
-                    return new UsernameNotFoundException(
-                            "No s'ha trobat cap usuari amb el correu: " + email);
+                    String msg = messageSource.getMessage("error.login.user_not_found", new Object[]{email}, LocaleContextHolder.getLocale());
+                    return new UsernameNotFoundException(msg);
                 });
         return new UsuariPrincipal(usuari);
     }

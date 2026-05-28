@@ -15,6 +15,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 /**
  * Implementació del servei de proveïdors.
@@ -25,6 +27,7 @@ public class ProveidorServiceImpl implements ProveidorService {
 
     private final ProveidorRepository repository;
     private final AlbaraProveidorRepository albaraProveidorRepository;
+    private final MessageSource messageSource;
     private static final Logger log = LoggerFactory.getLogger(ProveidorServiceImpl.class);
 
     /**
@@ -34,9 +37,11 @@ public class ProveidorServiceImpl implements ProveidorService {
      * @param albaraProveidorRepository  el repositori d'albarans de proveïdor
      */
     public ProveidorServiceImpl(ProveidorRepository repository,
-                                AlbaraProveidorRepository albaraProveidorRepository) {
+                                AlbaraProveidorRepository albaraProveidorRepository,
+                                MessageSource messageSource) {
         this.repository                = repository;
         this.albaraProveidorRepository = albaraProveidorRepository;
+        this.messageSource = messageSource;
     }
 
 
@@ -63,7 +68,7 @@ public class ProveidorServiceImpl implements ProveidorService {
         log.info("Cercant proveïdor amb CIF: {}", cif);
         Proveidor p = repository.findById(cif)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Proveïdor no trobat amb CIF: " + cif));
+                        messageSource.getMessage("error.proveidor.notfound", new Object[]{cif}, LocaleContextHolder.getLocale())));
         return toDTO(p);
     }
 
@@ -78,7 +83,7 @@ public class ProveidorServiceImpl implements ProveidorService {
         log.info("Creant proveïdor: {}", dto.getNom());
         if (repository.existsById(dto.getCif())) {
             throw new IllegalArgumentException(
-                    "Ja existeix un proveïdor amb el CIF: " + dto.getCif());
+                    messageSource.getMessage("error.proveidor.exists", new Object[]{dto.getCif()}, LocaleContextHolder.getLocale()));
         }
         Proveidor saved = repository.save(toEntity(dto));
         return toDTO(saved);
@@ -97,11 +102,11 @@ public class ProveidorServiceImpl implements ProveidorService {
         log.info("Actualitzant proveïdor amb CIF: {}", cif);
         Proveidor existing = repository.findById(cif)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Proveïdor no trobat amb CIF: " + cif));
+                        messageSource.getMessage("error.proveidor.notfound", new Object[]{cif}, LocaleContextHolder.getLocale())));
 
         if (!existing.getCif().equals(dto.getCif()) && repository.existsById(dto.getCif())) {
             throw new IllegalArgumentException(
-                    "Ja existeix un altre proveïdor amb el CIF: " + dto.getCif());
+                    messageSource.getMessage("error.proveidor.exists_other", new Object[]{dto.getCif()}, LocaleContextHolder.getLocale()));
         }
 
         existing.setCif(dto.getCif());
@@ -121,7 +126,7 @@ public class ProveidorServiceImpl implements ProveidorService {
         log.info("Eliminant proveïdor amb CIF: {}", cif);
         if (!repository.existsById(cif)) {
             throw new EntityNotFoundException(
-                    "Proveïdor no trobat amb CIF: " + cif);
+                    messageSource.getMessage("error.proveidor.notfound", new Object[]{cif}, LocaleContextHolder.getLocale()));
         }
         repository.deleteById(cif);
     }

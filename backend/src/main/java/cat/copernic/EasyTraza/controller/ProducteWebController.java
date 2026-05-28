@@ -15,6 +15,8 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 /**
  * Controlador web (Thymeleaf) per a la gestió de productes.
@@ -25,14 +27,16 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class ProducteWebController {
 
     private final ProducteService service;
+    private final MessageSource messageSource;
     private static final Logger log = LoggerFactory.getLogger(ProducteWebController.class);
 
     /**
      * Constructor amb injecció de dependències.
      * @param service el servei de productes
      */
-    public ProducteWebController(ProducteService service) {
+    public ProducteWebController(ProducteService service, MessageSource messageSource) {
         this.service = service;
+        this.messageSource = messageSource;
     }
 
     /**
@@ -82,8 +86,8 @@ public class ProducteWebController {
 
         try {
             service.create(dto);
-            redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Producte creat correctament.");
+            String msg = messageSource.getMessage("flash.producte.created", null, LocaleContextHolder.getLocale());
+            redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (IllegalArgumentException e) {
             model.addAttribute("missatgeError", e.getMessage());
             model.addAttribute("accio", "Crear");
@@ -138,8 +142,8 @@ public class ProducteWebController {
 
         try {
             service.update(id, dto);
-            redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Producte actualitzat correctament.");
+            String msg = messageSource.getMessage("flash.producte.updated", null, LocaleContextHolder.getLocale());
+            redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (EntityNotFoundException | IllegalArgumentException e) {
             model.addAttribute("missatgeError", e.getMessage());
             model.addAttribute("accio", "Editar");
@@ -160,8 +164,8 @@ public class ProducteWebController {
     public String delete(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             service.delete(id);
-            redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Producte eliminat correctament.");
+            String msg = messageSource.getMessage("flash.producte.deleted", null, LocaleContextHolder.getLocale());
+            redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (EntityNotFoundException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("missatgeError", e.getMessage());
         }

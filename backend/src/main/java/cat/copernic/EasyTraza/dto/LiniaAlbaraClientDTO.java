@@ -17,22 +17,22 @@ public class LiniaAlbaraClientDTO {
     private Long id;
 
     /** Identificador del producte. Obligatori. */
-    @NotNull(message = "El producte és obligatori")
+    @NotNull(message = "{validation.liniaalbaraclient.producte.null}")
     private Long producteId;
 
     /** Nom del producte (sols per a la vista). */
     private String producteNom;
 
     /** Identificador de l'operari. Obligatori. */
-    @NotNull(message = "L'operari és obligatori")
+    @NotNull(message = "{validation.liniaalbaraclient.operari.null}")
     private Long operariId;
 
     /** Nom complet de l'operari (sols per a la vista). */
     private String operariNom;
 
     /** Quantitat lliurada. Ha de ser positiva. */
-    @NotNull(message = "La quantitat és obligatòria")
-    @Positive(message = "La quantitat ha de ser superior a zero")
+    @NotNull(message = "{validation.quantitat.null}")
+    @Positive(message = "{validation.quantitat.positive}")
     private Double quantitat;
 
     public LiniaAlbaraClientDTO() {

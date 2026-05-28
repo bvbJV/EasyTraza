@@ -25,7 +25,7 @@ public class NIFValidator implements ConstraintValidator<ValidNIF, String> {
             if (context != null) {
                 context.disableDefaultConstraintViolation();
                 context.buildConstraintViolationWithTemplate(
-                    "Format de NIF incorrecte. Ha de ser: 8 dígits + 1 lletra (p.ex. 12345678Z)"
+                    "{validation.nif.format}"
                 ).addConstraintViolation();
             }
             return false;
@@ -39,7 +39,7 @@ public class NIFValidator implements ConstraintValidator<ValidNIF, String> {
             if (context != null) {
                 context.disableDefaultConstraintViolation();
                 context.buildConstraintViolationWithTemplate(
-                    "La lletra del NIF no és correcta"
+                    "{validation.nif.control}"
                 ).addConstraintViolation();
             }
             return false;

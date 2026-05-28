@@ -19,28 +19,28 @@ public class ClientDTO {
     /**
      * NIF del client. Actua com a identificador únic i clau primària.
      */
-    @NotBlank(message = "El NIF és obligatori")
-    @ValidNIFoCIF(message = "NIF no vàlid")
+    @NotBlank(message = "{validation.nif.blank}")
+    @ValidNIFoCIF(message = "{validation.nifocif.invalid}")
     private String nif;
 
     /**
      * Nom del client. Obligatori.
      */
-    @NotBlank(message = "El nom és obligatori")
-    @Size(max = 150, message = "El nom no pot superar els 150 caràcters")
+    @NotBlank(message = "{validation.nom.blank}")
+    @Size(max = 150, message = "{validation.nom.size150}")
     private String nom;
 
     /**
      * Cognoms del client. Obligatoris.
      */
-    @NotBlank(message = "Els cognoms són obligatoris")
-    @Size(max = 150, message = "Els cognoms no poden superar els 150 caràcters")
+    @NotBlank(message = "{validation.cognoms.blank}")
+    @Size(max = 150, message = "{validation.cognoms.size150}")
     private String cognoms;
 
     /**
      * Adreça postal del client. Opcional.
      */
-    @Size(max = 300, message = "L'adreça no pot superar els 300 caràcters")
+    @Size(max = 300, message = "{validation.adreca.size300}")
     private String adreca;
 
     /**
@@ -48,30 +48,28 @@ public class ClientDTO {
      */
     @Pattern(
             regexp = "^$|^[+]?\\d[\\d\\s\\-()]{5,18}$",
-            message = "El telèfon no és vàlid. Ha de tenir entre 6 i 20 caràcters "
-            + "i ha de començar per un dígit o per +. "
-            + "Exemples: 612 345 678 · +34 93 123 45 67 · (93) 123-45-67"
+            message = "{validation.client.telefon.invalid}"
     )
-    @Size(max = 20, message = "El telèfon no pot superar els 20 caràcters")
+    @Size(max = 20, message = "{validation.telefon.size20}")
     private String telefon;
 
     /**
      * Correu electrònic del client. Opcional però ha de ser vàlid si s'informa.
      */
-    @Email(message = "El correu electrònic no té un format vàlid")
-    @Size(max = 200, message = "El correu no pot superar els 200 caràcters")
+    @Email(message = "{validation.email.invalid}")
+    @Size(max = 200, message = "{validation.email.size200}")
     private String correuElectronic;
 
     /**
      * Registre sanitari (RGS) del client. Opcional.
      */
-    @Size(max = 100, message = "El registre sanitari no pot superar els 100 caràcters")
+    @Size(max = 100, message = "{validation.registresanitari.size100}")
     private String registreSanitari;
 
     /**
      * Observacions generals del client. Opcional.
      */
-    @Size(max = 500, message = "Les observacions no poden superar els 500 caràcters")
+    @Size(max = 500, message = "{validation.observacions.size500}")
     private String observacions;
 
     private boolean teAlbarans;

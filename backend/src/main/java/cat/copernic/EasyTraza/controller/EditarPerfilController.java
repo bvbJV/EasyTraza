@@ -25,6 +25,8 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 /**
  * Controlador per a l'edició del perfil de l'usuari autenticat (RF27).
@@ -38,6 +40,7 @@ public class EditarPerfilController {
 
     private final UsuariService usuariService;
     private final UsuariUserDetailsService userDetailsService;
+    private final MessageSource messageSource;
     private static final Logger log = LoggerFactory.getLogger(EditarPerfilController.class);
 
     /**
@@ -47,9 +50,11 @@ public class EditarPerfilController {
      * @param userDetailsService servei de càrrega de UserDetails per a la re-autenticació
      */
     public EditarPerfilController(UsuariService usuariService,
-                            UsuariUserDetailsService userDetailsService) {
+                            UsuariUserDetailsService userDetailsService,
+                            MessageSource messageSource) {
         this.usuariService = usuariService;
         this.userDetailsService = userDetailsService;
+        this.messageSource = messageSource;
     }
 
     /**
@@ -89,7 +94,7 @@ public class EditarPerfilController {
         if (StringUtils.hasText(dto.getContrasenya()) && dto.getContrasenya().length() < 8) {
             model.addAttribute("usuari", dto);
             model.addAttribute("missatgeError",
-                    "La contrasenya ha de tenir com a mínim 8 caràcters.");
+                    messageSource.getMessage("error.usuari.pwd.size", null, LocaleContextHolder.getLocale()));
             return "perfil-form";
         }
 
@@ -109,7 +114,7 @@ public class EditarPerfilController {
 
             log.info("Perfil actualitzat i sessió re-autenticada per a: {}", dto.getEmail());
             redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Perfil actualitzat correctament.");
+                    messageSource.getMessage("flash.perfil.updated", null, LocaleContextHolder.getLocale()));
 
         } catch (IllegalArgumentException | EntityNotFoundException e) {
             model.addAttribute("usuari", dto);

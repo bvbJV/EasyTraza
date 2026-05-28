@@ -21,6 +21,8 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 /**
  * Controlador web (Thymeleaf) per a la gestió d'albarans de client.
@@ -37,6 +39,7 @@ public class AlbaraClientWebController {
     private final ClientService clientService;
     private final ProducteService producteService;
     private final UsuariService usuariService;
+    private final MessageSource messageSource;
 
     /**
      * Constructor amb injecció de dependències.
@@ -49,11 +52,13 @@ public class AlbaraClientWebController {
     public AlbaraClientWebController(AlbaraClientService service,
                                       ClientService clientService,
                                       ProducteService producteService,
-                                      UsuariService usuariService) {
+                                      UsuariService usuariService,
+                                      MessageSource messageSource) {
         this.service         = service;
         this.clientService   = clientService;
         this.producteService = producteService;
         this.usuariService   = usuariService;
+        this.messageSource   = messageSource;
     }
 
     // ── Helper ────────────────────────────────────────────────────────────────
@@ -124,8 +129,8 @@ public class AlbaraClientWebController {
         }
         try {
             AlbaraClientDTO creat = service.create(dto);
-            redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Albarà #" + creat.getId() + " creat correctament.");
+            String msg = messageSource.getMessage("flash.albaraclient.created", new Object[]{creat.getId()}, LocaleContextHolder.getLocale());
+            redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (EntityNotFoundException | IllegalArgumentException e) {
             model.addAttribute("missatgeError", e.getMessage());
             model.addAttribute("accio", "Crear");
@@ -152,9 +157,8 @@ public class AlbaraClientWebController {
         try {
             AlbaraClientDTO dto = service.findById(id);
             if (dto.getEstat() == EstatAlbaraClient.LLIURAT) {
-                redirectAttributes.addFlashAttribute("missatgeError",
-                        "No es pot editar l'albarà #" + id
-                        + " perquè ja ha estat lliurat.");
+                String errorMsg = messageSource.getMessage("error.albaraclient.edit_delivered", new Object[]{id}, LocaleContextHolder.getLocale());
+                redirectAttributes.addFlashAttribute("missatgeError", errorMsg);
                 return "redirect:/web/albara-client";
             }
             model.addAttribute("albara", dto);
@@ -190,8 +194,8 @@ public class AlbaraClientWebController {
         }
         try {
             service.update(id, dto);
-            redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Albarà #" + id + " actualitzat correctament.");
+            String msg = messageSource.getMessage("flash.albaraclient.updated", new Object[]{id}, LocaleContextHolder.getLocale());
+            redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (EntityNotFoundException | IllegalArgumentException | IllegalStateException e) {
             model.addAttribute("missatgeError", e.getMessage());
             model.addAttribute("accio", "Editar");
@@ -214,8 +218,8 @@ public class AlbaraClientWebController {
     public String delete(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             service.delete(id);
-            redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Albarà #" + id + " eliminat correctament.");
+            String msg = messageSource.getMessage("flash.albaraclient.deleted", new Object[]{id}, LocaleContextHolder.getLocale());
+            redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (EntityNotFoundException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("missatgeError", e.getMessage());
         }
@@ -236,8 +240,8 @@ public class AlbaraClientWebController {
     public String lliurar(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             service.lliurar(id);
-            redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Albarà #" + id + " marcat com a lliurat correctament.");
+            String msg = messageSource.getMessage("flash.albaraclient.delivered", new Object[]{id}, LocaleContextHolder.getLocale());
+            redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (EntityNotFoundException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("missatgeError", e.getMessage());
         }

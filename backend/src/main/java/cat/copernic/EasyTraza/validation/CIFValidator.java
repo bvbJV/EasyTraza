@@ -26,7 +26,7 @@ public class CIFValidator implements ConstraintValidator<ValidCIF, String> {
             if (context != null) {
                 context.disableDefaultConstraintViolation();
                 context.buildConstraintViolationWithTemplate(
-                    "Format de CIF incorrecte. Ha de ser: 1 lletra + 7 dígits + 1 dígit o lletra (p.ex. B1234567J)"
+                    "{validation.cif.format}"
                 ).addConstraintViolation();
             }
             return false;
@@ -64,7 +64,7 @@ public class CIFValidator implements ConstraintValidator<ValidCIF, String> {
             if (context != null) {
                 context.disableDefaultConstraintViolation();
                 context.buildConstraintViolationWithTemplate(
-                    "El dígit de control del CIF no és correcte"
+                    "{validation.cif.control}"
                 ).addConstraintViolation();
             }
             return false;

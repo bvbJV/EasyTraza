@@ -14,6 +14,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 /**
  * Implementació del servei de clients. Conté la lògica de negoci per a les
@@ -24,6 +26,7 @@ public class ClientServiceImpl implements ClientService {
 
     private final ClientRepository repository;
     private final AlbaraClientRepository albaraClientRepository;
+    private final MessageSource messageSource;
     private static final Logger log = LoggerFactory.getLogger(ClientServiceImpl.class);
 
     /**
@@ -32,9 +35,11 @@ public class ClientServiceImpl implements ClientService {
      * @param repository el repositori de clients
      */
     public ClientServiceImpl(ClientRepository repository,
-            AlbaraClientRepository albaraClientRepository) {
+            AlbaraClientRepository albaraClientRepository,
+            MessageSource messageSource) {
         this.repository = repository;
         this.albaraClientRepository = albaraClientRepository;
+        this.messageSource = messageSource;
     }
 
     /**
@@ -63,7 +68,7 @@ public class ClientServiceImpl implements ClientService {
         log.info("Cercant client amb NIF: {}", nif);
         Client c = repository.findById(nif)
                 .orElseThrow(() -> new EntityNotFoundException(
-                "Client no trobat amb NIF: " + nif));
+                messageSource.getMessage("error.client.notfound", new Object[]{nif}, LocaleContextHolder.getLocale())));
         return toDTO(c);
     }
 
@@ -80,7 +85,7 @@ public class ClientServiceImpl implements ClientService {
         log.info("Creant client: {} {}", dto.getNom(), dto.getCognoms());
         if (repository.existsByNif(dto.getNif())) {
             throw new IllegalArgumentException(
-                    "Ja existeix un client amb el NIF: " + dto.getNif());
+                    messageSource.getMessage("error.client.exists", new Object[]{dto.getNif()}, LocaleContextHolder.getLocale()));
         }
         Client saved = repository.save(toEntity(dto));
         return toDTO(saved);
@@ -101,7 +106,7 @@ public class ClientServiceImpl implements ClientService {
         log.info("Actualitzant client amb NIF: {}", nif);
         Client existing = repository.findById(nif)
                 .orElseThrow(() -> new EntityNotFoundException(
-                "Client no trobat amb NIF: " + nif));
+                messageSource.getMessage("error.client.notfound", new Object[]{nif}, LocaleContextHolder.getLocale())));
 
         existing.setNom(dto.getNom());
         existing.setCognoms(dto.getCognoms());
@@ -125,11 +130,11 @@ public class ClientServiceImpl implements ClientService {
     public void delete(String nif) {
         log.info("Eliminant client amb NIF: {}", nif);
         if (!repository.existsById(nif)) {
-            throw new EntityNotFoundException("Client no trobat amb NIF: " + nif);
+            throw new EntityNotFoundException(messageSource.getMessage("error.client.notfound", new Object[]{nif}, LocaleContextHolder.getLocale()));
         }
         if (albaraClientRepository.existsByClientNif(nif)) {
             throw new IllegalStateException(
-                    "No es pot eliminar el client perquè té albarans associats.");
+                    messageSource.getMessage("error.client.delete.has_albarans", null, LocaleContextHolder.getLocale()));
         }
         repository.deleteById(nif);
     }

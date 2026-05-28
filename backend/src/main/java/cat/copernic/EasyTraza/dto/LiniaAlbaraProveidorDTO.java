@@ -19,14 +19,14 @@ public class LiniaAlbaraProveidorDTO {
     /**
      * Identificador del lot tal com apareix a l'embalatge.
      */
-    @NotBlank(message = "L'identificador del lot és obligatori")
-    @Size(max = 100, message = "L'identificador del lot no pot superar els 100 caràcters")
+    @NotBlank(message = "{validation.lot.blank}")
+    @Size(max = 100, message = "{validation.lot.size100}")
     private String idLot;
 
     /**
      * Identificador de la matèria primera associada al lot.
      */
-    @NotNull(message = "La matèria primera és obligatòria")
+    @NotNull(message = "{validation.materiaprimera.null}")
     private Long materiaPrimeraId;
 
 
@@ -39,12 +39,12 @@ public class LiniaAlbaraProveidorDTO {
     /**
      * Quantitat recepcionada. Ha de ser un valor positiu.
      */
-    @NotNull(message = "La quantitat és obligatòria")
-    @Positive(message = "La quantitat ha de ser superior a zero")
+    @NotNull(message = "{validation.quantitat.null}")
+    @Positive(message = "{validation.quantitat.positive}")
     private Double quantitat;
 
-    @NotBlank(message = "Les unitats són obligatòries")
-    @Size(max = 20, message = "Les unitats no poden superar els 20 caràcters")
+    @NotBlank(message = "{validation.unitats.blank}")
+    @Size(max = 20, message = "{validation.unitats.size20}")
     private String unitats;
 
     public LiniaAlbaraProveidorDTO() {

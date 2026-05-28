@@ -206,265 +206,267 @@
             .btn-tracabilitat:hover {
                 background: #fde68a;
             }
-    </style>
-</head>
-<body>
+        </style>
+    </head>
+    <body>
 
-    <!-- ═══════════════════ SIDEBAR ═══════════════════ -->
-    <aside th:replace="~{fragments :: sidebar('lots')}"></aside>
+        <!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+        <aside th:replace="~{fragments :: sidebar('lots')}"></aside>
 
-    <!-- ═══════════════════ MAIN ═══════════════════ -->
-    <main class="main">
+        <!-- ═══════════════════ MAIN ═══════════════════ -->
+        <main class="main">
 
-        <div class="page-header">
-            <div>
-                <h1>Lots</h1>
-                <p>Llistat i gestió de tots els lots del sistema</p>
+            <div class="page-header">
+                <div>
+                    <h1>Lots</h1>
+                    <p>Llistat i gestió de tots els lots del sistema</p>
+                </div>
             </div>
-        </div>
 
-        <!-- ── Filtres RF22 ── -->
-        <div class="filter-bar">
-            <div class="filter-group">
-                <label for="filtreId">Identificador</label>
-                <input type="text" id="filtreId"
-                       placeholder="Cerca per ID de lot…"
-                       oninput="aplicarFiltres()"/>
+            <!-- ── Filtres RF22 ── -->
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label for="filtreId">Identificador</label>
+                    <input type="text" id="filtreId"
+                           placeholder="Cerca per ID de lot…"
+                           oninput="aplicarFiltres()"/>
+                </div>
+                <div class="filter-group">
+                    <label for="filtreEstat">Estat</label>
+                    <select id="filtreEstat" onchange="aplicarFiltres()">
+                        <option value="">Tots els estats</option>
+                        <option value="EN_ESTOC">En estoc</option>
+                        <option value="OBERT">Obert</option>
+                        <option value="ACABAT">Acabat</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filtreMateria">Matèria primera</label>
+                    <select id="filtreMateria" onchange="aplicarFiltres()">
+                        <option value="">Totes les matèries</option>
+                        <option th:each="mp : ${materiesPrimeres}"
+                                th:value="${mp.nom}"
+                                th:text="${mp.nom}">
+                        </option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filtreDataDes">Data obertura des de</label>
+                    <input type="date" id="filtreDataDes" onchange="aplicarFiltres()"/>
+                </div>
+                <div class="filter-group">
+                    <label for="filtreDataFins">Data obertura fins a</label>
+                    <input type="date" id="filtreDataFins" onchange="aplicarFiltres()"/>
+                </div>
+                <button class="btn-reset" onclick="resetFiltres()">
+                    ✕ Netejar filtres
+                </button>
             </div>
-            <div class="filter-group">
-                <label for="filtreEstat">Estat</label>
-                <select id="filtreEstat" onchange="aplicarFiltres()">
-                    <option value="">Tots els estats</option>
-                    <option value="EN_ESTOC">En estoc</option>
-                    <option value="OBERT">Obert</option>
-                    <option value="ACABAT">Acabat</option>
-                </select>
+
+            <!-- Comptador de resultats -->
+            <p class="comptador">
+                Mostrant <strong id="comptador">0</strong> lots
+            </p>
+
+            <!-- Taula RF21 + RF22 -->
+            <div class="card">
+                <div class="table-wrapper">  
+                    <table id="taulaLots">
+                        <thead>
+                            <tr>
+                                <th onclick="ordenar(0)">Identificador <span class="sort-icon" id="icon-0">↕</span></th>
+                                <th onclick="ordenar(1)">Estat <span class="sort-icon" id="icon-1">↕</span></th>
+                                <th onclick="ordenar(2)">Matèria primera <span class="sort-icon" id="icon-2">↕</span></th>
+                                <th onclick="ordenar(3)">Proveïdor <span class="sort-icon" id="icon-3">↕</span></th>
+                                <th onclick="ordenar(4)">Data caducitat <span class="sort-icon" id="icon-4">↕</span></th>
+                                <th onclick="ordenar(5)">Data obertura <span class="sort-icon" id="icon-5">↕</span></th>
+                                <th onclick="ordenar(6)">Data acabament <span class="sort-icon" id="icon-6">↕</span></th>
+                                <th>Accions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${#lists.isEmpty(lots)}">
+                                <td colspan="8">
+                                    <div class="empty-state">
+                                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
+                                             stroke="#d1d5db" stroke-width="1.5">
+                                        <rect x="2" y="7" width="20" height="14" rx="2"/>
+                                        <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+                                        </svg>
+                                        <p>No hi ha lots registrats.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:each="lot : ${lots}"
+                                th:data-id="${lot.idLot}"
+                                th:data-estat="${lot.estat}"
+                                th:data-materia="${lot.materiaPrimeraNom}"
+                                th:data-obertura="${lot.dataObertura != null ? lot.dataObertura : ''}"
+
+                                >
+                                <td>
+                                    <span class="badge-id" th:text="${lot.idLot}"></span>
+                                </td>
+                                <td>
+                                    <span class="badge-estat"
+                                          th:classappend="'badge-' + ${lot.estat}"
+                                          th:text="${lot.estat.name() == 'EN_ESTOC' ? 'En estoc'
+                                          : (lot.estat.name() == 'OBERT' ? 'Obert' : 'Acabat')}">
+                                    </span>
+                                </td>
+                                <td th:text="${lot.materiaPrimeraNom}"></td>
+                                <td th:text="${lot.proveidorNom}"></td>
+                                <td class="td-secondary"
+                                    th:text="${lot.dataCaducitat != null}
+                                    ? ${#temporals.format(lot.dataCaducitat, 'dd/MM/yyyy')}
+                                    : '—'">
+                                </td>
+                                <td class="td-secondary"
+                                    th:text="${lot.dataObertura != null}
+                                    ? ${#temporals.format(lot.dataObertura, 'dd/MM/yyyy')}
+                                    : '—'">
+                                </td>
+                                <td class="td-secondary"
+                                    th:text="${lot.dataAcabament != null}
+                                    ? ${#temporals.format(lot.dataAcabament, 'dd/MM/yyyy')}
+                                    : '—'">
+                                </td>
+
+                                <td>
+                                    <a th:if="${lot.estat.name() == 'OBERT' or lot.estat.name() == 'ACABAT'}"
+                                       th:href="@{/web/tracabilitat(lotId=${lot.idLot})}"
+                                       class="btn-tracabilitat">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                                             stroke="currentColor" stroke-width="2">
+                                        <circle cx="11" cy="11" r="8"/>
+                                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                                        </svg>
+                                        Traçabilitat
+                                    </a>
+
+                                    <span th:if="${lot.estat.name() == 'EN_ESTOC'}"
+                                          class="td-secondary">—</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
-            <div class="filter-group">
-                <label for="filtreMateria">Matèria primera</label>
-                <select id="filtreMateria" onchange="aplicarFiltres()">
-                    <option value="">Totes les matèries</option>
-                    <option th:each="mp : ${materiesPrimeres}"
-                            th:value="${mp.nom}"
-                            th:text="${mp.nom}">
-                    </option>
-                </select>
-            </div>
-            <div class="filter-group">
-                <label for="filtreDataDes">Data obertura des de</label>
-                <input type="date" id="filtreDataDes" onchange="aplicarFiltres()"/>
-            </div>
-            <div class="filter-group">
-                <label for="filtreDataFins">Data obertura fins a</label>
-                <input type="date" id="filtreDataFins" onchange="aplicarFiltres()"/>
-            </div>
-            <button class="btn-reset" onclick="resetFiltres()">
-                ✕ Netejar filtres
-            </button>
-        </div>
 
-        <!-- Comptador de resultats -->
-        <p class="comptador">
-            Mostrant <strong id="comptador">0</strong> lots
-        </p>
+        </main>
 
-        <!-- Taula RF21 + RF22 -->
-        <div class="card">
-            <table id="taulaLots">
-                <thead>
-                    <tr>
-                        <th onclick="ordenar(0)">Identificador <span class="sort-icon" id="icon-0">↕</span></th>
-                        <th onclick="ordenar(1)">Estat <span class="sort-icon" id="icon-1">↕</span></th>
-                        <th onclick="ordenar(2)">Matèria primera <span class="sort-icon" id="icon-2">↕</span></th>
-                        <th onclick="ordenar(3)">Proveïdor <span class="sort-icon" id="icon-3">↕</span></th>
-                        <th onclick="ordenar(4)">Data caducitat <span class="sort-icon" id="icon-4">↕</span></th>
-                        <th onclick="ordenar(5)">Data obertura <span class="sort-icon" id="icon-5">↕</span></th>
-                        <th onclick="ordenar(6)">Data acabament <span class="sort-icon" id="icon-6">↕</span></th>
-                        <th>Accions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:if="${#lists.isEmpty(lots)}">
-                        <td colspan="8">
-                            <div class="empty-state">
-                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
-                                     stroke="#d1d5db" stroke-width="1.5">
-                                <rect x="2" y="7" width="20" height="14" rx="2"/>
-                                <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
-                                </svg>
-                                <p>No hi ha lots registrats.</p>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr th:each="lot : ${lots}"
-                        th:data-id="${lot.idLot}"
-                        th:data-estat="${lot.estat}"
-                        th:data-materia="${lot.materiaPrimeraNom}"
-                        th:data-obertura="${lot.dataObertura != null ? lot.dataObertura : ''}"
+        <script>
+            let columnaActual = -1;
+            let direccioAsc = true;
 
-                        >
-                        <td>
-                            <span class="badge-id" th:text="${lot.idLot}"></span>
-                        </td>
-                        <td>
-                            <span class="badge-estat"
-                                  th:classappend="'badge-' + ${lot.estat}"
-                                  th:text="${lot.estat.name() == 'EN_ESTOC' ? 'En estoc'
-                                  : (lot.estat.name() == 'OBERT' ? 'Obert' : 'Acabat')}">
-                            </span>
-                        </td>
-                        <td th:text="${lot.materiaPrimeraNom}"></td>
-                        <td th:text="${lot.proveidorNom}"></td>
-                        <td class="td-secondary"
-                            th:text="${lot.dataCaducitat != null}
-                            ? ${#temporals.format(lot.dataCaducitat, 'dd/MM/yyyy')}
-                            : '—'">
-                        </td>
-                        <td class="td-secondary"
-                            th:text="${lot.dataObertura != null}
-                            ? ${#temporals.format(lot.dataObertura, 'dd/MM/yyyy')}
-                            : '—'">
-                        </td>
-                        <td class="td-secondary"
-                            th:text="${lot.dataAcabament != null}
-                            ? ${#temporals.format(lot.dataAcabament, 'dd/MM/yyyy')}
-                            : '—'">
-                        </td>
+            // ── RF22: Filtres ─────────────────────────────────────────────────────────
 
-                        <td>
-                            <a th:if="${lot.estat.name() == 'OBERT' or lot.estat.name() == 'ACABAT'}"
-                               th:href="@{/web/tracabilitat(lotId=${lot.idLot})}"
-                               class="btn-tracabilitat">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                                     stroke="currentColor" stroke-width="2">
-                                <circle cx="11" cy="11" r="8"/>
-                                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                                </svg>
-                                Traçabilitat
-                            </a>
+            function aplicarFiltres() {
+                const filtreId = document.getElementById('filtreId').value.trim().toLowerCase();
+                const filtreEstat = document.getElementById('filtreEstat').value;
+                const filtreMateria = document.getElementById('filtreMateria').value.toLowerCase();
+                const filtreDes = document.getElementById('filtreDataDes').value;
+                const filtreFins = document.getElementById('filtreDataFins').value;
 
-                            <span th:if="${lot.estat.name() == 'EN_ESTOC'}"
-                                  class="td-secondary">—</span>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+                let visibles = 0;
 
-    </main>
+                document.querySelectorAll('#taulaLots tbody tr').forEach(tr => {
+                    if (tr.querySelector('.empty-state'))
+                        return;
 
-    <script>
-        let columnaActual = -1;
-        let direccioAsc = true;
+                    const id = (tr.dataset.id || '').toLowerCase();
+                    const estat = (tr.dataset.estat || '');
+                    const materia = (tr.dataset.materia || '').toLowerCase();
+                    const obertura = (tr.dataset.obertura || ''); // format yyyy-MM-dd
 
-        // ── RF22: Filtres ─────────────────────────────────────────────────────────
+                    const okId = !filtreId || id.includes(filtreId);
+                    const okEstat = !filtreEstat || estat === filtreEstat;
+                    const okMateria = !filtreMateria || materia === filtreMateria;
+                    const okDes = !filtreDes || obertura >= filtreDes;
+                    const okFins = !filtreFins || obertura <= filtreFins;
 
-        function aplicarFiltres() {
-            const filtreId = document.getElementById('filtreId').value.trim().toLowerCase();
-            const filtreEstat = document.getElementById('filtreEstat').value;
-            const filtreMateria = document.getElementById('filtreMateria').value.toLowerCase();
-            const filtreDes = document.getElementById('filtreDataDes').value;
-            const filtreFins = document.getElementById('filtreDataFins').value;
+                    const visible = okId && okEstat && okMateria && okDes && okFins;
+                    tr.style.display = visible ? '' : 'none';
+                    if (visible)
+                        visibles++;
+                });
 
-            let visibles = 0;
-
-            document.querySelectorAll('#taulaLots tbody tr').forEach(tr => {
-                if (tr.querySelector('.empty-state'))
-                    return;
-
-                const id = (tr.dataset.id || '').toLowerCase();
-                const estat = (tr.dataset.estat || '');
-                const materia = (tr.dataset.materia || '').toLowerCase();
-                const obertura = (tr.dataset.obertura || ''); // format yyyy-MM-dd
-
-                const okId = !filtreId || id.includes(filtreId);
-                const okEstat = !filtreEstat || estat === filtreEstat;
-                const okMateria = !filtreMateria || materia === filtreMateria;
-                const okDes = !filtreDes || obertura >= filtreDes;
-                const okFins = !filtreFins || obertura <= filtreFins;
-
-                const visible = okId && okEstat && okMateria && okDes && okFins;
-                tr.style.display = visible ? '' : 'none';
-                if (visible)
-                    visibles++;
-            });
-
-            document.getElementById('comptador').textContent = visibles;
-        }
-
-        function resetFiltres() {
-            document.getElementById('filtreId').value = '';
-            document.getElementById('filtreEstat').value = '';
-            document.getElementById('filtreMateria').value = '';
-            document.getElementById('filtreDataDes').value = '';
-            document.getElementById('filtreDataFins').value = '';
-            aplicarFiltres();
-        }
-
-        // ── RF21: Ordenació ───────────────────────────────────────────────────────
-
-        function ordenar(columna) {
-            const taula = document.querySelector('#taulaLots tbody');
-            const files = Array.from(taula.querySelectorAll('tr'))
-                    .filter(tr => !tr.querySelector('.empty-state') && tr.style.display !== 'none');
-
-            if (files.length === 0)
-                return;
-
-            if (columnaActual === columna) {
-                direccioAsc = !direccioAsc;
-            } else {
-                direccioAsc = true;
-                columnaActual = columna;
+                document.getElementById('comptador').textContent = visibles;
             }
 
-            // Inclou també les files ocultes per mantenir l'ordre quan es treu el filtre
-            const totes = Array.from(taula.querySelectorAll('tr'))
-                    .filter(tr => !tr.querySelector('.empty-state'));
+            function resetFiltres() {
+                document.getElementById('filtreId').value = '';
+                document.getElementById('filtreEstat').value = '';
+                document.getElementById('filtreMateria').value = '';
+                document.getElementById('filtreDataDes').value = '';
+                document.getElementById('filtreDataFins').value = '';
+                aplicarFiltres();
+            }
 
-            totes.sort((a, b) => {
-                const textA = a.cells[columna]?.textContent.trim() ?? '';
-                const textB = b.cells[columna]?.textContent.trim() ?? '';
+            // ── RF21: Ordenació ───────────────────────────────────────────────────────
 
-                // Columnes de data (4, 5, 6) → convertir dd/MM/yyyy a comparable
-                if (columna >= 4) {
-                    const toComp = t => {
-                        if (t === '—' || t === '')
-                            return '';
-                        const [d, m, y] = t.split('/');
-                        return `${y}-${m}-${d}`;
-                    };
-                    const ca = toComp(textA);
-                    const cb = toComp(textB);
-                    // Els valors buits van al final sempre
-                    if (!ca)
-                        return 1;
-                    if (!cb)
-                        return -1;
-                    return direccioAsc ? ca.localeCompare(cb) : cb.localeCompare(ca);
+            function ordenar(columna) {
+                const taula = document.querySelector('#taulaLots tbody');
+                const files = Array.from(taula.querySelectorAll('tr'))
+                        .filter(tr => !tr.querySelector('.empty-state') && tr.style.display !== 'none');
+
+                if (files.length === 0)
+                    return;
+
+                if (columnaActual === columna) {
+                    direccioAsc = !direccioAsc;
+                } else {
+                    direccioAsc = true;
+                    columnaActual = columna;
                 }
 
-                // Resta → alfabètic
-                return direccioAsc
-                        ? textA.localeCompare(textB, 'ca')
-                        : textB.localeCompare(textA, 'ca');
-            });
+                // Inclou també les files ocultes per mantenir l'ordre quan es treu el filtre
+                const totes = Array.from(taula.querySelectorAll('tr'))
+                        .filter(tr => !tr.querySelector('.empty-state'));
 
-            // Actualitzar icones
-            document.querySelectorAll('.sort-icon').forEach(icon => {
-                icon.classList.remove('actiu');
-                icon.textContent = '↕';
-            });
-            const iconActiu = document.getElementById(`icon-${columna}`);
-            iconActiu.classList.add('actiu');
-            iconActiu.textContent = direccioAsc ? '↑' : '↓';
+                totes.sort((a, b) => {
+                    const textA = a.cells[columna]?.textContent.trim() ?? '';
+                    const textB = b.cells[columna]?.textContent.trim() ?? '';
 
-            totes.forEach(tr => taula.appendChild(tr));
-        }
+                    // Columnes de data (4, 5, 6) → convertir dd/MM/yyyy a comparable
+                    if (columna >= 4) {
+                        const toComp = t => {
+                            if (t === '—' || t === '')
+                                return '';
+                            const [d, m, y] = t.split('/');
+                            return `${y}-${m}-${d}`;
+                        };
+                        const ca = toComp(textA);
+                        const cb = toComp(textB);
+                        // Els valors buits van al final sempre
+                        if (!ca)
+                            return 1;
+                        if (!cb)
+                            return -1;
+                        return direccioAsc ? ca.localeCompare(cb) : cb.localeCompare(ca);
+                    }
 
-        // Inicialitzar comptador en carregar la pàgina
-        document.addEventListener('DOMContentLoaded', aplicarFiltres);
-    </script>
+                    // Resta → alfabètic
+                    return direccioAsc
+                            ? textA.localeCompare(textB, 'ca')
+                            : textB.localeCompare(textA, 'ca');
+                });
 
-</body>
+                // Actualitzar icones
+                document.querySelectorAll('.sort-icon').forEach(icon => {
+                    icon.classList.remove('actiu');
+                    icon.textContent = '↕';
+                });
+                const iconActiu = document.getElementById(`icon-${columna}`);
+                iconActiu.classList.add('actiu');
+                iconActiu.textContent = direccioAsc ? '↑' : '↓';
+
+                totes.forEach(tr => taula.appendChild(tr));
+            }
+
+            // Inicialitzar comptador en carregar la pàgina
+            document.addEventListener('DOMContentLoaded', aplicarFiltres);
+        </script>
+
+    </body>
 </html>

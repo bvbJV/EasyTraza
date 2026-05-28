@@ -12,6 +12,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,6 +26,7 @@ public class MateriaPrimeraServiceImpl implements MateriaPrimeraService {
 
     private final MateriaPrimeraRepository repository;
     private final LotRepository lotRepository;
+    private final MessageSource messageSource;
 
     private static final Logger log = LoggerFactory.getLogger(MateriaPrimeraServiceImpl.class);
 
@@ -34,9 +37,11 @@ public class MateriaPrimeraServiceImpl implements MateriaPrimeraService {
      * @param lotRepository el repositori de lots (per comprovar associacions)
      */
     public MateriaPrimeraServiceImpl(MateriaPrimeraRepository repository,
-            LotRepository lotRepository) {
+            LotRepository lotRepository,
+            MessageSource messageSource) {
         this.repository = repository;
         this.lotRepository = lotRepository;
+        this.messageSource = messageSource;
     }
 
     /**
@@ -64,7 +69,7 @@ public class MateriaPrimeraServiceImpl implements MateriaPrimeraService {
         log.info("Cercant matèria primera amb id: {}", id);
         MateriaPrimera mp = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                "Matèria primera no trobada amb id: " + id));
+                messageSource.getMessage("error.materiaprimera.notfound", new Object[]{id}, LocaleContextHolder.getLocale())));
         return toDTO(mp);
     }
 
@@ -79,7 +84,7 @@ public class MateriaPrimeraServiceImpl implements MateriaPrimeraService {
         log.info("Creant matèria primera: {}", dto.getNom());
         if (repository.existsByNom(dto.getNom())) {
             throw new IllegalArgumentException(
-                    "Ja existeix una matèria primera amb el nom: " + dto.getNom());
+                    messageSource.getMessage("error.materiaprimera.exists", new Object[]{dto.getNom()}, LocaleContextHolder.getLocale()));
         }
         MateriaPrimera saved = repository.save(toEntity(dto));
         return toDTO(saved);
@@ -98,11 +103,11 @@ public class MateriaPrimeraServiceImpl implements MateriaPrimeraService {
         log.info("Actualitzant matèria primera amb id: {}", id);
         MateriaPrimera existing = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                "Matèria primera no trobada amb id: " + id));
+                messageSource.getMessage("error.materiaprimera.notfound", new Object[]{id}, LocaleContextHolder.getLocale())));
 
         if (repository.existsByNomAndIdNot(dto.getNom(), id)) {
             throw new IllegalArgumentException(
-                    "Ja existeix una altra matèria primera amb el nom: " + dto.getNom());
+                    messageSource.getMessage("error.materiaprimera.exists_other", new Object[]{dto.getNom()}, LocaleContextHolder.getLocale()));
         }
         existing.setNom(dto.getNom());
         existing.setDescripcio(dto.getDescripcio());
@@ -123,11 +128,11 @@ public class MateriaPrimeraServiceImpl implements MateriaPrimeraService {
         log.info("Eliminant matèria primera amb id: {}", id);
         if (!repository.existsById(id)) {
             throw new EntityNotFoundException(
-                    "Matèria primera no trobada amb id: " + id);
+                    messageSource.getMessage("error.materiaprimera.notfound", new Object[]{id}, LocaleContextHolder.getLocale()));
         }
         if (lotRepository.existsByMateriaPrimeraId(id)) {
             throw new IllegalStateException(
-                    "No es pot eliminar la matèria primera perquè té lots associats.");
+                    messageSource.getMessage("error.materiaprimera.delete.has_lots", null, LocaleContextHolder.getLocale()));
         }
         repository.deleteById(id);
     }

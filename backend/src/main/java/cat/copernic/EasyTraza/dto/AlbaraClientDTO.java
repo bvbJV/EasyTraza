@@ -24,13 +24,13 @@ public class AlbaraClientDTO {
     private Long id;
 
     /** Data i hora del lliurament. Obligatòria. */
-    @NotNull(message = "La data i hora és obligatòria")
+    @NotNull(message = "{validation.albaraclient.datahora.null}")
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
     @JsonFormat(pattern = "dd/MM/yyyy HH:mm")
     private LocalDateTime dataHora;
 
     /** NIF del client destinatari. Obligatori. */
-    @NotNull(message = "El client és obligatori")
+    @NotNull(message = "{validation.albaraclient.client.null}")
     private String clientNif;
 
     /** Nom complet del client (sols per a la vista). */
@@ -42,7 +42,7 @@ public class AlbaraClientDTO {
     /**
      * Línies de producció. Cal almenys una per desar l'albarà.
      */
-    @NotEmpty(message = "Cal afegir almenys una línia de producció")
+    @NotEmpty(message = "{validation.albaraclient.linies.empty}")
     @Valid
     private List<LiniaAlbaraClientDTO> linies = new ArrayList<>();
 

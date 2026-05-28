@@ -15,14 +15,14 @@ public class ProducteDTO {
 
     private Long id;
 
-    @NotBlank(message = "El nom és obligatori")
-    @Size(max = 100, message = "El nom no pot superar els 100 caràcters")
+    @NotBlank(message = "{validation.nom.blank}")
+    @Size(max = 100, message = "{validation.nom.size100}")
     private String nom;
 
     /**
      * Descripció del producte. No pot superar 500 caràcters.
      */
-    @Size(max = 500, message = "La descripció no pot superar els 500 caràcters")
+    @Size(max = 500, message = "{validation.descripcio.size500}")
     private String descripcio;
 
     private boolean teLinies;

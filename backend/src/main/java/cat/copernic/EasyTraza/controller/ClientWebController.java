@@ -14,6 +14,8 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 /**
  * Controlador web (Thymeleaf) per a la gestió de clients.
@@ -24,14 +26,16 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class ClientWebController {
 
     private final ClientService service;
+    private final MessageSource messageSource;
     private static final Logger log = LoggerFactory.getLogger(ClientWebController.class);
 
     /**
      * Constructor amb injecció de dependències.
      * @param service el servei de clients
      */
-    public ClientWebController(ClientService service) {
+    public ClientWebController(ClientService service, MessageSource messageSource) {
         this.service = service;
+        this.messageSource = messageSource;
     }
 
     /**
@@ -80,8 +84,8 @@ public class ClientWebController {
         }
         try {
             service.create(dto);
-            redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Client '" + dto.getNom() + " " + dto.getCognoms() + "' creat correctament.");
+            String msg = messageSource.getMessage("flash.client.created", new Object[]{dto.getNom(), dto.getCognoms()}, LocaleContextHolder.getLocale());
+            redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (IllegalArgumentException e) {
             model.addAttribute("missatgeError", e.getMessage());
             model.addAttribute("accio", "Crear");
@@ -135,8 +139,8 @@ public class ClientWebController {
         }
         try {
             service.update(nif, dto);
-            redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Client '" + dto.getNom() + " " + dto.getCognoms() + "' actualitzat correctament.");
+            String msg = messageSource.getMessage("flash.client.updated", new Object[]{dto.getNom(), dto.getCognoms()}, LocaleContextHolder.getLocale());
+            redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (EntityNotFoundException | IllegalArgumentException e) {
             model.addAttribute("missatgeError", e.getMessage());
             model.addAttribute("accio", "Editar");
@@ -157,8 +161,8 @@ public class ClientWebController {
         try {
             ClientDTO dto = service.findByNif(nif);
             service.delete(nif);
-            redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Client '" + dto.getNom() + " " + dto.getCognoms() + "' eliminat correctament.");
+            String msg = messageSource.getMessage("flash.client.deleted", new Object[]{dto.getNom(), dto.getCognoms()}, LocaleContextHolder.getLocale());
+            redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (EntityNotFoundException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("missatgeError", e.getMessage());
         }

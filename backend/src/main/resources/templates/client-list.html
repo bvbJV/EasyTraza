@@ -317,71 +317,74 @@
             </div>
 
             <!-- Taula -->
+            <!-- DESPUÉS -->
             <div class="card">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>NIF</th>
-                            <th>Nom ↑</th>
-                            <th>Cognoms</th>
-                            <th>Telèfon</th>
-                            <th>Correu electrònic</th>
-                            <th>Reg. Sanitari</th>
-                            <th>Accions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <!-- Cas: llista buida -->
-                        <tr th:if="${#lists.isEmpty(clients)}">
-                            <td colspan="7">
-                                <div class="empty-state">
-                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
-                                         stroke="#d1d5db" stroke-width="1.5">
-                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                                    <circle cx="9" cy="7" r="4"/>
-                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                                    </svg>
-                                    <p>No hi ha clients registrats.</p>
-                                </div>
-                            </td>
-                        </tr>
-
-                        <!-- Registres -->
-                        <tr th:each="c : ${clients}">
-                            <td><strong th:text="${c.nif}"></strong></td>
-                            <td th:text="${c.nom}"></td>
-                            <td th:text="${c.cognoms}"></td>
-                            <td class="td-secondary"
-                                th:text="${c.telefon != null and !c.telefon.isEmpty()} ? ${c.telefon} : '—'"></td>
-                            <td class="td-secondary"
-                                th:text="${c.correuElectronic != null and !c.correuElectronic.isEmpty()} ? ${c.correuElectronic} : '—'"></td>
-                            <td class="td-secondary"
-                                th:text="${c.registreSanitari != null and !c.registreSanitari.isEmpty()} ? ${c.registreSanitari} : '—'"></td>
-                            <td>
-                                <div class="actions">
-                                    <a th:href="@{/web/clients/{nif}/editar(nif=${c.nif})}"
-                                       class="btn-edit">Editar</a>
-
-                                    <span class="badge-bloquejat" th:if="${c.teAlbarans}">
-                                        <svg width="12" height="12" viewBox="0 0 24 24"
-                                             fill="none" stroke="currentColor" stroke-width="2.5">
-                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                <div class="table-wrapper">   <!-- ← esta línea -->
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>NIF</th>
+                                <th>Nom ↑</th>
+                                <th>Cognoms</th>
+                                <th>Telèfon</th>
+                                <th>Correu electrònic</th>
+                                <th>Reg. Sanitari</th>
+                                <th>Accions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Cas: llista buida -->
+                            <tr th:if="${#lists.isEmpty(clients)}">
+                                <td colspan="7">
+                                    <div class="empty-state">
+                                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
+                                             stroke="#d1d5db" stroke-width="1.5">
+                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                        <circle cx="9" cy="7" r="4"/>
+                                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
                                         </svg>
-                                        Té albarans associats
-                                    </span>
+                                        <p>No hi ha clients registrats.</p>
+                                    </div>
+                                </td>
+                            </tr>
 
-                                    <button type="button" class="btn-delete"
-                                            th:unless="${c.teAlbarans}"
-                                            th:data-nif="${c.nif}"
-                                            th:data-nom="${c.nom + ' ' + c.cognoms}"
-                                            onclick="obreModal(this)">Eliminar</button>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                            <!-- Registres -->
+                            <tr th:each="c : ${clients}">
+                                <td><strong th:text="${c.nif}"></strong></td>
+                                <td th:text="${c.nom}"></td>
+                                <td th:text="${c.cognoms}"></td>
+                                <td class="td-secondary"
+                                    th:text="${c.telefon != null and !c.telefon.isEmpty()} ? ${c.telefon} : '—'"></td>
+                                <td class="td-secondary"
+                                    th:text="${c.correuElectronic != null and !c.correuElectronic.isEmpty()} ? ${c.correuElectronic} : '—'"></td>
+                                <td class="td-secondary"
+                                    th:text="${c.registreSanitari != null and !c.registreSanitari.isEmpty()} ? ${c.registreSanitari} : '—'"></td>
+                                <td>
+                                    <div class="actions">
+                                        <a th:href="@{/web/clients/{nif}/editar(nif=${c.nif})}"
+                                           class="btn-edit">Editar</a>
+
+                                        <span class="badge-bloquejat" th:if="${c.teAlbarans}">
+                                            <svg width="12" height="12" viewBox="0 0 24 24"
+                                                 fill="none" stroke="currentColor" stroke-width="2.5">
+                                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                            </svg>
+                                            Té albarans associats
+                                        </span>
+
+                                        <button type="button" class="btn-delete"
+                                                th:unless="${c.teAlbarans}"
+                                                th:data-nif="${c.nif}"
+                                                th:data-nom="${c.nom + ' ' + c.cognoms}"
+                                                onclick="obreModal(this)">Eliminar</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
         </main>

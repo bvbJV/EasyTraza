@@ -114,3 +114,27 @@ body {
     padding: 32px 24px;
     flex: 1;
 }
+
+/* ── Responsive taula ── */
+.table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.page-header {
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+@media (max-width: 640px) {
+    .filter-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .filter-bar input,
+    .filter-bar select {
+        max-width: 100% !important;
+        min-width: unset !important;
+        width: 100%;
+    }
+}

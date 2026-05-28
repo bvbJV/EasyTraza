@@ -25,6 +25,8 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 import java.util.*;
 
@@ -44,6 +46,7 @@ public class AlbaraProveidorWebController {
     private final OcrService ocrService;
     private final ProveidorRepository proveidorRepository;
     private final MateriaPrimeraRepository materiaPrimeraRepository;
+    private final MessageSource messageSource;
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private static final Logger log = LoggerFactory.getLogger(AlbaraProveidorWebController.class);
@@ -67,13 +70,15 @@ public class AlbaraProveidorWebController {
             MateriaPrimeraService materiaPrimeraService,
             OcrService ocrService,
             ProveidorRepository proveidorRepository,
-            MateriaPrimeraRepository materiaPrimeraRepository) {
+            MateriaPrimeraRepository materiaPrimeraRepository,
+            MessageSource messageSource) {
         this.service = service;
         this.proveidorService = proveidorService;
         this.materiaPrimeraService = materiaPrimeraService;
         this.ocrService = ocrService;
         this.proveidorRepository = proveidorRepository;
         this.materiaPrimeraRepository = materiaPrimeraRepository;
+        this.messageSource = messageSource;
     }
 
     // ── Helpers de model ───────────────────────────────────────────────────────
@@ -143,8 +148,8 @@ public class AlbaraProveidorWebController {
 
         try {
             AlbaraProveidorDTO creat = service.create(dto, fitxers);
-            redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Albarà #" + creat.getId() + " creat correctament.");
+            String msg = messageSource.getMessage("flash.albaraproveidor.created", new Object[]{creat.getId()}, LocaleContextHolder.getLocale());
+            redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (EntityNotFoundException | IllegalArgumentException e) {
             model.addAttribute("missatgeError", e.getMessage());
             model.addAttribute("accio", "Crear");
@@ -207,8 +212,8 @@ public class AlbaraProveidorWebController {
 
         try {
             service.update(id, dto, fitxers);
-            redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Albarà #" + id + " actualitzat correctament.");
+            String msg = messageSource.getMessage("flash.albaraproveidor.updated", new Object[]{id}, LocaleContextHolder.getLocale());
+            redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (EntityNotFoundException | IllegalArgumentException | IllegalStateException e) {
             model.addAttribute("missatgeError", e.getMessage());
             model.addAttribute("accio", "Editar");
@@ -230,8 +235,8 @@ public class AlbaraProveidorWebController {
     public String delete(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             service.delete(id);
-            redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Albarà #" + id + " eliminat correctament.");
+            String msg = messageSource.getMessage("flash.albaraproveidor.deleted", new Object[]{id}, LocaleContextHolder.getLocale());
+            redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (EntityNotFoundException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("missatgeError", e.getMessage());
         }
@@ -256,8 +261,9 @@ public class AlbaraProveidorWebController {
             @RequestParam("imatge") MultipartFile imatge) {
 
         if (imatge.isEmpty()) {
+            String errorMsg = messageSource.getMessage("error.ocr.imatge_buida", null, LocaleContextHolder.getLocale());
             return ResponseEntity.badRequest()
-                    .body(Map.of("error", "Cal seleccionar una imatge per a l'escaneig."));
+                    .body(Map.of("error", errorMsg));
         }
 
         try {
@@ -320,8 +326,9 @@ public class AlbaraProveidorWebController {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             log.error("Error OCR: {}", e.getMessage(), e);
+            String errorMsg = messageSource.getMessage("error.ocr.inesperat", new Object[]{e.getMessage()}, LocaleContextHolder.getLocale());
             return ResponseEntity.internalServerError()
-                    .body(Map.of("error", "Error en l'escaneig: " + e.getMessage()));
+                    .body(Map.of("error", errorMsg));
         }
     }
 

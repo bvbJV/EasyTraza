@@ -15,6 +15,8 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 /**
  * Controlador web (Thymeleaf) per a la gestió de matèries primeres.
@@ -25,14 +27,16 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class MateriaPrimeraWebController {
 
     private final MateriaPrimeraService service;
+    private final MessageSource messageSource;
     private static final Logger log = LoggerFactory.getLogger(MateriaPrimeraWebController.class);
 
     /**
      * Constructor amb injecció de dependències.
      * @param service el servei de matèries primeres
      */
-    public MateriaPrimeraWebController(MateriaPrimeraService service) {
+    public MateriaPrimeraWebController(MateriaPrimeraService service, MessageSource messageSource) {
         this.service = service;
+        this.messageSource = messageSource;
     }
 
     /**
@@ -83,8 +87,8 @@ public class MateriaPrimeraWebController {
 
         try {
             service.create(dto);
-            redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Matèria primera '" + dto.getNom() + "' creada correctament.");
+            String msg = messageSource.getMessage("flash.materiaprimera.created", new Object[]{dto.getNom()}, LocaleContextHolder.getLocale());
+            redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (IllegalArgumentException e) {
             model.addAttribute("missatgeError", e.getMessage());
             model.addAttribute("accio", "Crear");
@@ -141,8 +145,8 @@ public class MateriaPrimeraWebController {
 
         try {
             service.update(id, dto);
-            redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Matèria primera '" + dto.getNom() + "' actualitzada correctament.");
+            String msg = messageSource.getMessage("flash.materiaprimera.updated", new Object[]{dto.getNom()}, LocaleContextHolder.getLocale());
+            redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (EntityNotFoundException | IllegalArgumentException e) {
             model.addAttribute("missatgeError", e.getMessage());
             model.addAttribute("accio", "Editar");
@@ -166,8 +170,8 @@ public class MateriaPrimeraWebController {
         try {
             MateriaPrimeraDTO dto = service.findById(id);
             service.delete(id);
-            redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Matèria primera '" + dto.getNom() + "' eliminada correctament.");
+            String msg = messageSource.getMessage("flash.materiaprimera.deleted", new Object[]{dto.getNom()}, LocaleContextHolder.getLocale());
+            redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (EntityNotFoundException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("missatgeError", e.getMessage());
         }

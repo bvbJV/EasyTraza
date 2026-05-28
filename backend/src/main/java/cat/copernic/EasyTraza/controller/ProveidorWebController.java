@@ -15,6 +15,8 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 /**
  * Controlador web (Thymeleaf) per a la gestió de proveïdors.
@@ -25,14 +27,16 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class ProveidorWebController {
 
     private final ProveidorService service;
+    private final MessageSource messageSource;
     private static final Logger log = LoggerFactory.getLogger(ProveidorWebController.class);
 
     /**
      * Constructor amb injecció de dependències.
      * @param service el servei de proveïdors
      */
-    public ProveidorWebController(ProveidorService service) {
+    public ProveidorWebController(ProveidorService service, MessageSource messageSource) {
         this.service = service;
+        this.messageSource = messageSource;
     }
 
     /**
@@ -80,8 +84,8 @@ public class ProveidorWebController {
         }
         try {
             service.create(dto);
-            redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Proveïdor '" + dto.getNom() + "' creat correctament.");
+            String msg = messageSource.getMessage("flash.proveidor.created", new Object[]{dto.getNom()}, LocaleContextHolder.getLocale());
+            redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (IllegalArgumentException e) {
             model.addAttribute("missatgeError", e.getMessage());
             model.addAttribute("accio", "Crear");
@@ -133,8 +137,8 @@ public class ProveidorWebController {
         }
         try {
             service.update(cif, dto);
-            redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Proveïdor '" + dto.getNom() + "' actualitzat correctament.");
+            String msg = messageSource.getMessage("flash.proveidor.updated", new Object[]{dto.getNom()}, LocaleContextHolder.getLocale());
+            redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (EntityNotFoundException | IllegalArgumentException e) {
             model.addAttribute("missatgeError", e.getMessage());
             model.addAttribute("accio", "Editar");
@@ -154,8 +158,8 @@ public class ProveidorWebController {
         try {
             ProveidorDTO dto = service.findById(cif);
             service.delete(cif);
-            redirectAttributes.addFlashAttribute("missatgeOk",
-                    "Proveïdor '" + dto.getNom() + "' eliminat correctament.");
+            String msg = messageSource.getMessage("flash.proveidor.deleted", new Object[]{dto.getNom()}, LocaleContextHolder.getLocale());
+            redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (EntityNotFoundException e) {
             redirectAttributes.addFlashAttribute("missatgeError", e.getMessage());
         }

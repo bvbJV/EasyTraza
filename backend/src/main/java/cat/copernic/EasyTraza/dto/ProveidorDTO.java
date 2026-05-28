@@ -17,23 +17,23 @@ public class ProveidorDTO {
 
 
     /** CIF del proveïdor. Ha de començar per lletra i tenir exactament 9 caràcters. És únic. */
-    @NotBlank(message = "El CIF és obligatori")
-    @ValidNIFoCIF(message = "CIF o NIF no vàlid")  // cuando lo necesites
+    @NotBlank(message = "{validation.cif.blank}")
+    @ValidNIFoCIF(message = "{validation.nifocif.invalid}")  // cuando lo necesites
     private String cif;
 
     /** Nom del proveïdor. No pot estar buit ni superar 150 caràcters. */
-    @NotBlank(message = "El nom és obligatori")
-    @Size(max = 150, message = "El nom no pot superar els 150 caràcters")
+    @NotBlank(message = "{validation.nom.blank}")
+    @Size(max = 150, message = "{validation.nom.size150}")
     private String nom;
 
     /** Adreça del proveïdor. Obligatòria. */
-    @NotBlank(message = "L'adreça és obligatòria")
-    @Size(max = 300, message = "L'adreça no pot superar els 300 caràcters")
+    @NotBlank(message = "{validation.adreca.blank}")
+    @Size(max = 300, message = "{validation.adreca.size300}")
     private String adreca;
 
     /** Registre sanitari del proveïdor. Obligatori. */
-    @NotBlank(message = "El registre sanitari és obligatori")
-    @Size(max = 100, message = "El registre sanitari no pot superar els 100 caràcters")
+    @NotBlank(message = "{validation.registresanitari.blank}")
+    @Size(max = 100, message = "{validation.registresanitari.size100}")
     private String registreSanitari;
     
     private boolean teAlbarans;

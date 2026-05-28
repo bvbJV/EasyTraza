@@ -26,30 +26,30 @@ public class UsuariDTO {
     /**
      * NIF de l'usuari. Format: 8 dígits seguits d'1 lletra (p.ex. 12345678A).
      */
-    @NotBlank(message = "El NIF és obligatori")
-    @ValidNIF(message = "NIF no vàlid")
+    @NotBlank(message = "{validation.nif.blank}")
+    @ValidNIF(message = "{validation.nif.invalid}")
     private String nif;
 
     /**
      * Nom de l'usuari. Obligatori.
      */
-    @NotBlank(message = "El nom és obligatori")
-    @Size(max = 100, message = "El nom no pot superar els 100 caràcters")
+    @NotBlank(message = "{validation.nom.blank}")
+    @Size(max = 100, message = "{validation.nom.size100}")
     private String nom;
 
     /**
      * Cognoms de l'usuari. Obligatoris.
      */
-    @NotBlank(message = "Els cognoms són obligatoris")
-    @Size(max = 150, message = "Els cognoms no poden superar els 150 caràcters")
+    @NotBlank(message = "{validation.cognoms.blank}")
+    @Size(max = 150, message = "{validation.cognoms.size150}")
     private String cognoms;
 
     /**
      * Correu electrònic únic, usat per al login. Obligatori.
      */
-    @NotBlank(message = "El correu electrònic és obligatori")
-    @Email(message = "El format del correu electrònic no és vàlid")
-    @Size(max = 200, message = "El correu no pot superar els 200 caràcters")
+    @NotBlank(message = "{validation.email.blank}")
+    @Email(message = "{validation.email.invalid}")
+    @Size(max = 200, message = "{validation.email.size200}")
     private String email;
 
     /**
@@ -64,15 +64,15 @@ public class UsuariDTO {
     /**
      * Adreça de l'usuari. Obligatòria.
      */
-    @Size(max = 300, message = "L'adreça no pot superar els 300 caràcters")
+    @Size(max = 300, message = "{validation.adreca.size300}")
     private String adreca;
 
     /**
      * Telèfon de contacte. Camp opcional.
      */
-    @Size(max = 20, message = "El telèfon no pot superar els 20 caràcters")
+    @Size(max = 20, message = "{validation.telefon.size20}")
     @Pattern(regexp = "^$|^[+]?[0-9\\s\\-().]{6,20}$",
-            message = "Format de telèfon no vàlid")
+            message = "{validation.telefon.invalid}")
     private String telefon;
 
     /**
@@ -80,7 +80,7 @@ public class UsuariDTO {
      * {@code /uploads/avatars/abc123.jpg}. Camp opcional: pot ser null si
      * l'usuari no ha pujat cap foto.
      */
-    @Size(max = 500, message = "La ruta de l'avatar no pot superar els 500 caràcters")
+    @Size(max = 500, message = "{validation.avatar.size500}")
     private String avatar;
 
     /**

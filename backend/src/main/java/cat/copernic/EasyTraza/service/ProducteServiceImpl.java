@@ -14,6 +14,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 /**
  * Implementació del servei de productes. Conté la lògica de negoci per a les
@@ -24,6 +26,7 @@ public class ProducteServiceImpl implements ProducteService {
 
     private final ProducteRepository repository;
     private final AlbaraClientRepository albaraClientRepository;
+    private final MessageSource messageSource;
 
     private static final Logger log = LoggerFactory.getLogger(ProducteServiceImpl.class);
 
@@ -33,9 +36,11 @@ public class ProducteServiceImpl implements ProducteService {
      * @param repository el repositori de productes
      */
     public ProducteServiceImpl(ProducteRepository repository,
-            AlbaraClientRepository albaraClientRepository) {
+            AlbaraClientRepository albaraClientRepository,
+            MessageSource messageSource) {
         this.repository = repository;
         this.albaraClientRepository = albaraClientRepository;
+        this.messageSource = messageSource;
     }
 
     /**
@@ -63,7 +68,7 @@ public class ProducteServiceImpl implements ProducteService {
         log.info("Cercant producte amb id: {}", id);
         Producte producte = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                "Producte no trobat amb id: " + id));
+                messageSource.getMessage("error.producte.notfound", new Object[]{id}, LocaleContextHolder.getLocale())));
         return toDTO(producte);
     }
 
@@ -78,7 +83,7 @@ public class ProducteServiceImpl implements ProducteService {
         log.info("Creant producte: {}", dto.getDescripcio());
         if (repository.existsByNom(dto.getNom())) {
             throw new IllegalArgumentException(
-                    "Ja existeix un producte amb el nom: " + dto.getNom());
+                    messageSource.getMessage("error.producte.exists", new Object[]{dto.getNom()}, LocaleContextHolder.getLocale()));
         }
         Producte saved = repository.save(toEntity(dto));
         return toDTO(saved);
@@ -97,11 +102,11 @@ public class ProducteServiceImpl implements ProducteService {
         log.info("Actualitzant producte amb id: {}", id);
         Producte existing = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                "Producte no trobat amb id: " + id));
+                messageSource.getMessage("error.producte.notfound", new Object[]{id}, LocaleContextHolder.getLocale())));
 
         if (repository.existsByNomAndIdNot(dto.getNom(), id)) {
             throw new IllegalArgumentException(
-                    "Ja existeix un altre producte amb el nom: " + dto.getNom());
+                    messageSource.getMessage("error.producte.exists_other", new Object[]{dto.getNom()}, LocaleContextHolder.getLocale()));
         }
         existing.setNom(dto.getNom());
         existing.setDescripcio(dto.getDescripcio());
@@ -118,11 +123,11 @@ public class ProducteServiceImpl implements ProducteService {
     public void delete(Long id) {
         log.info("Eliminant producte amb id: {}", id);
         if (!repository.existsById(id)) {
-            throw new EntityNotFoundException("Producte no trobat amb id: " + id);
+            throw new EntityNotFoundException(messageSource.getMessage("error.producte.notfound", new Object[]{id}, LocaleContextHolder.getLocale()));
         }
         if (albaraClientRepository.existsByLiniesProducteId(id)) {
             throw new IllegalStateException(
-                    "No es pot eliminar el producte perquè està referenciat en albarans de client.");
+                    messageSource.getMessage("error.producte.delete.has_albarans", null, LocaleContextHolder.getLocale()));
         }
         repository.deleteById(id);
     }

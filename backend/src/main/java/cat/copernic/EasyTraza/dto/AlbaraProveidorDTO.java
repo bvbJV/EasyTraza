@@ -25,7 +25,7 @@ public class AlbaraProveidorDTO {
     /**
      * Data de recepció de l'albarà.
      */
-    @NotNull(message = "La data de recepció és obligatòria")
+    @NotNull(message = "{validation.albaraproveidor.datarecepcio.null}")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate dataRecepcio;
@@ -33,7 +33,7 @@ public class AlbaraProveidorDTO {
     /**
      * Identificador del proveïdor associat.
      */
-    @NotNull(message = "El proveïdor és obligatori")
+    @NotNull(message = "{validation.albaraproveidor.proveidor.null}")
     private String proveidorId;
 
     /**
@@ -44,7 +44,7 @@ public class AlbaraProveidorDTO {
     /**
      * Lots de l'albarà. Cal que hi hagi almenys un lot per desar l'albarà.
      */
-    @NotEmpty(message = "Cal afegir almenys un lot a l'albarà")
+    @NotEmpty(message = "{validation.albaraproveidor.lots.empty}")
     @Valid
     private List<LiniaAlbaraProveidorDTO> lots = new ArrayList<>();
 

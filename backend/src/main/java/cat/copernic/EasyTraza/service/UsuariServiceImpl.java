@@ -16,6 +16,8 @@ import org.springframework.util.StringUtils;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 /**
  * Implementació del servei d'usuaris. Conté la lògica de negoci per a les
@@ -28,6 +30,7 @@ public class UsuariServiceImpl implements UsuariService {
     private final UsuariRepository repository;
     private final PasswordEncoder passwordEncoder;
     private final LiniaAlbaraClientRepository liniaAlbaraClientRepository;
+    private final MessageSource messageSource;
 
     private static final Logger log = LoggerFactory.getLogger(UsuariServiceImpl.class);
 
@@ -39,10 +42,12 @@ public class UsuariServiceImpl implements UsuariService {
      */
     public UsuariServiceImpl(UsuariRepository repository,
             PasswordEncoder passwordEncoder,
-            LiniaAlbaraClientRepository liniaAlbaraClientRepository) {
+            LiniaAlbaraClientRepository liniaAlbaraClientRepository,
+            MessageSource messageSource) {
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
         this.liniaAlbaraClientRepository = liniaAlbaraClientRepository;
+        this.messageSource = messageSource;
     }
 
     /**
@@ -72,7 +77,7 @@ public class UsuariServiceImpl implements UsuariService {
         log.info("Cercant usuari amb id: {}", id);
         Usuari u = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                "Usuari no trobat amb id: " + id));
+                messageSource.getMessage("error.usuari.notfound", new Object[]{id}, LocaleContextHolder.getLocale())));
         return toDTO(u);
     }
 
@@ -90,11 +95,11 @@ public class UsuariServiceImpl implements UsuariService {
 
         if (repository.existsByNif(dto.getNif())) {
             throw new IllegalArgumentException(
-                    "Ja existeix un usuari amb el NIF: " + dto.getNif());
+                    messageSource.getMessage("error.usuari.exists_nif", new Object[]{dto.getNif()}, LocaleContextHolder.getLocale()));
         }
         if (repository.existsByEmail(dto.getEmail())) {
             throw new IllegalArgumentException(
-                    "Ja existeix un usuari amb el correu: " + dto.getEmail());
+                    messageSource.getMessage("error.usuari.exists_email", new Object[]{dto.getEmail()}, LocaleContextHolder.getLocale()));
         }
 
         Usuari usuari = toEntity(dto);
@@ -121,15 +126,15 @@ public class UsuariServiceImpl implements UsuariService {
         log.info("Actualitzant usuari amb id: {}", id);
         Usuari existing = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                "Usuari no trobat amb id: " + id));
+                messageSource.getMessage("error.usuari.notfound", new Object[]{id}, LocaleContextHolder.getLocale())));
 
         if (repository.existsByNifAndIdNot(dto.getNif(), id)) {
             throw new IllegalArgumentException(
-                    "Ja existeix un altre usuari amb el NIF: " + dto.getNif());
+                    messageSource.getMessage("error.usuari.exists_other_nif", new Object[]{dto.getNif()}, LocaleContextHolder.getLocale()));
         }
         if (repository.existsByEmailAndIdNot(dto.getEmail(), id)) {
             throw new IllegalArgumentException(
-                    "Ja existeix un altre usuari amb el correu: " + dto.getEmail());
+                    messageSource.getMessage("error.usuari.exists_other_email", new Object[]{dto.getEmail()}, LocaleContextHolder.getLocale()));
         }
 
         existing.setNif(dto.getNif());
@@ -161,11 +166,11 @@ public class UsuariServiceImpl implements UsuariService {
     public void delete(Long id) {
         log.info("Eliminant usuari amb id: {}", id);
         if (!repository.existsById(id)) {
-            throw new EntityNotFoundException("Usuari no trobat amb id: " + id);
+            throw new EntityNotFoundException(messageSource.getMessage("error.usuari.notfound", new Object[]{id}, LocaleContextHolder.getLocale()));
         }
         if (liniaAlbaraClientRepository.existsByOperariId(id)) {
             throw new IllegalStateException(
-                    "No es pot eliminar el treballador perquè té línies de producció associades.");
+                    messageSource.getMessage("error.usuari.delete.has_linies", null, LocaleContextHolder.getLocale()));
         }
         repository.deleteById(id);
     }
@@ -184,7 +189,7 @@ public class UsuariServiceImpl implements UsuariService {
         log.info("Canviant autenticació de l'usuari id: {} → {}", id, activa);
         Usuari u = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                "Usuari no trobat amb id: " + id));
+                messageSource.getMessage("error.usuari.notfound", new Object[]{id}, LocaleContextHolder.getLocale())));
         u.setAutenticacioActiva(activa);
         repository.save(u);
     }
@@ -231,15 +236,15 @@ public class UsuariServiceImpl implements UsuariService {
         log.info("Editant perfil de l'usuari id: {}", id);
         Usuari existing = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                "Usuari no trobat amb id: " + id));
+                messageSource.getMessage("error.usuari.notfound", new Object[]{id}, LocaleContextHolder.getLocale())));
 
         if (repository.existsByNifAndIdNot(dto.getNif(), id)) {
             throw new IllegalArgumentException(
-                    "Ja existeix un altre usuari amb el NIF: " + dto.getNif());
+                    messageSource.getMessage("error.usuari.exists_other_nif", new Object[]{dto.getNif()}, LocaleContextHolder.getLocale()));
         }
         if (repository.existsByEmailAndIdNot(dto.getEmail(), id)) {
             throw new IllegalArgumentException(
-                    "Ja existeix un altre usuari amb el correu: " + dto.getEmail());
+                    messageSource.getMessage("error.usuari.exists_other_email", new Object[]{dto.getEmail()}, LocaleContextHolder.getLocale()));
         }
 
         existing.setNif(dto.getNif());
