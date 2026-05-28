@@ -60,7 +60,7 @@ public class WebConfig implements WebMvcConfigurer {
     @Bean
     public LocaleResolver localeResolver() {
         SessionLocaleResolver slr = new SessionLocaleResolver();
-        slr.setDefaultLocale(new Locale("ca"));
+        slr.setDefaultLocale(Locale.forLanguageTag("es"));
         return slr;
     }
 

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="ca">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}" lang="es">
     <head>
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-        <title>Nova contrasenya – EasyTraza</title>
+        <title th:text="#{title.new_password}">Nova contrasenya – EasyTraza</title>
         <link rel="stylesheet" th:href="@{/css/shared.css}"/>
         <style>
             body {
@@ -138,14 +138,21 @@
         </style>
     </head>
     <body>
+        <div class="login-lang-switcher">
+            <a th:href="@{''(lang=ca)}"
+               th:classappend="${#locale.language == 'ca'} ? ' lang-active'">CA</a>
+            <span class="lang-sep">|</span>
+            <a th:href="@{''(lang=es)}"
+               th:classappend="${#locale.language == 'es'} ? ' lang-active'">ES</a>
+        </div>
         <div class="login-wrapper">
             <div class="login-brand">
                 <img src="https://i.imgur.com/fVG4TXu.png" alt="EasyTraza logo"/>
                 <span>EasyTraza</span>
             </div>
             <div class="login-card">
-                <h2>Nova contrasenya</h2>
-                <p class="subtitle">Introdueix la teva nova contrasenya</p>
+                <h2 th:text="#{page.new_password.heading}">Nova contrasenya</h2>
+                <p class="subtitle" th:text="#{page.new_password.subtitle}">Introdueix la teva nova contrasenya</p>
 
                 <div class="alert-ok" th:if="${param.enviat != null}"
                      style="padding:12px 16px;border-radius:10px;font-size:0.85rem;margin-bottom:20px;
@@ -155,7 +162,7 @@
                          stroke="currentColor" stroke-width="2">
                     <polyline points="20 6 9 17 4 12"/>
                     </svg>
-                    <span>T'hem enviat un codi de 6 dígits al teu correu. Introdueix-lo a continuació.</span>
+                    <span th:text="#{page.new_password.sent}">T'hem enviat un codi de 6 dígits al teu correu. Introdueix-lo a continuació.</span>
                 </div>
 
                 <!-- ── Error de validació ── -->
@@ -181,7 +188,7 @@
 
                 <form th:action="@{/nova-contrasenya}" method="post">
                     <div class="form-group">
-                        <label for="codi">Codi de verificació</label>
+                        <label for="codi" th:text="#{field.verification_code}">Codi de verificació</label>
                         <div class="input-wrapper">
                             <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24"
                                  fill="none" stroke="currentColor" stroke-width="2">
@@ -195,11 +202,11 @@
                                    autocomplete="one-time-code"
                                    required/>
                         </div>
-                        <p class="form-hint">Codi de 6 dígits rebut per correu. Caduca en 30 minuts.</p>
+                        <p class="form-hint" th:text="#{hint.verification_code}">Codi de 6 dígits rebut per correu. Caduca en 30 minuts.</p>
                     </div>
 
                     <div class="form-group">
-                        <label for="novaContrasenya">Nova contrasenya</label>
+                        <label for="novaContrasenya" th:text="#{field.new_password}">Nova contrasenya</label>
                         <div class="input-wrapper">
                             <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24"
                                  fill="none" stroke="currentColor" stroke-width="2">
@@ -207,13 +214,14 @@
                             <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                             </svg>
                             <input type="password" id="novaContrasenya" name="novaContrasenya"
+                                   th:placeholder="#{placeholder.password_min}"
                                    placeholder="Mínim 8 caràcters" autocomplete="new-password" required/>
                         </div>
-                        <p class="form-hint">Mínim 8 caràcters.</p>
+                        <p class="form-hint" th:text="#{hint.password_min}">Mínim 8 caràcters.</p>
                     </div>
 
                     <div class="form-group">
-                        <label for="confirmar">Confirma la contrasenya</label>
+                        <label for="confirmar" th:text="#{field.confirm_password}">Confirma la contrasenya</label>
                         <div class="input-wrapper">
                             <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24"
                                  fill="none" stroke="currentColor" stroke-width="2">
@@ -221,15 +229,16 @@
                             <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                             </svg>
                             <input type="password" id="confirmar" name="confirmar"
+                                   th:placeholder="#{placeholder.repeat_password}"
                                    placeholder="Repeteix la contrasenya" autocomplete="new-password" required/>
                         </div>
                     </div>
 
-                    <button type="submit" class="btn-login">Desar nova contrasenya</button>
+                    <button type="submit" class="btn-login" th:text="#{page.new_password.submit}">Desar nova contrasenya</button>
                 </form>
             </div>
             <div class="login-footer">
-                EasyTraza &copy; 2025-2026 · Institut Nicolau Copèrnic
+                <span th:text="#{app.footer}">EasyTraza &copy; 2025-2026 · Institut Nicolau Copèrnic</span>
             </div>
         </div>
     </body>

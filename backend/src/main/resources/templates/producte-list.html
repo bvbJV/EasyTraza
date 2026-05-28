@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="ca">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}" lang="es">
     <head>
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
         <meta name="_csrf" th:content="${_csrf.token}"/>
-        <title>Productes – EasyTraza</title>
+        <title th:text="#{title.products}">Productes – EasyTraza</title>
         <link rel="stylesheet" th:href="@{/css/shared.css}"/>
         <style>
 
@@ -281,8 +281,8 @@
 
             <div class="page-header">
                 <div>
-                    <h1>Productes</h1>
-                    <p>Gestiona els productes del sistema</p>
+                    <h1 th:text="#{page.products.heading}">Productes</h1>
+                    <p th:text="#{page.products.subtitle}">Gestiona els productes del sistema</p>
                 </div>
                 <a th:href="@{/web/productes/nou}" class="btn-primary">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -290,7 +290,7 @@
                     <line x1="12" y1="5" x2="12" y2="19"/>
                     <line x1="5" y1="12" x2="19" y2="12"/>
                     </svg>
-                    Nou producte
+                    <span th:text="#{page.products.new}">Nou producte</span>
                 </a>
             </div>
 
@@ -316,8 +316,8 @@
 
             <!-- Filtre -->
             <div class="filter-bar">
-                <label for="filtreDesc">Filtre nom</label>
-                <input type="text" id="filtreDesc" placeholder="Cerca per nom…" oninput="filtrarTaula()"/>
+                <label for="filtreDesc" th:text="#{filter.name_plain}">Filtre nom</label>
+                <input type="text" id="filtreDesc" th:placeholder="#{placeholder.search_name}" placeholder="Cerca per nom…" oninput="filtrarTaula()"/>
             </div>
 
             <!-- Taula -->
@@ -325,10 +325,10 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>#</th>
-                            <th>Nom ↑</th>
-                            <th>Descripció</th>
-                            <th>Accions</th>
+                            <th th:text="#{field.id}">#</th>
+                            <th><span th:text="#{field.name}">Nom</span> ↑</th>
+                            <th th:text="#{field.description}">Descripció</th>
+                            <th th:text="#{field.actions}">Accions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -340,7 +340,7 @@
                                          stroke="#d1d5db" stroke-width="1.5">
                                     <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
                                     </svg>
-                                    <p>No hi ha productes registrats.</p>
+                                    <p th:text="#{page.products.empty}">No hi ha productes registrats.</p>
                                 </div>
                             </td>
                         </tr>
@@ -352,7 +352,7 @@
                             <td>
                                 <div class="actions">
                                     <a th:href="@{/web/productes/{id}/editar(id=${producte.id})}"
-                                       class="btn-edit">Editar</a>
+                                       class="btn-edit" th:text="#{action.edit}">Editar</a>
 
                                     <span class="badge-bloquejat" th:if="${producte.teLinies}">
                                         <svg width="12" height="12" viewBox="0 0 24 24"
@@ -360,14 +360,14 @@
                                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
                                         <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                                         </svg>
-                                        Té albarans associats
+                                        <span th:text="#{badge.has_delivery_notes}">Té albarans associats</span>
                                     </span>
 
                                     <button type="button" class="btn-delete"
                                             th:unless="${producte.teLinies}"
                                             th:data-id="${producte.id}"
                                             th:data-desc="${producte.nom}"
-                                            onclick="obreModal(this)">Eliminar</button>
+                                            onclick="obreModal(this)" th:text="#{action.delete}">Eliminar</button>
                                 </div>
                             </td>
                         </tr>
@@ -379,14 +379,15 @@
         <!-- ═══════════════════ MODAL confirmació eliminació ═══════════════════ -->
         <div class="modal-overlay" id="modalConfirm">
             <div class="modal">
-                <h3>Confirmar eliminació</h3>
-                <p>Estàs a punt d'eliminar el producte <strong id="modalDesc"></strong>.
-                    Aquesta acció no es pot desfer.</p>
+                <h3 th:text="#{modal.confirm_delete}">Confirmar eliminació</h3>
+                <p><span th:text="#{modal.delete.product}">Estàs a punt d'eliminar el producte</span>
+                    <strong id="modalDesc"></strong>.
+                    <span th:text="#{modal.delete.irreversible}">Aquesta acció no es pot desfer.</span></p>
                 <div class="modal-actions">
-                    <button class="btn-cancel" onclick="tancaModal()">Cancel·lar</button>
+                    <button class="btn-cancel" onclick="tancaModal()" th:text="#{action.cancel}">Cancel·lar</button>
                     <form id="formEliminar" method="post">
                         <input type="hidden" name="_method" value="post"/>
-                        <button type="submit" class="btn-confirm-delete">Eliminar</button>
+                        <button type="submit" class="btn-confirm-delete" th:text="#{action.delete}">Eliminar</button>
                     </form>
                 </div>
             </div>

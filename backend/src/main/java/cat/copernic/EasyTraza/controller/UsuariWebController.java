@@ -228,7 +228,8 @@ public class UsuariWebController {
         try {
             UsuariDTO dto = service.findById(id);
             service.toggleAutenticacio(id, activa);
-            String estat = activa ? "activada" : "desactivada";
+            String estat = messageSource.getMessage(activa ? "auth.enabled" : "auth.disabled",
+                    null, LocaleContextHolder.getLocale());
             String msg = messageSource.getMessage("flash.usuari.auth_toggled", new Object[]{estat, dto.getNom(), dto.getCognoms()}, LocaleContextHolder.getLocale());
             redirectAttributes.addFlashAttribute("missatgeOk", msg);
         } catch (EntityNotFoundException e) {

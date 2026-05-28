@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="ca">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}" lang="es">
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Recuperar contrasenya – EasyTraza</title>
+    <title th:text="#{title.recover_password}">Recuperar contrasenya – EasyTraza</title>
     <link rel="stylesheet" th:href="@{/css/shared.css}"/>
     <style>
         body {
@@ -65,19 +65,26 @@
     </style>
 </head>
 <body>
+<div class="login-lang-switcher">
+    <a th:href="@{''(lang=ca)}"
+       th:classappend="${#locale.language == 'ca'} ? ' lang-active'">CA</a>
+    <span class="lang-sep">|</span>
+    <a th:href="@{''(lang=es)}"
+       th:classappend="${#locale.language == 'es'} ? ' lang-active'">ES</a>
+</div>
 <div class="login-wrapper">
     <div class="login-brand">
         <img src="https://i.imgur.com/fVG4TXu.png" alt="EasyTraza logo"/>
         <span>EasyTraza</span>
     </div>
     <div class="login-card">
-        <h2>Recuperar contrasenya</h2>
-        <p class="subtitle">Introdueix el teu correu i t'enviarem un codi de verificació de 6 dígits</p>
+        <h2 th:text="#{page.recover.heading}">Recuperar contrasenya</h2>
+        <p class="subtitle" th:text="#{page.recover.subtitle}">Introdueix el teu correu i t'enviarem un codi de verificació de 6 dígits</p>
 
 
         <form th:action="@{/recuperar-contrasenya}" method="post">
             <div class="form-group">
-                <label for="email">Correu electrònic</label>
+                <label for="email" th:text="#{field.email}">Correu electrònic</label>
                 <div class="input-wrapper">
                     <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24"
                          fill="none" stroke="currentColor" stroke-width="2">
@@ -85,20 +92,21 @@
                         <polyline points="22,6 12,13 2,6"/>
                     </svg>
                     <input type="email" id="email" name="email"
+                           th:placeholder="#{placeholder.email}"
                            placeholder="nom@empresa.cat" autocomplete="email" required/>
                 </div>
             </div>
-            <button type="submit" class="btn-login">Enviar codi</button>
+            <button type="submit" class="btn-login" th:text="#{page.recover.submit}">Enviar codi</button>
             <div style="text-align:center; margin-top:16px;">
                 <a th:href="@{/login}"
                    style="font-size:0.8rem; color:#78350f; text-decoration:none;">
-                    ← Tornar al login
+                    <span th:text="#{action.back_to_login}">← Tornar al login</span>
                 </a>
             </div>
         </form>
     </div>
     <div class="login-footer">
-        EasyTraza &copy; 2025-2026 · Institut Nicolau Copèrnic
+        <span th:text="#{app.footer}">EasyTraza &copy; 2025-2026 · Institut Nicolau Copèrnic</span>
     </div>
 </div>
 </body>

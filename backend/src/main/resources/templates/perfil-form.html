@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="ca">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}" lang="es">
     <head>
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-        <title>El meu perfil – EasyTraza</title>
+        <title th:text="#{title.profile}">El meu perfil – EasyTraza</title>
         <link rel="stylesheet" th:href="@{/css/shared.css}"/>
         <style>
             .page-header {
@@ -136,7 +136,7 @@
 
         <main class="main">
             <div class="page-header">
-                <h1>El meu perfil</h1>
+                <h1 th:text="#{page.profile.heading}">El meu perfil</h1>
             </div>
 
             <div class="alert-ok" th:if="${missatgeOk}">
@@ -162,60 +162,63 @@
 
                     <!-- ── Secció 1: Dades personals ── -->
                     <div class="form-section">
-                        <p class="form-section-title">Dades personals</p>
+                        <p class="form-section-title" th:text="#{section.personal_data}">Dades personals</p>
                         <div class="form-row">
                             <div class="form-group">
-                                <label for="nom">Nom <span class="required">*</span></label>
+                                <label for="nom"><span th:text="#{field.name}">Nom</span> <span class="required">*</span></label>
                                 <input type="text" id="nom" th:field="*{nom}"
-                                       placeholder="p.ex. Jordi" maxlength="100" required/>
+                                       th:placeholder="#{placeholder.example_name}" placeholder="p.ex. Jordi" maxlength="100" required/>
                             </div>
                             <div class="form-group">
-                                <label for="cognoms">Cognoms <span class="required">*</span></label>
+                                <label for="cognoms"><span th:text="#{field.surnames}">Cognoms</span> <span class="required">*</span></label>
                                 <input type="text" id="cognoms" th:field="*{cognoms}"
-                                       placeholder="p.ex. Garcia Puig" maxlength="150" required/>
+                                       th:placeholder="#{placeholder.example_surnames}" placeholder="p.ex. Garcia Puig" maxlength="150" required/>
                             </div>
                         </div>
                         <div class="form-group">
-                            <label for="nif">NIF <span class="required">*</span></label>
+                            <label for="nif"><span th:text="#{field.nif}">NIF</span> <span class="required">*</span></label>
                             <input type="text" id="nif" th:field="*{nif}"
-                                   placeholder="p.ex. 12345678A" maxlength="9" required/>
-                            <p class="form-hint">8 dígits + 1 lletra.</p>
+                                   th:placeholder="#{placeholder.example_nif}" placeholder="p.ex. 12345678A" maxlength="9" required/>
+                            <p class="form-hint" th:text="#{hint.nif_format}">8 dígits + 1 lletra.</p>
                         </div>
                         <div class="form-group">
-                            <label for="adreca">Adreça</label>
+                            <label for="adreca" th:text="#{field.address}">Adreça</label>
                             <input type="text" id="adreca" th:field="*{adreca}"
+                                   th:placeholder="#{placeholder.example_address}"
                                    placeholder="p.ex. Carrer Major, 10, 08225 Terrassa"
                                    maxlength="300"/>
                         </div>
                         <div class="form-group">
-                            <label for="telefon">Telèfon</label>
+                            <label for="telefon" th:text="#{field.phone}">Telèfon</label>
                             <input type="text" id="telefon" th:field="*{telefon}"
-                                   placeholder="p.ex. +34 600 000 000" maxlength="20"/>
-                            <p class="form-hint">Camp opcional.</p>
+                                   th:placeholder="#{placeholder.example_phone}" placeholder="p.ex. +34 600 000 000" maxlength="20"/>
+                            <p class="form-hint" th:text="#{hint.optional}">Camp opcional.</p>
                         </div>
                     </div>
 
                     <!-- ── Secció 2: Credencials ── -->
                     <div class="form-section">
-                        <p class="form-section-title">Credencials d'accés</p>
+                        <p class="form-section-title" th:text="#{section.access_credentials}">Credencials d'accés</p>
                         <div class="form-group">
-                            <label for="email">Correu electrònic <span class="required">*</span></label>
+                            <label for="email"><span th:text="#{field.email}">Correu electrònic</span> <span class="required">*</span></label>
                             <input type="email" id="email" th:field="*{email}"
+                                   th:placeholder="#{placeholder.example_user_email}"
                                    placeholder="p.ex. jordi.garcia@empresa.com"
                                    maxlength="200" required/>
-                            <p class="form-hint">S'usa per iniciar sessió.</p>
+                            <p class="form-hint" th:text="#{hint.email_login}">S'usa per iniciar sessió.</p>
                         </div>
                         <div class="form-group">
-                            <label for="contrasenya">Nova contrasenya</label>
+                            <label for="contrasenya" th:text="#{field.new_password}">Nova contrasenya</label>
                             <input type="password" id="contrasenya" th:field="*{contrasenya}"
+                                   th:placeholder="#{placeholder.keep_password_blank}"
                                    placeholder="Deixa en blanc per conservar l'actual"
                                    autocomplete="new-password"/>
-                            <p class="form-hint">Mínim 8 caràcters. Deixa en blanc per no canviar-la.</p>
+                            <p class="form-hint" th:text="#{hint.password_keep_blank}">Mínim 8 caràcters. Deixa en blanc per no canviar-la.</p>
                         </div>
                     </div>
 
                     <div class="form-actions">
-                        <button type="submit" class="btn-primary">Desar canvis</button>
+                        <button type="submit" class="btn-primary" th:text="#{action.save_changes}">Desar canvis</button>
                     </div>
 
                 </form>

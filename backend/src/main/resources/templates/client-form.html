@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="ca">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}" lang="es">
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title th:text="${accio} + ' Client – EasyTraza'">Client – EasyTraza</title>
+    <title th:text="${accio == 'Crear'} ? #{title.client_form.create} : #{title.client_form.edit}">Client – EasyTraza</title>
     <link rel="stylesheet" th:href="@{/css/shared.css}"/>
     <style>
         .page-header { margin-bottom: 24px; }
@@ -157,11 +157,11 @@
 
     <div class="page-header">
         <div class="breadcrumb">
-            <a th:href="@{/web/clients}">Clients</a>
+            <a th:href="@{/web/clients}" th:text="#{entity.clients}">Clients</a>
             <span>›</span>
-            <span th:text="${accio}">Crear</span>
+            <span th:text="${accio == 'Crear'} ? #{action.create} : #{action.edit}">Crear</span>
         </div>
-        <h1 th:text="${accio} + ' Client'">Client</h1>
+        <h1 th:text="${accio == 'Crear'} ? #{form.client.heading.create} : #{form.client.heading.edit}">Client</h1>
     </div>
 
     <!-- Error general (p.ex. NIF duplicat) -->
@@ -187,18 +187,19 @@
               method="post">
 
             <!-- ── Identificació ── -->
-            <p class="form-section-title">Identificació</p>
+            <p class="form-section-title" th:text="#{section.identification}">Identificació</p>
 
             <!-- Camp: NIF -->
             <div class="form-group">
                 <label for="nif">
-                    NIF <span class="required">*</span>
+                    <span th:text="#{field.nif}">NIF</span> <span class="required">*</span>
                 </label>
                 <input type="text"
                        id="nif"
                        th:field="*{nif}"
                        th:classappend="${#fields.hasErrors('nif')} ? 'is-invalid'"
                        th:readonly="${accio == 'Editar'}"
+                       th:placeholder="#{placeholder.example_nif}"
                        placeholder="p.ex. 12345678A"
                        maxlength="9"/>
                 <div class="error-msg" th:if="${#fields.hasErrors('nif')}">
@@ -212,26 +213,27 @@
                 </div>
                 <p class="form-hint"
                    th:if="${accio == 'Crear'}">
-                    Exactament 9 caràcters: 8 dígits + 1 lletra (p.ex. 12345678A). Ha de ser únic al sistema.
+                    <span th:text="#{hint.nif_unique}">Exactament 9 caràcters: 8 dígits + 1 lletra (p.ex. 12345678A). Ha de ser únic al sistema.</span>
                 </p>
                 <p class="form-hint"
                    th:if="${accio == 'Editar'}">
-                    El NIF no es pot modificar.
+                    <span th:text="#{hint.nif_readonly}">El NIF no es pot modificar.</span>
                 </p>
             </div>
 
             <!-- ── Dades personals ── -->
-            <p class="form-section-title">Dades personals</p>
+            <p class="form-section-title" th:text="#{section.personal_data}">Dades personals</p>
 
             <!-- Camp: Nom -->
             <div class="form-group">
                 <label for="nom">
-                    Nom <span class="required">*</span>
+                    <span th:text="#{field.name}">Nom</span> <span class="required">*</span>
                 </label>
                 <input type="text"
                        id="nom"
                        th:field="*{nom}"
                        th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid'"
+                       th:placeholder="#{placeholder.example_name}"
                        placeholder="p.ex. Joan"
                        maxlength="150"/>
                 <div class="error-msg" th:if="${#fields.hasErrors('nom')}">
@@ -243,18 +245,19 @@
                     </svg>
                     <span th:errors="*{nom}"></span>
                 </div>
-                <p class="form-hint">Màxim 150 caràcters.</p>
+                <p class="form-hint" th:text="#{hint.max150}">Màxim 150 caràcters.</p>
             </div>
 
             <!-- Camp: Cognoms -->
             <div class="form-group">
                 <label for="cognoms">
-                    Cognoms <span class="required">*</span>
+                    <span th:text="#{field.surnames}">Cognoms</span> <span class="required">*</span>
                 </label>
                 <input type="text"
                        id="cognoms"
                        th:field="*{cognoms}"
                        th:classappend="${#fields.hasErrors('cognoms')} ? 'is-invalid'"
+                       th:placeholder="#{placeholder.example_surnames}"
                        placeholder="p.ex. Garcia Puig"
                        maxlength="150"/>
                 <div class="error-msg" th:if="${#fields.hasErrors('cognoms')}">
@@ -266,19 +269,20 @@
                     </svg>
                     <span th:errors="*{cognoms}"></span>
                 </div>
-                <p class="form-hint">Màxim 150 caràcters.</p>
+                <p class="form-hint" th:text="#{hint.max150}">Màxim 150 caràcters.</p>
             </div>
 
             <!-- ── Contacte ── -->
-            <p class="form-section-title">Contacte</p>
+            <p class="form-section-title" th:text="#{section.contact}">Contacte</p>
 
             <!-- Camp: Adreça -->
             <div class="form-group">
-                <label for="adreca">Adreça</label>
+                <label for="adreca" th:text="#{field.address}">Adreça</label>
                 <input type="text"
                        id="adreca"
                        th:field="*{adreca}"
                        th:classappend="${#fields.hasErrors('adreca')} ? 'is-invalid'"
+                       th:placeholder="#{placeholder.example_client_address}"
                        placeholder="p.ex. Carrer Major, 15, 08001 Barcelona"
                        maxlength="300"/>
                 <div class="error-msg" th:if="${#fields.hasErrors('adreca')}">
@@ -290,16 +294,17 @@
                     </svg>
                     <span th:errors="*{adreca}"></span>
                 </div>
-                <p class="form-hint">Opcional. Màxim 300 caràcters.</p>
+                <p class="form-hint" th:text="#{hint.optional_max300}">Opcional. Màxim 300 caràcters.</p>
             </div>
 
             <!-- Camp: Telèfon -->
             <div class="form-group">
-                <label for="telefon">Telèfon</label>
+                <label for="telefon" th:text="#{field.phone}">Telèfon</label>
                 <input type="tel"
                        id="telefon"
                        th:field="*{telefon}"
                        th:classappend="${#fields.hasErrors('telefon')} ? 'is-invalid'"
+                       th:placeholder="#{placeholder.example_phone_landline}"
                        placeholder="p.ex. 93 123 45 67"
                        maxlength="20"/>
                 <div class="error-msg" th:if="${#fields.hasErrors('telefon')}">
@@ -311,16 +316,17 @@
                     </svg>
                     <span th:errors="*{telefon}"></span>
                 </div>
-                <p class="form-hint">Opcional. Màxim 20 caràcters.</p>
+                <p class="form-hint" th:text="#{hint.optional_max20}">Opcional. Màxim 20 caràcters.</p>
             </div>
 
             <!-- Camp: Correu electrònic -->
             <div class="form-group">
-                <label for="correuElectronic">Correu electrònic</label>
+                <label for="correuElectronic" th:text="#{field.email}">Correu electrònic</label>
                 <input type="email"
                        id="correuElectronic"
                        th:field="*{correuElectronic}"
                        th:classappend="${#fields.hasErrors('correuElectronic')} ? 'is-invalid'"
+                       th:placeholder="#{placeholder.example_client_email}"
                        placeholder="p.ex. joan.garcia@exemple.cat"
                        maxlength="200"/>
                 <div class="error-msg" th:if="${#fields.hasErrors('correuElectronic')}">
@@ -332,19 +338,20 @@
                     </svg>
                     <span th:errors="*{correuElectronic}"></span>
                 </div>
-                <p class="form-hint">Opcional. Màxim 200 caràcters.</p>
+                <p class="form-hint" th:text="#{hint.optional_max200}">Opcional. Màxim 200 caràcters.</p>
             </div>
 
             <!-- ── Altres dades ── -->
-            <p class="form-section-title">Altres dades</p>
+            <p class="form-section-title" th:text="#{section.other_data}">Altres dades</p>
 
             <!-- Camp: Registre Sanitari -->
             <div class="form-group">
-                <label for="registreSanitari">Registre Sanitari (RGS)</label>
+                <label for="registreSanitari" th:text="#{field.health_register} + ' (RGS)'">Registre Sanitari (RGS)</label>
                 <input type="text"
                        id="registreSanitari"
                        th:field="*{registreSanitari}"
                        th:classappend="${#fields.hasErrors('registreSanitari')} ? 'is-invalid'"
+                       th:placeholder="#{placeholder.example_health_register}"
                        placeholder="p.ex. RGSA 08.012345/B"
                        maxlength="100"/>
                 <div class="error-msg" th:if="${#fields.hasErrors('registreSanitari')}">
@@ -356,15 +363,16 @@
                     </svg>
                     <span th:errors="*{registreSanitari}"></span>
                 </div>
-                <p class="form-hint">Opcional. Màxim 100 caràcters.</p>
+                <p class="form-hint" th:text="#{hint.optional_max100}">Opcional. Màxim 100 caràcters.</p>
             </div>
 
             <!-- Camp: Observacions -->
             <div class="form-group">
-                <label for="observacions">Observacions</label>
+                <label for="observacions" th:text="#{field.observations}">Observacions</label>
                 <textarea id="observacions"
                           th:field="*{observacions}"
                           th:classappend="${#fields.hasErrors('observacions')} ? 'is-invalid'"
+                          th:placeholder="#{placeholder.observations}"
                           placeholder="Qualsevol informació addicional rellevant…"
                           maxlength="500"></textarea>
                 <div class="error-msg" th:if="${#fields.hasErrors('observacions')}">
@@ -376,17 +384,17 @@
                     </svg>
                     <span th:errors="*{observacions}"></span>
                 </div>
-                <p class="form-hint">Opcional. Màxim 500 caràcters.</p>
+                <p class="form-hint" th:text="#{hint.optional_max500}">Opcional. Màxim 500 caràcters.</p>
             </div>
 
             <!-- Botons -->
             <div class="form-actions">
                 <button type="submit" class="btn-primary"
-                        th:text="${accio == 'Crear'} ? 'Crear Client' : 'Desar Canvis'">
+                        th:text="${accio == 'Crear'} ? #{button.create_client} : #{action.save_changes}">
                     Desar
                 </button>
                 <a th:href="@{/web/clients}" class="btn-secondary">
-                    Cancel·lar
+                    <span th:text="#{action.cancel}">Cancel·lar</span>
                 </a>
             </div>
 

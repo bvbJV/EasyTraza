@@ -5,6 +5,8 @@ package cat.copernic.EasyTraza.controller;
  * @author bharr
  */
 import cat.copernic.EasyTraza.service.RecuperacioContrasenyaService;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,14 +27,17 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class RecuperacioContrasenyaController {
 
     private final RecuperacioContrasenyaService recuperacioService;
+    private final MessageSource messageSource;
 
     /**
      * Constructor amb injecció del servei de recuperació.
      *
      * @param recuperacioService servei que gestiona el flux RF26
      */
-    public RecuperacioContrasenyaController(RecuperacioContrasenyaService recuperacioService) {
+    public RecuperacioContrasenyaController(RecuperacioContrasenyaService recuperacioService,
+            MessageSource messageSource) {
         this.recuperacioService = recuperacioService;
+        this.messageSource = messageSource;
     }
 
     /**
@@ -86,17 +91,20 @@ public class RecuperacioContrasenyaController {
             @RequestParam String confirmar,
             Model model) {
         if (!recuperacioService.esTokenValid(codi)) {
-            model.addAttribute("errorCodi", "El codi no és vàlid o ha caducat. Sol·licita'n un de nou.");
+            model.addAttribute("errorCodi", messageSource.getMessage(
+                    "error.recuperacio.code_invalid", null, LocaleContextHolder.getLocale()));
             return "nova-contrasenya";
         }
         if (novaContrasenya.length() < 8) {
             model.addAttribute("codi", codi);
-            model.addAttribute("error", "La contrasenya ha de tenir mínim 8 caràcters.");
+            model.addAttribute("error", messageSource.getMessage(
+                    "error.recuperacio.password_size", null, LocaleContextHolder.getLocale()));
             return "nova-contrasenya";
         }
         if (!novaContrasenya.equals(confirmar)) {
             model.addAttribute("codi", codi);
-            model.addAttribute("error", "Les contrasenyes no coincideixen.");
+            model.addAttribute("error", messageSource.getMessage(
+                    "error.recuperacio.password_mismatch", null, LocaleContextHolder.getLocale()));
             return "nova-contrasenya";
         }
         recuperacioService.actualitzarContrasenya(codi, novaContrasenya);

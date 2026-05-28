@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="ca">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}" lang="es">
     <head>
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
         <meta name="_csrf" th:content="${_csrf.token}"/>
-        <title>Usuaris – EasyTraza</title>
+        <title th:text="#{title.workers}">Usuaris – EasyTraza</title>
         <link rel="stylesheet" th:href="@{/css/shared.css}"/>
         <style>
             .page-header {
@@ -338,8 +338,8 @@
 
             <div class="page-header">
                 <div>
-                    <h1>Treballadors</h1>
-                    <p>Gestiona els usuaris i els seus permisos d'accés</p>
+                    <h1 th:text="#{page.workers.heading}">Treballadors</h1>
+                    <p th:text="#{page.workers.subtitle}">Gestiona els usuaris i els seus permisos d'accés</p>
                 </div>
                 <a th:href="@{/web/usuaris/nou}" class="btn-primary">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -347,7 +347,7 @@
                     <line x1="12" y1="5" x2="12" y2="19"/>
                     <line x1="5" y1="12" x2="19" y2="12"/>
                     </svg>
-                    Nou treballador
+                    <span th:text="#{page.workers.new}">Nou treballador</span>
                 </a>
             </div>
 
@@ -373,8 +373,8 @@
 
             <!-- Filtre NIF -->
             <div class="filter-bar">
-                <label for="filtreNif">Filtre NIF:</label>
-                <input type="text" id="filtreNif" placeholder="Cerca per NIF…" oninput="filtrarTaula()"/>
+                <label for="filtreNif" th:text="#{filter.nif}">Filtre NIF:</label>
+                <input type="text" id="filtreNif" th:placeholder="#{placeholder.search_nif}" placeholder="Cerca per NIF…" oninput="filtrarTaula()"/>
             </div>
 
             <!-- Taula -->
@@ -384,12 +384,12 @@
                     <table>
                         <thead>
                             <tr>
-                                <th>#</th>
-                                <th>Treballador ↑</th>
-                                <th>NIF</th>
-                                <th>Adreça</th>
-                                <th>Rol</th>
-                                <th>Accions</th>
+                                <th th:text="#{field.id}">#</th>
+                                <th><span th:text="#{entity.worker}">Treballador</span> ↑</th>
+                                <th th:text="#{field.nif}">NIF</th>
+                                <th th:text="#{field.address}">Adreça</th>
+                                <th th:text="#{field.role}">Rol</th>
+                                <th th:text="#{field.actions}">Accions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -403,7 +403,7 @@
                                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
                                         <circle cx="12" cy="7" r="4"/>
                                         </svg>
-                                        <p>No hi ha treballadors registrats.</p>
+                                        <p th:text="#{page.workers.empty}">No hi ha treballadors registrats.</p>
                                     </div>
                                 </td>
                             </tr>
@@ -436,7 +436,7 @@
                                 <td>
                                     <span class="badge"
                                           th:classappend="${u.esAdmin} ? 'badge-admin' : 'badge-user'"
-                                          th:text="${u.esAdmin} ? 'Admin' : 'Operari'">
+                                          th:text="${u.esAdmin} ? #{role.admin_short} : #{role.operator}">
                                     </span>
                                 </td>
                                 <!--
@@ -446,7 +446,7 @@
                                 <td>
                                     <div class="actions">
                                         <a th:href="@{/web/usuaris/{id}/editar(id=${u.id})}"
-                                           class="btn-edit">Editar</a>
+                                           class="btn-edit" th:text="#{action.edit}">Editar</a>
 
                                         <span class="badge-bloquejat" th:if="${u.teLinies}">
                                             <svg width="12" height="12" viewBox="0 0 24 24"
@@ -454,14 +454,14 @@
                                             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
                                             <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                                             </svg>
-                                            Té línies de producció
+                                            <span th:text="#{badge.has_lines}">Té línies de producció</span>
                                         </span>
 
                                         <button type="button" class="btn-delete"
                                                 th:unless="${u.teLinies}"
                                                 th:data-id="${u.id}"
                                                 th:data-nom="${u.nom + ' ' + u.cognoms}"
-                                                onclick="obreModal(this)">Eliminar</button>
+                                                onclick="obreModal(this)" th:text="#{action.delete}">Eliminar</button>
                                     </div>
                                 </td>
                             </tr>
@@ -475,14 +475,15 @@
         <!-- ═══════════════════ MODAL confirmació eliminació ═══════════════════ -->
         <div class="modal-overlay" id="modalConfirm">
             <div class="modal">
-                <h3>Confirmar eliminació</h3>
-                <p>Estàs a punt d'eliminar el treballador <strong id="modalNom"></strong>.
-                    Aquesta acció no es pot desfer.</p>
+                <h3 th:text="#{modal.confirm_delete}">Confirmar eliminació</h3>
+                <p><span th:text="#{modal.delete.worker}">Estàs a punt d'eliminar el treballador</span>
+                    <strong id="modalNom"></strong>.
+                    <span th:text="#{modal.delete.irreversible}">Aquesta acció no es pot desfer.</span></p>
                 <div class="modal-actions">
-                    <button class="btn-cancel" onclick="tancaModal()">Cancel·lar</button>
+                    <button class="btn-cancel" onclick="tancaModal()" th:text="#{action.cancel}">Cancel·lar</button>
                     <form id="formEliminar" method="post">
                         <input type="hidden" name="_method" value="post"/>
-                        <button type="submit" class="btn-confirm-delete">Eliminar</button>
+                        <button type="submit" class="btn-confirm-delete" th:text="#{action.delete}">Eliminar</button>
                     </form>
                 </div>
             </div>

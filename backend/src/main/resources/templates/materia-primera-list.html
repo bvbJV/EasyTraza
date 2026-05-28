@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="ca">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}" lang="es">
     <head>
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
         <meta name="_csrf" th:content="${_csrf.token}"/>
-        <title>Matèries Primeres – EasyTraza</title>
+        <title th:text="#{title.raw_materials}">Matèries Primeres – EasyTraza</title>
         <link rel="stylesheet" th:href="@{/css/shared.css}"/>
         <style>
             .page-header {
@@ -276,8 +276,8 @@
 
             <div class="page-header">
                 <div>
-                    <h1>Matèries Primeres</h1>
-                    <p>Gestiona les matèries primeres del sistema</p>
+                    <h1 th:text="#{page.raw_materials.heading}">Matèries Primeres</h1>
+                    <p th:text="#{page.raw_materials.subtitle}">Gestiona les matèries primeres del sistema</p>
                 </div>
                 <a th:href="@{/web/materies-primeres/nova}" class="btn-primary">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -285,7 +285,7 @@
                     <line x1="12" y1="5" x2="12" y2="19"/>
                     <line x1="5" y1="12" x2="19" y2="12"/>
                     </svg>
-                    Nova matèria primera
+                    <span th:text="#{page.raw_materials.new}">Nova matèria primera</span>
                 </a>
             </div>
 
@@ -311,8 +311,8 @@
 
             <!-- Filtre Nom -->
             <div class="filter-bar">
-                <label for="filtreNom">Filtre nom:</label>
-                <input type="text" id="filtreNom" placeholder="Cerca per nom…" oninput="filtrarTaula()"/>
+                <label for="filtreNom" th:text="#{filter.name}">Filtre nom:</label>
+                <input type="text" id="filtreNom" th:placeholder="#{placeholder.search_name}" placeholder="Cerca per nom…" oninput="filtrarTaula()"/>
             </div>
 
             <!-- Taula -->
@@ -320,10 +320,10 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>#</th>
-                            <th>Nom ↑</th>
-                            <th>Descripció</th>
-                            <th>Accions</th>
+                            <th th:text="#{field.id}">#</th>
+                            <th><span th:text="#{field.name}">Nom</span> ↑</th>
+                            <th th:text="#{field.description}">Descripció</th>
+                            <th th:text="#{field.actions}">Accions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -336,7 +336,7 @@
                                     <rect x="2" y="7" width="20" height="14" rx="2"/>
                                     <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
                                     </svg>
-                                    <p>No hi ha matèries primeres registrades.</p>
+                                    <p th:text="#{page.raw_materials.empty}">No hi ha matèries primeres registrades.</p>
                                 </div>
                             </td>
                         </tr>
@@ -349,7 +349,7 @@
                                 <div class="actions">
                                     <!-- Editar: sempre disponible -->
                                     <a th:href="@{/web/materies-primeres/{id}/editar(id=${mp.id})}"
-                                       class="btn-edit">Editar</a>
+                                       class="btn-edit" th:text="#{action.edit}">Editar</a>
 
                                     <!-- Té lots: mostrar avís en lloc del botó eliminar -->
                                     <span class="badge-bloquejat" th:if="${mp.teLots}">
@@ -358,7 +358,7 @@
                                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
                                         <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                                         </svg>
-                                        Té lots associats
+                                        <span th:text="#{badge.has_lots}">Té lots associats</span>
                                     </span>
 
                                     <!-- Sense lots: botó eliminar normal -->
@@ -366,7 +366,7 @@
                                             th:unless="${mp.teLots}"
                                             th:data-id="${mp.id}"
                                             th:data-nom="${mp.nom}"
-                                            onclick="obreModal(this)">Eliminar</button>
+                                            onclick="obreModal(this)" th:text="#{action.delete}">Eliminar</button>
                                 </div>
                             </td>
                         </tr>
@@ -379,14 +379,15 @@
         <!-- ═══════════════════ MODAL confirmació eliminació ═══════════════════ -->
         <div class="modal-overlay" id="modalConfirm">
             <div class="modal">
-                <h3>Confirmar eliminació</h3>
-                <p>Estàs a punt d'eliminar la matèria primera <strong id="modalNom"></strong>.
-                    Aquesta acció no es pot desfer.</p>
+                <h3 th:text="#{modal.confirm_delete}">Confirmar eliminació</h3>
+                <p><span th:text="#{modal.delete.raw_material}">Estàs a punt d'eliminar la matèria primera</span>
+                    <strong id="modalNom"></strong>.
+                    <span th:text="#{modal.delete.irreversible}">Aquesta acció no es pot desfer.</span></p>
                 <div class="modal-actions">
-                    <button class="btn-cancel" onclick="tancaModal()">Cancel·lar</button>
+                    <button class="btn-cancel" onclick="tancaModal()" th:text="#{action.cancel}">Cancel·lar</button>
                     <form id="formEliminar" method="post">
                         <input type="hidden" name="_method" value="post"/>
-                        <button type="submit" class="btn-confirm-delete">Eliminar</button>
+                        <button type="submit" class="btn-confirm-delete" th:text="#{action.delete}">Eliminar</button>
                     </form>
                 </div>
             </div>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="ca">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}" lang="es">
     <body>
 
         <!-- ═══════════════════════════════════════════
@@ -38,7 +38,7 @@
                     <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
                     <polyline points="9 22 9 12 15 12 15 22"/>
                     </svg>
-                    Matèries primeres
+                    <span th:text="#{nav.raw_materials}">Matèries primeres</span>
                 </a>
 
                 <a th:href="@{/web/proveidors}"
@@ -49,7 +49,7 @@
                     <circle cx="5.5" cy="18.5" r="2.5"/>
                     <circle cx="18.5" cy="18.5" r="2.5"/>
                     </svg>
-                    Proveïdors
+                    <span th:text="#{nav.suppliers}">Proveïdors</span>
                 </a>
 
                 <a th:href="@{/web/productes}"
@@ -57,7 +57,7 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
                     </svg>
-                    Productes
+                    <span th:text="#{nav.products}">Productes</span>
                 </a>
 
                 <a th:href="@{/web/clients}"
@@ -67,7 +67,7 @@
                     <circle cx="9" cy="7" r="4"/>
                     <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
                     </svg>
-                    Clients
+                    <span th:text="#{nav.clients}">Clients</span>
                 </a>
 
                 <a th:href="@{/web/usuaris}"
@@ -76,7 +76,7 @@
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
                     <circle cx="12" cy="7" r="4"/>
                     </svg>
-                    Treballadors
+                    <span th:text="#{nav.workers}">Treballadors</span>
                 </a>
 
             </th:block>
@@ -93,7 +93,7 @@
                 <line x1="8" y1="13" x2="16" y2="13"/>
                 <line x1="8" y1="17" x2="16" y2="17"/>
                 </svg>
-                Albara proveidor
+                <span th:text="#{nav.supplier_delivery_notes}">Albarà proveïdor</span>
             </a>
 
             <a th:href="@{/web/lots}"
@@ -102,7 +102,7 @@
                 <rect x="2" y="7" width="20" height="14" rx="2"/>
                 <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
                 </svg>
-                Lots proveïdors
+                <span th:text="#{nav.supplier_lots}">Lots proveïdors</span>
             </a>
 
             <a th:href="@{/web/albara-client}"
@@ -113,7 +113,7 @@
                 <line x1="8" y1="13" x2="16" y2="13"/>
                 <line x1="8" y1="17" x2="16" y2="17"/>
                 </svg>
-                Albarà client
+                <span th:text="#{nav.client_delivery_notes}">Albarà client</span>
             </a>
 
             <a th:href="@{/web/grafic-mensual}"
@@ -121,7 +121,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M3 3v18h18"/><path d="M7 14l3-3 4 4 5-7"/>
                 </svg>
-                Gràfic
+                <span th:text="#{nav.monthly_chart}">Gràfic</span>
             </a>
 
             <!-- ══ Fi secció tots els usuaris ═════════════════════════════ -->
@@ -141,11 +141,12 @@
                 <div style="font-weight:600; font-size:0.8rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"
                      th:text="${usuariActual.nom + ' ' + usuariActual.cognoms}">Usuari</div>
                 <div style="font-size:0.7rem; opacity:0.7;"
-                     th:text="${usuariActual.esAdmin ? 'Administrador' : 'Operari'}">Rol</div>
+                     th:text="${usuariActual.esAdmin} ? #{role.admin} : #{role.operator}">Rol</div>
             </a>
             <!-- Botó de logout (RF28) -->
             <form th:action="@{/logout}" method="post" style="flex-shrink:0;">
                 <button type="submit"
+                        th:title="#{action.logout}"
                         title="Tancar sessió"
                         style="background:none; border:none; cursor:pointer; padding:4px; color:rgba(255,255,255,0.75); display:flex; align-items:center; transition:color 0.15s;"
                         onmouseover="this.style.color = '#fff'"
@@ -158,6 +159,15 @@
                     </svg>
                 </button>
             </form>
+        </div>
+
+        <!-- ══ Selector d'idioma ═══════════════════════════════════ -->
+        <div class="lang-switcher">
+            <a th:href="@{''(lang=ca)}"
+               th:classappend="${#locale.language == 'ca'} ? ' lang-active'">CA</a>
+            <span class="lang-sep">|</span>
+            <a th:href="@{''(lang=es)}"
+               th:classappend="${#locale.language == 'es'} ? ' lang-active'">ES</a>
         </div>
 
     </aside>

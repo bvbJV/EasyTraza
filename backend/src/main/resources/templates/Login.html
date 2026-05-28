@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="ca">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}" lang="es">
     <head>
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-        <title>Inici de sessió – EasyTraza</title>
+        <title th:text="#{title.login}">Inici de sessió – EasyTraza</title>
         <link rel="stylesheet" th:href="@{/css/shared.css}"/>
         <style>
             /* ── Sobreescriu el body del shared.css per a la pàgina de login ── */
@@ -177,6 +177,13 @@
         </style>
     </head>
     <body>
+        <div class="login-lang-switcher">
+            <a th:href="@{''(lang=ca)}"
+               th:classappend="${#locale.language == 'ca'} ? ' lang-active'">CA</a>
+            <span class="lang-sep">|</span>
+            <a th:href="@{''(lang=es)}"
+               th:classappend="${#locale.language == 'es'} ? ' lang-active'">ES</a>
+        </div>
 
         <div class="login-wrapper">
 
@@ -188,8 +195,8 @@
 
             <div class="login-card">
 
-                <h2>Benvingut/da</h2>
-                <p class="subtitle">Inicia sessió per accedir al panell de gestió</p>
+                <h2 th:text="#{page.login.heading}">Benvingut/da</h2>
+                <p class="subtitle" th:text="#{page.login.subtitle}">Inicia sessió per accedir al panell de gestió</p>
 
                 <!-- ── Credencials incorrectes ── -->
                 <div class="alert alert-error"
@@ -200,7 +207,7 @@
                     <line x1="12" y1="8" x2="12" y2="12"/>
                     <line x1="12" y1="16" x2="12.01" y2="16"/>
                     </svg>
-                    <span>Correu electrònic o contrasenya incorrectes.</span>
+                    <span th:text="#{page.login.bad_credentials}">Correu electrònic o contrasenya incorrectes.</span>
                 </div>
 
                 <!-- ── Sessió tancada correctament ── -->
@@ -209,7 +216,7 @@
                          stroke="currentColor" stroke-width="2">
                     <polyline points="20 6 9 17 4 12"/>
                     </svg>
-                    <span>Sessió tancada correctament.</span>
+                    <span th:text="#{page.login.logout}">Sessió tancada correctament.</span>
                 </div>
 
                 <!-- ── Sessió caducada ── -->
@@ -219,7 +226,7 @@
                     <circle cx="12" cy="12" r="10"/>
                     <polyline points="12 6 12 12 16 14"/>
                     </svg>
-                    <span>La sessió ha caducat. Torna a iniciar sessió.</span>
+                    <span th:text="#{page.login.expired}">La sessió ha caducat. Torna a iniciar sessió.</span>
                 </div>
 
                 <!-- ── Contrasenya canviada correctament ── -->
@@ -228,14 +235,14 @@
                          stroke="currentColor" stroke-width="2">
                     <polyline points="20 6 9 17 4 12"/>
                     </svg>
-                    <span>Contrasenya actualitzada correctament. Ja pots iniciar sessió.</span>
+                    <span th:text="#{page.login.password_updated}">Contrasenya actualitzada correctament. Ja pots iniciar sessió.</span>
                 </div>
 
                 <!-- ── Formulari ── -->
                 <form th:action="@{/login}" method="post">
 
                     <div class="form-group">
-                        <label for="username">Correu electrònic</label>
+                        <label for="username" th:text="#{field.email}">Correu electrònic</label>
                         <div class="input-wrapper">
                             <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24"
                                  fill="none" stroke="currentColor" stroke-width="2">
@@ -245,6 +252,7 @@
                             <input type="email"
                                    id="username"
                                    name="username"
+                                   th:placeholder="#{placeholder.email}"
                                    placeholder="nom@empresa.cat"
                                    autocomplete="email"
                                    required/>
@@ -252,7 +260,7 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="password">Contrasenya</label>
+                        <label for="password" th:text="#{field.password}">Contrasenya</label>
                         <div class="input-wrapper">
                             <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24"
                                  fill="none" stroke="currentColor" stroke-width="2">
@@ -262,18 +270,19 @@
                             <input type="password"
                                    id="password"
                                    name="password"
+                                   th:placeholder="#{placeholder.password_min}"
                                    placeholder="Mínim 8 caràcters"
                                    autocomplete="current-password"
                                    required/>
                         </div>
                     </div>
 
-                    <button type="submit" class="btn-login">Entrar</button>
+                    <button type="submit" class="btn-login" th:text="#{page.login.submit}">Entrar</button>
 
                     <div style="text-align:center; margin-top:16px;">
                         <a href="/recuperar-contrasenya"
                            style="font-size:0.8rem; color:#78350f; text-decoration:none;">
-                            Has oblidat la contrasenya?
+                            <span th:text="#{page.login.forgot_password}">Has oblidat la contrasenya?</span>
                         </a>
                     </div>
 
@@ -281,7 +290,7 @@
             </div>
 
             <div class="login-footer">
-                EasyTraza &copy; 2025-2026 · Institut Nicolau Copèrnic
+                <span th:text="#{app.footer}">EasyTraza &copy; 2025-2026 · Institut Nicolau Copèrnic</span>
             </div>
 
         </div>
