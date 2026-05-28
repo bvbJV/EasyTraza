@@ -50,3 +50,56 @@ L'aplicació té dues parts: un *panell web* per a l'administrador, des d'on es 
 |📊 Estadístiques
 |Gràfic mensual de productes venuts per dia.
 |===
+
+'''
+
+[id="user-content-captures-pantalla"]
+== 📸 Captures de la UI
+
+A continuació es detallen els elements visuals de la plataforma **EasyTraza**, estructurats entre el panell d'administració web i l'aplicació mòbil.
+
+[id="user-content-web-panell"]
+=== 🖥️ Panell web
+
+[NOTE]
+====
+**Llistat de lots:** Visualització dels lots actius i el seu estat de control actualitzat dins del sistema.
+====
+image::documentacio/imatges/LlistatLots.png[Llistat de lots, align="center", width=90%]
+
+[NOTE]
+====
+**Traçabilitat d'un lot:** Vista interactiva detallada per al seguiment complet i l'historial de la cadena de subministrament.
+====
+image::documentacio/imatges/Tracabilitat.png[Traçabilitat d'un lot, align="center", width=90%]
+
+[NOTE]
+====
+**Gràfic mensual:** Evolució de la quantitat d'unitats venudes i mètriques de rendiment dels productes durant el mes seleccionat.
+====
+image::documentacio/imatges/Graficmensual.png[Gràfic mensual, align="center", width=90%]
+
+<<<
+
+[id="user-content-app-mobil"]
+=== 📱 App mòbil
+
+A continuació es mostren les pantalles principals de l'aplicació mòbil ordenades segons el flux de treball de l'usuari:
+
+[NOTE]
+====
+**Inici de sessió:** Pantalla de benvinguda, selecció de perfil i accés segur a l'aplicació mòbil.
+====
+image::documentacio/imatges/SeleccioPerfil__2_.png[Login, align="center", width=30%]
+
+[NOTE]
+====
+**Pantalla principal:** Tauler de control mòbil amb els accessos directes a les funcionalitats clau de l'operari.
+====
+image::documentacio/imatges/PantallaPrincipal__2_.png[Pantalla principal, align="center", width=30%]
+
+[NOTE]
+====
+**Dades de l'albarà (OCR):** Interfície de captura de dades i lectura automàtica de documents mitjançant reconeixement òptic de caràcters.
+====
+image::documentacio/imatges/DadesOCR.png[Dades albarà, align="center", width=30%]
