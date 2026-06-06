@@ -6,11 +6,10 @@ package cat.copernic.EasyTraza.config;
 import cat.copernic.EasyTraza.service.UsuariUserDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.AuthenticationFailureHandler;
+import org.springframework.security.web.session.HttpSessionEventPublisher;
 
 /**
  * Configuració de seguretat de l'aplicació.
@@ -64,7 +63,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                 // ── Recursos públics i login ──────────────────────────────
                 .requestMatchers("/login", "/recuperar-contrasenya", "/nova-contrasenya",
-                 "/css/**", "/js/**", "/uploads/**").permitAll()
+                        "/css/**", "/js/**", "/uploads/**").permitAll()
                 // ── API REST mòbil: sense autenticació web (RF29) ─────────
                 .requestMatchers("/api/**").permitAll()
                 // ── Només ADMIN ──────────────────────────────────────────
@@ -99,9 +98,19 @@ public class SecurityConfig {
                 // ── Gestió de sessions (RN65) ─────────────────────────────────
                 .sessionManagement(session -> session
                 .invalidSessionUrl("/login?expired")
+                .maximumSessions(1) // evita sessions concurrent
+                .expiredUrl("/login?expired") // si la sessió es sobreescriu
+                        
                 );
+        
+        
 
         return http.build();
+    }
+
+    @Bean
+    public HttpSessionEventPublisher httpSessionEventPublisher() {
+        return new HttpSessionEventPublisher();
     }
 
 }
