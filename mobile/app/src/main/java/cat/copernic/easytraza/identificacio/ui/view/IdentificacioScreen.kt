@@ -1,5 +1,6 @@
 package cat.copernic.easytraza.identificacio.ui.view
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,6 +21,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -33,9 +37,7 @@ import cat.copernic.easytraza.identificacio.model.OperariResumDto
 import cat.copernic.easytraza.identificacio.ui.viewmodel.IdentificacioUiState
 import cat.copernic.easytraza.identificacio.ui.viewmodel.IdentificacioViewModel
 import cat.copernic.easytraza.ip.data.repository.SettingsRepository
-import androidx.compose.foundation.Image
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import coil.compose.AsyncImage
 
 private val ColorAmber800 = Color(0xFF78350F)
 private val ColorAmber50  = Color(0xFFFFFBEB)
@@ -43,17 +45,24 @@ private val ColorAmber200 = Color(0xFFFDE68A)
 
 /**
  * Pantalla d'identificació d'operari internacionalitzada.
+ *
+ * @param settingsRepository repositori de configuració (IP del servidor).
+ * @param onIdentificat callback amb l'operari seleccionat i la URL base de media.
+ * @param onConfiguracio callback per obrir la pantalla de configuració.
  */
 @Composable
 fun IdentificacioScreen(
     settingsRepository: SettingsRepository,
-    onIdentificat: (OperariResumDto) -> Unit,
+    // FIX: afegit String (mediaBaseUrl) al callback per construir la URL absoluta
+    onIdentificat: (OperariResumDto, String) -> Unit,
     onConfiguracio: () -> Unit
 ) {
     val vm = viewModel<IdentificacioViewModel>(
         factory = ViewModelFactory { IdentificacioViewModel(settingsRepository) }
     )
     val uiState by vm.uiState.collectAsState()
+    // FIX: obtenim la URL base per a imatges des del ViewModel
+    val mediaBaseUrl by vm.mediaBaseUrl.collectAsState()
 
     Column(
         modifier = Modifier
@@ -93,9 +102,8 @@ fun IdentificacioScreen(
                     Image(
                         painter = painterResource(id = R.drawable.logo_easytraza),
                         contentDescription = stringResource(R.string.app_name),
-                        modifier = Modifier
-                            .fillMaxSize(),          // ← tret el padding(10.dp)
-                        contentScale = ContentScale.Crop  // ← Fit → Crop
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
                     )
                 }
                 Spacer(modifier = Modifier.height(12.dp))
@@ -156,10 +164,17 @@ fun IdentificacioScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             items(estat.operaris) { operari ->
+                                // FIX: construïm la URL absoluta aquí i la passem a la targeta
+                                val avatarUrl = operari.avatar
+                                    ?.takeIf { it.isNotBlank() }
+                                    ?.let { "$mediaBaseUrl$it" }
+
                                 TarjetaOperari(
-                                    operari = operari,
+                                    operari    = operari,
+                                    avatarUrl  = avatarUrl,   // URL absoluta o null
                                     seleccionat = estat.seleccionat?.id == operari.id,
-                                    onClick = { onIdentificat(operari) }
+                                    // FIX: passem mediaBaseUrl al callback per al NavGraph
+                                    onClick    = { onIdentificat(operari, mediaBaseUrl) }
                                 )
                             }
                         }
@@ -172,10 +187,16 @@ fun IdentificacioScreen(
 
 /**
  * Targeta individual d'un operari a la graella.
+ *
+ * @param operari dades de l'operari.
+ * @param avatarUrl URL absoluta de la foto o null si no en té.
+ * @param seleccionat true si aquesta targeta està seleccionada.
+ * @param onClick callback quan es prem la targeta.
  */
 @Composable
 private fun TarjetaOperari(
     operari: OperariResumDto,
+    avatarUrl: String?,       // FIX: paràmetre nou (URL absoluta o null)
     seleccionat: Boolean,
     onClick: () -> Unit
 ) {
@@ -197,7 +218,9 @@ private fun TarjetaOperari(
         colors = CardDefaults.cardColors(
             containerColor = if (seleccionat) Color(0xFFFEF3C7) else Color.White
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (seleccionat) 4.dp else 1.dp)
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = if (seleccionat) 4.dp else 1.dp
+        )
     ) {
         Column(
             modifier = Modifier
@@ -212,19 +235,26 @@ private fun TarjetaOperari(
                     .background(avatarColor),
                 contentAlignment = Alignment.Center
             ) {
-                if (operari.avatar != null) {
-                    Icon(
-                        Icons.Default.Person,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(28.dp)
+                if (!avatarUrl.isNullOrBlank()) {
+                    // FIX: AsyncImage en lloc de Icon(Person) — mostra la foto real
+                    AsyncImage(
+                        model            = avatarUrl,
+                        contentDescription = operari.nomComplet,
+                        modifier         = Modifier
+                            .fillMaxSize()
+                            .clip(CircleShape),
+                        contentScale     = ContentScale.Crop,
+                        // fallback si la imatge falla (xarxa, 404, etc.)
+                        error            = rememberVectorPainter(Icons.Default.Person),
+                        placeholder      = rememberVectorPainter(Icons.Default.Person)
                     )
                 } else {
+                    // sense avatar: mostra les inicials del nom
                     Text(
-                        text = operari.inicials,
-                        color = Color.White,
+                        text       = operari.inicials,
+                        color      = Color.White,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
+                        fontSize   = 16.sp
                     )
                 }
             }
@@ -232,17 +262,17 @@ private fun TarjetaOperari(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = operari.nomComplet,
-                color = Color(0xFF111827),
-                fontSize = 13.sp,
+                text       = operari.nomComplet,
+                color      = Color(0xFF111827),
+                fontSize   = 13.sp,
                 fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-                maxLines = 2
+                textAlign  = TextAlign.Center,
+                maxLines   = 2
             )
             Text(
-                text = operari.rol,
-                color = ColorAmber800,
-                fontSize = 11.sp,
+                text      = operari.rol,
+                color     = ColorAmber800,
+                fontSize  = 11.sp,
                 textAlign = TextAlign.Center
             )
         }

@@ -3,13 +3,11 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
-
-    <!-- 1. Permís de càmera -->
     <uses-permission android:name="android.permission.CAMERA" />
-    <!-- Aquesta línia soluciona l'error: indica que l'app usa la càmera però no és imprescindible per instal·lar-la -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
+        android:name=".EasyTrazaApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -19,6 +17,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.EasyTraza"
         android:usesCleartextTraffic="true">
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -26,12 +25,10 @@
             android:theme="@style/Theme.EasyTraza">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
-        <!-- 2. FileProvider per compartir l'URI temporal de la foto amb l'app de càmera -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="cat.copernic.easytraza.fileprovider"

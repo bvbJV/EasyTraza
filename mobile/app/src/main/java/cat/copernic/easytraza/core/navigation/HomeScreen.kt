@@ -18,6 +18,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cat.copernic.easytraza.R
+import coil.compose.AsyncImage
+
 
 private val ColorAmber800 = Color(0xFF78350F)
 private val ColorAmber50 = Color(0xFFFFFBEB)
@@ -35,6 +37,7 @@ private val ColorAmber50 = Color(0xFFFFFBEB)
 fun HomeScreen(
     nomUsuari: String,
     rolUsuari: String,
+    avatarUrl: String?,
     onNouAlbara: () -> Unit,
     onIniciarLot: () -> Unit,
     onFinalitzarLot: () -> Unit,
@@ -49,6 +52,7 @@ fun HomeScreen(
             HomeTopBar(
                 nomUsuari = nomUsuari,
                 rolUsuari = rolUsuari,
+                avatarUrl = avatarUrl,
                 onConfiguracio = onConfiguracio,
                 onLogout = onLogout
             )
@@ -105,6 +109,7 @@ fun HomeScreen(
 private fun HomeTopBar(
     nomUsuari: String,
     rolUsuari: String,
+    avatarUrl: String?,
     onConfiguracio: () -> Unit,
     onLogout: () -> Unit
 ) {
@@ -118,12 +123,24 @@ private fun HomeTopBar(
                         .background(Color.White.copy(alpha = 0.25f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = nomUsuari.split(" ").take(2).joinToString("") { it.first().toString() },
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp
-                    )
+                    if (!avatarUrl.isNullOrBlank()) {
+                        AsyncImage(
+                            model = avatarUrl,   // URL absoluta passada des de NavGraph
+                            contentDescription = nomUsuari,
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape),
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                        )
+                    } else {
+                        Text(
+                            text = nomUsuari.split(" ").take(2)
+                                .joinToString("") { it.first().toString() },
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp
+                        )
+                    }
                 }
                 Spacer(modifier = Modifier.width(10.dp))
                 Column {

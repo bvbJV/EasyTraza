@@ -19,7 +19,7 @@ import android.net.Uri
 /** Rutes de navegació de l'aplicació. */
 object Routes {
     const val HOME = "home"
-    const val HOME_ROUTE = "home/{userId}/{nomUsuari}/{rolUsuari}"
+    const val HOME_ROUTE = "home/{userId}/{nomUsuari}/{rolUsuari}/{avatarUrl}"
     const val CONFIGURACIO   = "configuracio"
     const val ALBARA_PROVEIDOR = "albara_proveidor"
     const val INICIAR_LOT    = "iniciar_lot"
@@ -38,10 +38,16 @@ fun AppNavGraph(
         composable(Routes.IDENTIFICACIO) {
             IdentificacioScreen(
                 settingsRepository = settingsRepository,
-                // A IDENTIFICACIO, canviar el onIdentificat:
-                onIdentificat = { operari ->
+                onIdentificat = { operari, baseUrl ->
+                    // baseUrl ja ve construïda des de IdentificacioScreen
+                    val avatarEncodat = Uri.encode(
+                        if (!operari.avatar.isNullOrBlank()) baseUrl + operari.avatar else ""
+                    )
                     navController.navigate(
-                        "${Routes.HOME}/${operari.id}/${Uri.encode(operari.nomComplet)}/${Uri.encode(operari.rol)}"
+                        "${Routes.HOME}/${operari.id}" +
+                                "/${Uri.encode(operari.nomComplet)}" +
+                                "/${Uri.encode(operari.rol)}" +
+                                "/$avatarEncodat"
                     ) {
                         popUpTo(Routes.IDENTIFICACIO) { inclusive = true }
                     }
@@ -51,16 +57,20 @@ fun AppNavGraph(
         }
 
         composable(Routes.HOME_ROUTE) { backStackEntry ->
-            val nomUsuari = backStackEntry.arguments?.getString("nomUsuari") ?: ""
-            val rolUsuari = backStackEntry.arguments?.getString("rolUsuari") ?: ""
+            val nomUsuari  = backStackEntry.arguments?.getString("nomUsuari") ?: ""
+            val rolUsuari  = backStackEntry.arguments?.getString("rolUsuari") ?: ""
+            val avatarUrl  = backStackEntry.arguments?.getString("avatarUrl")
+                ?.takeIf { it.isNotBlank() }
+
             HomeScreen(
-                nomUsuari      = nomUsuari,
-                rolUsuari      = rolUsuari,
-                onNouAlbara    = { navController.navigate(Routes.ALBARA_PROVEIDOR) },
-                onIniciarLot   = { navController.navigate(Routes.INICIAR_LOT) },
+                nomUsuari       = nomUsuari,
+                rolUsuari       = rolUsuari,
+                avatarUrl       = avatarUrl,
+                onNouAlbara     = { navController.navigate(Routes.ALBARA_PROVEIDOR) },
+                onIniciarLot    = { navController.navigate(Routes.INICIAR_LOT) },
                 onFinalitzarLot = { navController.navigate(Routes.FINALITZAR_LOT) },
-                onConfiguracio = { navController.navigate(Routes.CONFIGURACIO) },
-                onLogout       = {
+                onConfiguracio  = { navController.navigate(Routes.CONFIGURACIO) },
+                onLogout        = {
                     navController.navigate(Routes.IDENTIFICACIO) {
                         popUpTo(0) { inclusive = true }
                     }
