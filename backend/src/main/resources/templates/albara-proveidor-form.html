@@ -193,7 +193,7 @@
             }
             .line-row {
                 display: grid;
-                grid-template-columns: 1fr 1.4fr 80px 80px 40px;
+                grid-template-columns: 1fr 1.4fr 80px 80px 130px 40px;
                 gap: 10px;
                 margin-bottom: 10px;
                 align-items: start;
@@ -566,7 +566,7 @@
                     </div>
 
                     <!-- Capçalera -->
-                    <div class="lines-header" style="grid-template-columns: 1fr 1.4fr 80px 80px 40px">
+                    <div class="lines-header" style="grid-template-columns: 1fr 1.4fr 80px 80px 130px 40px">
                         <span><span th:text="#{field.lot_id}" th:remove="tag">Id Lot</span> <span style="color:#ef4444">*</span></span>
                         <span><span th:text="#{field.raw_material}" th:remove="tag">Matèria Primera</span> <span style="color:#ef4444">*</span></span>
                         <span><span th:text="#{field.quantity}" th:remove="tag">Quantitat</span> <span style="color:#ef4444">*</span></span>
@@ -626,8 +626,19 @@
                             <div>
                                 <input type="text"
                                        th:field="*{lots[__${stat.index}__].unitats}"
+                                       th:classappend="${#fields.hasErrors('lots[' + stat.index + '].unitats')} ? 'is-invalid'"
                                        th:placeholder="#{placeholder.units}" placeholder="kg, L, sacs…"
                                        maxlength="20"/>
+                                <div class="error-msg"
+                                     th:if="${#fields.hasErrors('lots[' + stat.index + '].unitats')}">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                                         stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <line x1="12" y1="8" x2="12" y2="12"/>
+                                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                    </svg>
+                                    <span th:errors="*{lots[__${stat.index}__].unitats}"></span>
+                                </div>
                             </div>
 
                             <div>
