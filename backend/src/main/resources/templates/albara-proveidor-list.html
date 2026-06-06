@@ -373,7 +373,7 @@
                         <tr>
                             <th>#</th>
                             <th>
-                                <span th:text="#{field.reception_date}" th:remove="tag">Data recepció</span>
+                                <span th:text="#{field.receipt_date}" th:remove="tag">Data recepció</span>
                                 <button type="button" onclick="ordenarPerData()"
                                         id="btnOrdre"
                                         style="background:none;border:none;cursor:pointer;color:#9ca3af;font-size:0.75rem;margin-left:4px">
@@ -461,7 +461,7 @@
         <!-- ═══ MODAL detall lots ═══ -->
         <div class="modal-overlay" id="modalDetall">
             <div class="modal modal-wide">
-                <h3><span th:text="#{modal.detail_lots}" th:remove="tag">Lots de l'albarà</span> <span id="detallId"></span></h3>
+                <h3><span th:text="#{modal.detail_delivery_note}" th:remove="tag">Lots de l'albarà</span> <span id="detallId"></span></h3>
                 <div id="detallContingut"></div>
                 <div class="modal-actions" style="margin-top:16px">
                     <button class="btn-cancel" onclick="tancaModal('modalDetall')"><span th:text="#{action.close}" th:remove="tag">Tancar</span></button>
@@ -535,7 +535,7 @@
                 } else {
                     // Capçalera del albarà
                     html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;padding:14px;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb">';
-                    html += '<div><span style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#9ca3af">' + [[#{field.reception_date}]] + '</span>';
+                    html += '<div><span style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#9ca3af">' + [[#{field.receipt_date}]] + '</span>';
                     html += '<p style="font-size:0.9rem;color:#111827;margin-top:4px">' + escHtml(albara.dataRecepcio) + '</p></div>';
                     html += '<div><span style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#9ca3af">' + [[#{field.supplier}]] + '</span>';
                     html += '<p style="font-size:0.9rem;color:#111827;margin-top:4px"><strong>' + escHtml(albara.proveidorNom) + '</strong></p></div>';
