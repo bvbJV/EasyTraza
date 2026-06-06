@@ -158,9 +158,61 @@
             </div>
 
             <div class="card">
-                <form th:action="@{/web/perfil}" th:object="${usuari}" method="post">
+                <form th:action="@{/web/perfil}" th:object="${usuari}" method="post" enctype="multipart/form-data">
 
                     <!-- ── Secció 1: Dades personals ── -->
+
+                    <!-- Avatar -->
+                    <div class="form-group">
+                        <label th:text="#{field.avatar}">Foto de perfil</label>
+                        <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+                            <!-- Foto actual -->
+                            <div id="avatarImgWrap" th:if="${usuari.avatar != null}"
+                                 style="width:64px;height:64px;border-radius:50%;overflow:hidden;border:2px solid #e5e7eb">
+                                <img th:src="${usuari.avatar}"
+                                     style="width:100%;height:100%;object-fit:cover" alt="Avatar"/>
+                            </div>
+                            <!-- Lletra predeterminada -->
+                            <div id="avatarLetraWrap"
+                                 th:style="${usuari.avatar != null} ? 'display:none' : ''"
+                                 style="width:64px;height:64px;border-radius:50%;background:#78350f;
+                                 display:flex;align-items:center;justify-content:center;
+                                 color:#fff;font-size:1.5rem;font-weight:700">
+                                <span th:text="${usuari.nom != null ? usuari.nom.substring(0,1).toUpperCase() : '?'}"></span>
+                            </div>
+                            <!-- Botó eliminar foto (només si en té) -->
+                            <a href="#" id="btnEliminarAvatar" th:if="${usuari.avatar != null}"
+                               onclick="eliminarAvatar(); return false;"
+                               style="font-size:0.78rem;color:#dc2626;text-decoration:none;display:inline-flex;align-items:center;gap:4px;cursor:pointer">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                     stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"/>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4
+                                             a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                </svg>
+                                <span th:text="#{action.delete_avatar}">Eliminar foto</span>
+                            </a>
+                        </div>
+                        <!-- Hidden checkbox per senyalar eliminació al backend -->
+                        <input type="hidden" name="_eliminarAvatar" value="on"/>
+                        <input type="checkbox" id="eliminarAvatar" name="eliminarAvatar"
+                               style="display:none"/>
+                        <input type="file" id="avatarFitxer" name="avatarFitxer" accept="image/*"
+                               style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:8px;font-size:0.85rem"/>
+                        <p class="form-hint" th:text="#{hint.avatar_optional}">Opcional. Deixa en blanc per conservar la foto actual.</p>
+                    </div>
+                    <script>
+                        function eliminarAvatar() {
+                            document.getElementById('eliminarAvatar').checked = true;
+                            var imgWrap = document.getElementById('avatarImgWrap');
+                            if (imgWrap) imgWrap.style.display = 'none';
+                            var lletraWrap = document.getElementById('avatarLetraWrap');
+                            if (lletraWrap) lletraWrap.style.display = 'flex';
+                            var btn = document.getElementById('btnEliminarAvatar');
+                            if (btn) btn.style.display = 'none';
+                        }
+                    </script>
+
                     <div class="form-section">
                         <p class="form-section-title" th:text="#{section.personal_data}">Dades personals</p>
                         <div class="form-row">
@@ -178,7 +230,18 @@
                         <div class="form-group">
                             <label for="nif"><span th:text="#{field.nif}">NIF</span> <span class="required">*</span></label>
                             <input type="text" id="nif" th:field="*{nif}"
-                                   th:placeholder="#{placeholder.example_nif}" placeholder="p.ex. 12345678A" maxlength="9" required/>
+                                   th:classappend="${#fields.hasErrors('nif')} ? 'is-invalid'"
+                                   th:placeholder="#{placeholder.example_nif}" 
+                                   placeholder="p.ex. 12345678A" maxlength="9"/>
+                            <div class="error-msg" th:if="${#fields.hasErrors('nif')}">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                                     stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                </svg>
+                                <span th:errors="*{nif}"></span>
+                            </div>
                             <p class="form-hint" th:text="#{hint.nif_format}">8 dígits + 1 lletra.</p>
                         </div>
                         <div class="form-group">

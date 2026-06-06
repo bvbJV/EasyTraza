@@ -284,7 +284,8 @@
                       ? @{/web/usuaris/{id}/editar(id=${usuari.id})}
                       : @{/web/usuaris}"
                       th:object="${usuari}"
-                      method="post">
+                      method="post"
+                      enctype="multipart/form-data">
 
                     <!-- ── Secció 1: Dades personals ── -->
                     <div class="form-section">
@@ -382,12 +383,61 @@
                             </div>
                             <p class="form-hint" th:text="#{hint.optional}">Camp opcional.</p>
                         </div>
-                        <!--
-                            AVATAR ELIMINAT: la foto/avatar s'ha suprimit del formulari.
-                            A la llista de treballadors es mostra automàticament la primera lletra
-                            del nom com a avatar quan no hi ha imatge associada.
-                            En edició tampoc no apareix aquest camp.
-                        -->
+
+                        <!-- Avatar -->
+                        <div class="form-group">
+                            <label th:text="#{field.avatar}">Foto de perfil</label>
+
+                            <!-- Mostrar avatar actual o lletra -->
+                            <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+                                <div id="avatarImgWrap" th:if="${usuari.avatar != null}" 
+                                     style="width:64px;height:64px;border-radius:50%;overflow:hidden;border:2px solid #e5e7eb">
+                                    <img th:src="${usuari.avatar}" 
+                                         style="width:100%;height:100%;object-fit:cover" alt="Avatar"/>
+                                </div>
+                                <div id="avatarLetraWrap"
+                                     th:style="${usuari.avatar != null} ? 'display:none' : ''"
+                                     style="width:64px;height:64px;border-radius:50%;background:#78350f;
+                                     display:flex;align-items:center;justify-content:center;
+                                     color:#fff;font-size:1.5rem;font-weight:700">
+                                    <span th:text="${usuari.nom != null ? usuari.nom.substring(0,1).toUpperCase() : '?'}"></span>
+                                </div>
+                                <span style="font-size:0.8rem;color:#6b7280" th:text="#{hint.avatar_current}">Foto actual</span>
+                                <!-- Botó eliminar foto (només en edició i si en té) -->
+                                <a href="#" id="btnEliminarAvatar"
+                                   th:if="${usuari.id != null and usuari.avatar != null}"
+                                   onclick="eliminarAvatar(); return false;"
+                                   style="font-size:0.78rem;color:#dc2626;text-decoration:none;display:inline-flex;align-items:center;gap:4px;cursor:pointer">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                         stroke="currentColor" stroke-width="2">
+                                        <polyline points="3 6 5 6 21 6"/>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4
+                                                 a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                    </svg>
+                                    <span th:text="#{action.delete_avatar}">Eliminar foto</span>
+                                </a>
+                            </div>
+
+                            <!-- Hidden checkbox per senyalar eliminació al backend -->
+                            <input type="hidden" name="_eliminarAvatar" value="on"/>
+                            <input type="checkbox" id="eliminarAvatar" name="eliminarAvatar"
+                                   style="display:none"/>
+                            <input type="file" id="avatarFitxer" name="avatarFitxer"
+                                   accept="image/*"
+                                   style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:8px;font-size:0.85rem"/>
+                            <p class="form-hint" th:text="#{hint.avatar_optional}">Opcional. Deixa en blanc per conservar la foto actual (o la lletra si no n'hi ha cap).</p>
+                        </div>
+                        <script>
+                            function eliminarAvatar() {
+                                document.getElementById('eliminarAvatar').checked = true;
+                                var imgWrap = document.getElementById('avatarImgWrap');
+                                if (imgWrap) imgWrap.style.display = 'none';
+                                var lletraWrap = document.getElementById('avatarLetraWrap');
+                                if (lletraWrap) lletraWrap.style.display = 'flex';
+                                var btn = document.getElementById('btnEliminarAvatar');
+                                if (btn) btn.style.display = 'none';
+                            }
+                        </script>
                     </div>
 
                     <!-- ── Secció 2: Credencials ── -->

@@ -381,8 +381,8 @@
             <!-- DESPUÉS -->
             <div class="card">
                 <div class="table-wrapper">   <!-- ← esta línea -->
-                    <div class="table-wrapper">
-<table>
+
+                    <table>
                         <thead>
                             <tr>
                                 <th th:text="#{field.id}">#</th>
@@ -468,70 +468,70 @@
                             </tr>
                         </tbody>
                     </table>
-</div>
-                </div>
-            </div>
-
-        </main>
-
-        <!-- ═══════════════════ MODAL confirmació eliminació ═══════════════════ -->
-        <div class="modal-overlay" id="modalConfirm">
-            <div class="modal">
-                <h3 th:text="#{modal.confirm_delete}">Confirmar eliminació</h3>
-                <p><span th:text="#{modal.delete.worker}">Estàs a punt d'eliminar el treballador</span>
-                    <strong id="modalNom"></strong>.
-                    <span th:text="#{modal.delete.irreversible}">Aquesta acció no es pot desfer.</span></p>
-                <div class="modal-actions">
-                    <button class="btn-cancel" onclick="tancaModal()" th:text="#{action.cancel}">Cancel·lar</button>
-                    <form id="formEliminar" method="post">
-                        <input type="hidden" name="_method" value="post"/>
-                        <button type="submit" class="btn-confirm-delete" th:text="#{action.delete}">Eliminar</button>
-                    </form>
                 </div>
             </div>
         </div>
 
-        <script>
-            function filtrarTaula() {
-                const cerca = document.getElementById('filtreNif').value.trim().toLowerCase();
-                // índex de la columna NIF = 2 (0:#, 1:Treballador, 2:NIF, …)
-                document.querySelectorAll('tbody tr').forEach(function (tr) {
-                    if (tr.querySelector('.empty-state'))
-                        return;
-                    const nif = (tr.cells[2] ? tr.cells[2].textContent : '').toLowerCase();
-                    tr.style.display = nif.includes(cerca) ? '' : 'none';
-                });
-            }
+    </main>
 
-            function obreModal(btn) {
-                const id = btn.getAttribute('data-id');
-                const nom = btn.getAttribute('data-nom');
-                document.getElementById('modalNom').textContent = nom;
-                document.getElementById('formEliminar').action = `/web/usuaris/${id}/eliminar`;
-                injectaCsrf('formEliminar');
-                document.getElementById('modalConfirm').classList.add('open');
-            }
-            function tancaModal() {
-                document.getElementById('modalConfirm').classList.remove('open');
-            }
-            document.getElementById('modalConfirm').addEventListener('click', function (e) {
-                if (e.target === this)
-                    tancaModal();
+    <!-- ═══════════════════ MODAL confirmació eliminació ═══════════════════ -->
+    <div class="modal-overlay" id="modalConfirm">
+        <div class="modal">
+            <h3 th:text="#{modal.confirm_delete}">Confirmar eliminació</h3>
+            <p><span th:text="#{modal.delete.worker}">Estàs a punt d'eliminar el treballador</span>
+                <strong id="modalNom"></strong>.
+                <span th:text="#{modal.delete.irreversible}">Aquesta acció no es pot desfer.</span></p>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="tancaModal()" th:text="#{action.cancel}">Cancel·lar</button>
+                <form id="formEliminar" method="post">
+                    <input type="hidden" name="_method" value="post"/>
+                    <button type="submit" class="btn-confirm-delete" th:text="#{action.delete}">Eliminar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function filtrarTaula() {
+            const cerca = document.getElementById('filtreNif').value.trim().toLowerCase();
+            // índex de la columna NIF = 2 (0:#, 1:Treballador, 2:NIF, …)
+            document.querySelectorAll('tbody tr').forEach(function (tr) {
+                if (tr.querySelector('.empty-state'))
+                    return;
+                const nif = (tr.cells[2] ? tr.cells[2].textContent : '').toLowerCase();
+                tr.style.display = nif.includes(cerca) ? '' : 'none';
             });
+        }
 
-            function injectaCsrf(formId) {
-                const token = document.querySelector('meta[name="_csrf"]').content;
-                let input = document.getElementById('csrf_' + formId);
-                if (!input) {
-                    input = document.createElement('input');
-                    input.type = 'hidden';
-                    input.name = '_csrf';
-                    input.id = 'csrf_' + formId;
-                    document.getElementById(formId).appendChild(input);
-                }
-                input.value = token;
+        function obreModal(btn) {
+            const id = btn.getAttribute('data-id');
+            const nom = btn.getAttribute('data-nom');
+            document.getElementById('modalNom').textContent = nom;
+            document.getElementById('formEliminar').action = `/web/usuaris/${id}/eliminar`;
+            injectaCsrf('formEliminar');
+            document.getElementById('modalConfirm').classList.add('open');
+        }
+        function tancaModal() {
+            document.getElementById('modalConfirm').classList.remove('open');
+        }
+        document.getElementById('modalConfirm').addEventListener('click', function (e) {
+            if (e.target === this)
+                tancaModal();
+        });
+
+        function injectaCsrf(formId) {
+            const token = document.querySelector('meta[name="_csrf"]').content;
+            let input = document.getElementById('csrf_' + formId);
+            if (!input) {
+                input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = '_csrf';
+                input.id = 'csrf_' + formId;
+                document.getElementById(formId).appendChild(input);
             }
-        </script>
+            input.value = token;
+        }
+    </script>
 
-    </body>
+</body>
 </html>

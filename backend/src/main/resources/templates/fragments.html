@@ -130,12 +130,22 @@
 
         <!-- ══ Footer: usuari autenticat + logout ════════════════════════ -->
         <div class="sidebar-footer" th:if="${usuariActual != null}">
-            <!-- Avatar: inicials nom + primer cognom -->
+
+            <!-- Avatar: foto de perfil si en té, inicials si no -->
             <div class="avatar"
+                 th:if="${usuariActual.avatar == null or #strings.isEmpty(usuariActual.avatar)}"
                  th:text="${#strings.toUpperCase(#strings.substring(usuariActual.nom, 0, 1))
                  + #strings.toUpperCase(#strings.substring(usuariActual.cognoms, 0, 1))}">
                 ??
             </div>
+            <div class="avatar"
+                 th:unless="${usuariActual.avatar == null or #strings.isEmpty(usuariActual.avatar)}"
+                 style="padding:0; overflow:hidden;">
+                <img th:src="${usuariActual.avatar}"
+                     th:alt="${usuariActual.nom + ' ' + usuariActual.cognoms}"
+                     style="width:100%; height:100%; object-fit:cover; border-radius:inherit;"/>
+            </div>
+
             <a th:href="@{/web/perfil}"
                style="flex:1; min-width:0; text-decoration:none; color:inherit;">
                 <div style="font-weight:600; font-size:0.8rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"
@@ -143,19 +153,19 @@
                 <div style="font-size:0.7rem; opacity:0.7;"
                      th:text="${usuariActual.esAdmin} ? #{role.admin} : #{role.operator}">Rol</div>
             </a>
+
             <!-- Botó de logout (RF28) -->
             <form th:action="@{/logout}" method="post" style="flex-shrink:0;">
                 <button type="submit"
                         th:title="#{action.logout}"
-                        title="Tancar sessió"
                         style="background:none; border:none; cursor:pointer; padding:4px; color:rgba(255,255,255,0.75); display:flex; align-items:center; transition:color 0.15s;"
-                        onmouseover="this.style.color = '#fff'"
-                        onmouseout="this.style.color = 'rgba(255,255,255,0.75)'">
+                        onmouseover="this.style.color='#fff'"
+                        onmouseout="this.style.color='rgba(255,255,255,0.75)'">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
                          stroke="currentColor" stroke-width="2">
-                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                    <polyline points="16 17 21 12 16 7"/>
-                    <line x1="21" y1="12" x2="9" y2="12"/>
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
                     </svg>
                 </button>
             </form>

@@ -252,6 +252,7 @@ public class UsuariServiceImpl implements UsuariService {
         existing.setCognoms(dto.getCognoms());
         existing.setEmail(dto.getEmail());
         existing.setAdreca(dto.getAdreca());
+        existing.setAvatar(dto.getAvatar());  // ← AFEGIR
         existing.setTelefon(dto.getTelefon());
         // esAdmin i autenticacioActiva NO es toquen
 
