@@ -546,7 +546,7 @@
                         html += '<p style="color:#9ca3af;font-size:0.875rem">' + [[#{modal.no_lots}]] + '</p>';
                     } else {
                         html += '<table class="linies-table">';
-                        html += '<thead><tr><th>' + [[#{field.lot_id}]] + '</th><th>' + [[#{field.raw_material}]] + '</th><th>' + [[#{field.quantity}]] + '</th><th>' + [[#{field.units}]] + '</th></tr></thead>';
+                        html += '<thead><tr><th>' + [[#{field.lot_id}]] + '</th><th>' + [[#{field.raw_material}]] + '</th><th>' + [[#{field.quantity}]] + '</th><th>' + [[#{field.units}]] + '</th><th>' + [[#{field.expiry_date}]] + '</th></tr></thead>';
                         html += '<tbody>';
                         albara.lots.forEach(function (l) {
                             html += '<tr>';
@@ -554,6 +554,7 @@
                             html += '<td>' + escHtml(l.materiaPrimeraNom) + '</td>';
                             html += '<td>' + escHtml(l.quantitat) + '</td>';
                             html += '<td>' + escHtml(l.unitats) + '</td>';
+                            html += '<td>' + (l.dataCaducitat ? escHtml(l.dataCaducitat) : '—') + '</td>';
                             html += '</tr>';
                         });
                         html += '</tbody></table>';
