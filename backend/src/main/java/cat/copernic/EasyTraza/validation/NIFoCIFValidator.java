@@ -17,12 +17,12 @@ public class NIFoCIFValidator implements ConstraintValidator<ValidNIFoCIF, Strin
         if (value == null || value.isBlank()) return true;
 
         String upper = value.toUpperCase();
-        boolean esFormatNIF = Character.isDigit(upper.charAt(0));
+        char first = upper.charAt(0);
 
-        if (esFormatNIF) {
-            return nifValidator.isValid(value, context);
-        } else {
-            return cifValidator.isValid(value, context);
-        }
+        if (Character.isDigit(first) || first == 'X' || first == 'Y' || first == 'Z') {
+        return nifValidator.isValid(value, context);
+    } else {
+        return cifValidator.isValid(value, context);
+    }
     }
 }

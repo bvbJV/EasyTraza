@@ -4,7 +4,6 @@ package cat.copernic.EasyTraza.dto;
  * @author bharr
  */
 import cat.copernic.EasyTraza.validation.ValidNIF;
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -48,7 +47,10 @@ public class UsuariDTO {
      * Correu electrònic únic, usat per al login. Obligatori.
      */
     @NotBlank(message = "{validation.email.blank}")
-    @Email(message = "{validation.email.invalid}")
+    @Pattern(
+    regexp = "^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$",
+    message = "{validation.email.invalid}"
+)
     @Size(max = 200, message = "{validation.email.size200}")
     private String email;
 
