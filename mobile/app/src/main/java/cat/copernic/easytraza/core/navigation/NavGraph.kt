@@ -1,5 +1,6 @@
 package cat.copernic.easytraza.core.navigation
 
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -13,18 +14,18 @@ import cat.copernic.easytraza.ip.ui.view.ConfiguracioScreen
 import cat.copernic.easytraza.ip.ui.viewmodel.ConfiguracioViewModel
 import cat.copernic.easytraza.lot.ui.view.FinalitzarLotScreen
 import cat.copernic.easytraza.lot.ui.view.IniciarLotScreen
-import android.net.Uri
-
 
 /** Rutes de navegació de l'aplicació. */
 object Routes {
-    const val HOME = "home"
-    const val HOME_ROUTE = "home/{userId}/{nomUsuari}/{rolUsuari}/{avatarUrl}"
+    const val HOME           = "home"
+    // FIX: {esAdmin} en lloc de {rolUsuari} — evita el '/' de "Treballador/a" que
+    //      Navigation descodifica com a separador de ruta i fa petar el matching.
+    const val HOME_ROUTE     = "home/{userId}/{nomUsuari}/{esAdmin}/{avatarUrl}"
     const val CONFIGURACIO   = "configuracio"
     const val ALBARA_PROVEIDOR = "albara_proveidor"
     const val INICIAR_LOT    = "iniciar_lot"
     const val FINALITZAR_LOT = "finalitzar_lot"
-    const val IDENTIFICACIO = "identificacio"
+    const val IDENTIFICACIO  = "identificacio"
 }
 
 /** Graf de navegació principal de l'app. */
@@ -38,15 +39,21 @@ fun AppNavGraph(
         composable(Routes.IDENTIFICACIO) {
             IdentificacioScreen(
                 settingsRepository = settingsRepository,
-                onIdentificat = { operari, baseUrl ->
-                    // baseUrl ja ve construïda des de IdentificacioScreen
+                onIdentificat = { operari, mediaBaseUrl ->
+                    // FIX 1: passem esAdmin com "1"/"0" — cap caràcter especial
+                    val esAdminParam = if (operari.esAdmin) "1" else "0"
+
+                    // FIX 2: usem "_" com a placeholder quan no hi ha avatar
+                    //        Uri.encode("") → "" → barra final → ruta no trobada
                     val avatarEncodat = Uri.encode(
-                        if (!operari.avatar.isNullOrBlank()) baseUrl + operari.avatar else ""
+                        if (!operari.avatar.isNullOrBlank()) "$mediaBaseUrl${operari.avatar}"
+                        else "_"
                     )
+
                     navController.navigate(
                         "${Routes.HOME}/${operari.id}" +
                                 "/${Uri.encode(operari.nomComplet)}" +
-                                "/${Uri.encode(operari.rol)}" +
+                                "/$esAdminParam" +
                                 "/$avatarEncodat"
                     ) {
                         popUpTo(Routes.IDENTIFICACIO) { inclusive = true }
@@ -57,10 +64,15 @@ fun AppNavGraph(
         }
 
         composable(Routes.HOME_ROUTE) { backStackEntry ->
-            val nomUsuari  = backStackEntry.arguments?.getString("nomUsuari") ?: ""
-            val rolUsuari  = backStackEntry.arguments?.getString("rolUsuari") ?: ""
-            val avatarUrl  = backStackEntry.arguments?.getString("avatarUrl")
-                ?.takeIf { it.isNotBlank() }
+            val nomUsuari = backStackEntry.arguments?.getString("nomUsuari") ?: ""
+
+            // FIX: derivem el rol a partir del booleà — mai hi haurà '/' al path
+            val esAdmin   = backStackEntry.arguments?.getString("esAdmin") == "1"
+            val rolUsuari = if (esAdmin) "Responsable" else "Treballador/a"
+
+            // FIX: "_" és el placeholder → tractarem com a null (sense avatar)
+            val avatarUrl = backStackEntry.arguments?.getString("avatarUrl")
+                ?.takeIf { it != "_" && it.isNotBlank() }
 
             HomeScreen(
                 nomUsuari       = nomUsuari,
@@ -89,7 +101,7 @@ fun AppNavGraph(
             IniciarLotScreen(
                 settingsRepository = settingsRepository,
                 onNavigateBack = { navController.popBackStack() },
-                onIniciarLot = {},
+                onIniciarLot   = {},
                 onFinalitzarLot = {
                     navController.navigate(Routes.FINALITZAR_LOT) {
                         popUpTo(Routes.INICIAR_LOT) { inclusive = true }
@@ -102,7 +114,7 @@ fun AppNavGraph(
             FinalitzarLotScreen(
                 settingsRepository = settingsRepository,
                 onNavigateBack = { navController.popBackStack() },
-                onIniciarLot = {
+                onIniciarLot   = {
                     navController.navigate(Routes.INICIAR_LOT) {
                         popUpTo(Routes.FINALITZAR_LOT) { inclusive = true }
                     }
@@ -117,7 +129,7 @@ fun AppNavGraph(
             )
             ConfiguracioScreen(
                 viewModel = vm,
-                onBack = { navController.popBackStack() }
+                onBack    = { navController.popBackStack() }
             )
         }
     }
