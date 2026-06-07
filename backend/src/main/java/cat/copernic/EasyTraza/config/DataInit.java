@@ -1,19 +1,13 @@
 package cat.copernic.EasyTraza.config;
 
 /**
- * Inicialitzador de dades de demostració per al sistema EasyTraza.
- * Només s'executa quan el perfil "init" està actiu.
+ * Inicialitzador de dades de demostració per al sistema EasyTraza. Només
+ * s'executa quan el perfil "init" està actiu.
  *
- * Crea:
- * - 6 proveïdors
- * - 3 clients
- * - 20 matèries primeres
- * - 10 productes finals
- * - 1 admin (Rafa Morante) + 2 operaris
- * - 5 albarans de proveïdor (mínim 3 línies cadascun)
- * - 5 albarans de client (mínim 5 línies cadascun)
+ * Crea: - 6 proveïdors - 3 clients - 20 matèries primeres - 10 productes finals
+ * - 1 admin (Rafa Morante) + 2 operaris - 5 albarans de proveïdor (mínim 3
+ * línies cadascun) - 5 albarans de client (mínim 5 línies cadascun)
  */
-
 import cat.copernic.EasyTraza.enums.EstatAlbaraClient;
 import cat.copernic.EasyTraza.enums.EstatLot;
 import cat.copernic.EasyTraza.model.*;
@@ -27,6 +21,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.HashSet;
 
 @Configuration
 @Profile("init")
@@ -69,13 +64,13 @@ public class DataInit {
             // ════════════════════════════════════════════
             // 2. CLIENTS (3)
             // ════════════════════════════════════════════
-            Client c1 = new Client("12345678A", "Restaurant", "Can Pep",
+            Client c1 = new Client("09676781Z", "Restaurant", "Can Pep",
                     "C/ Ample 15, Girona", "972123456",
                     "canpep@restaurant.cat", "RGSA-100001", "Client habitual des de 2020");
-            Client c2 = new Client("87654321B", "Supermercats", "Bonàrea",
+            Client c2 = new Client("43096462M", "Supermercats", "Bonàrea",
                     "Av. Catalunya 88, Lleida", "973654321",
                     "compres@bonarea.com", "RGSA-100002", "Comandes setmanals");
-            Client c3 = new Client("11223344C", "Maria", "Fernández Torres",
+            Client c3 = new Client("81364186F", "Maria", "Fernández Torres",
                     "C/ Sant Joan 3, Sabadell", "937112233",
                     "maria.fernandez@gmail.com", "RGSA-100003", "Particular - pastisseria artesana");
 
@@ -84,26 +79,26 @@ public class DataInit {
             // ════════════════════════════════════════════
             // 3. MATÈRIES PRIMERES (20)
             // ════════════════════════════════════════════
-            MateriaPrimera mp1  = new MateriaPrimera(null, "Farina de blat",          "Farina de blat T-55 refinada");
-            MateriaPrimera mp2  = new MateriaPrimera(null, "Farina integral",         "Farina de blat integral mòlta a pedra");
-            MateriaPrimera mp3  = new MateriaPrimera(null, "Sucre blanc",             "Sucre blanc granulat");
-            MateriaPrimera mp4  = new MateriaPrimera(null, "Sucre moreno",            "Sucre de canya integral");
-            MateriaPrimera mp5  = new MateriaPrimera(null, "Mantega",                 "Mantega sense sal 82% MG");
-            MateriaPrimera mp6  = new MateriaPrimera(null, "Oli d'oliva verge extra", "AOVE de primera pressió en fred");
-            MateriaPrimera mp7  = new MateriaPrimera(null, "Llevat fresc",            "Llevat de panificació fresc");
-            MateriaPrimera mp8  = new MateriaPrimera(null, "Llevat sec",              "Llevat sec instantani");
-            MateriaPrimera mp9  = new MateriaPrimera(null, "Llet sencera",            "Llet sencera pasteuritzada");
-            MateriaPrimera mp10 = new MateriaPrimera(null, "Nata líquida",            "Nata líquida per a cuinar 35% MG");
-            MateriaPrimera mp11 = new MateriaPrimera(null, "Ous frescos",             "Ous de gallina campera L");
-            MateriaPrimera mp12 = new MateriaPrimera(null, "Sal marina",              "Sal marina fina");
-            MateriaPrimera mp13 = new MateriaPrimera(null, "Xocolata negra",          "Xocolata negra 70% cacau");
-            MateriaPrimera mp14 = new MateriaPrimera(null, "Cacau en pols",           "Cacau en pols desgrassat");
-            MateriaPrimera mp15 = new MateriaPrimera(null, "Ametlles",                "Ametlla marcona crua");
-            MateriaPrimera mp16 = new MateriaPrimera(null, "Avellanes",               "Avellana de Reus torrada");
-            MateriaPrimera mp17 = new MateriaPrimera(null, "Canyella",                "Canyella de Ceilan mòlta");
-            MateriaPrimera mp18 = new MateriaPrimera(null, "Vainilla",                "Beines de vainilla Bourbon");
-            MateriaPrimera mp19 = new MateriaPrimera(null, "Gelatina",                "Gelatina en fulls de qualitat or");
-            MateriaPrimera mp20 = new MateriaPrimera(null, "Maizena",                 "Midó de blat de moro refinat");
+            MateriaPrimera mp1 = new MateriaPrimera(null, "Farina de blat", "Farina de blat T-55 refinada");
+            MateriaPrimera mp2 = new MateriaPrimera(null, "Farina integral", "Farina de blat integral mòlta a pedra");
+            MateriaPrimera mp3 = new MateriaPrimera(null, "Sucre blanc", "Sucre blanc granulat");
+            MateriaPrimera mp4 = new MateriaPrimera(null, "Sucre moreno", "Sucre de canya integral");
+            MateriaPrimera mp5 = new MateriaPrimera(null, "Mantega", "Mantega sense sal 82% MG");
+            MateriaPrimera mp6 = new MateriaPrimera(null, "Oli d'oliva verge extra", "AOVE de primera pressió en fred");
+            MateriaPrimera mp7 = new MateriaPrimera(null, "Llevat fresc", "Llevat de panificació fresc");
+            MateriaPrimera mp8 = new MateriaPrimera(null, "Llevat sec", "Llevat sec instantani");
+            MateriaPrimera mp9 = new MateriaPrimera(null, "Llet sencera", "Llet sencera pasteuritzada");
+            MateriaPrimera mp10 = new MateriaPrimera(null, "Nata líquida", "Nata líquida per a cuinar 35% MG");
+            MateriaPrimera mp11 = new MateriaPrimera(null, "Ous frescos", "Ous de gallina campera L");
+            MateriaPrimera mp12 = new MateriaPrimera(null, "Sal marina", "Sal marina fina");
+            MateriaPrimera mp13 = new MateriaPrimera(null, "Xocolata negra", "Xocolata negra 70% cacau");
+            MateriaPrimera mp14 = new MateriaPrimera(null, "Cacau en pols", "Cacau en pols desgrassat");
+            MateriaPrimera mp15 = new MateriaPrimera(null, "Ametlles", "Ametlla marcona crua");
+            MateriaPrimera mp16 = new MateriaPrimera(null, "Avellanes", "Avellana de Reus torrada");
+            MateriaPrimera mp17 = new MateriaPrimera(null, "Canyella", "Canyella de Ceilan mòlta");
+            MateriaPrimera mp18 = new MateriaPrimera(null, "Vainilla", "Beines de vainilla Bourbon");
+            MateriaPrimera mp19 = new MateriaPrimera(null, "Gelatina", "Gelatina en fulls de qualitat or");
+            MateriaPrimera mp20 = new MateriaPrimera(null, "Maizena", "Midó de blat de moro refinat");
 
             mpRepo.saveAll(List.of(mp1, mp2, mp3, mp4, mp5, mp6, mp7, mp8, mp9, mp10,
                     mp11, mp12, mp13, mp14, mp15, mp16, mp17, mp18, mp19, mp20));
@@ -111,16 +106,16 @@ public class DataInit {
             // ════════════════════════════════════════════
             // 4. PRODUCTES FINALS (10)
             // ════════════════════════════════════════════
-            Producte pr1  = new Producte(null, "Pa de pagès",           "Pa rodó tradicional de massa mare");
-            Producte pr2  = new Producte(null, "Barra de pa",           "Barra de pa blanc de 250g");
-            Producte pr3  = new Producte(null, "Croissant de mantega",  "Croissant artesà de mantega fullejat");
-            Producte pr4  = new Producte(null, "Coca de recapte",       "Coca amb escalivada i sardina");
-            Producte pr5  = new Producte(null, "Pastís de xocolata",    "Pastís de xocolata negra 70% cacau");
-            Producte pr6  = new Producte(null, "Ensaïmada",             "Ensaïmada de cabell d'àngel");
-            Producte pr7  = new Producte(null, "Galetes d'ametlla",     "Galetes artesanes d'ametlla marcona");
-            Producte pr8  = new Producte(null, "Pa integral",           "Pa integral de motlle amb llavors");
-            Producte pr9  = new Producte(null, "Magdalenes casolanes",  "Magdalenes amb llimona i vainilla");
-            Producte pr10 = new Producte(null, "Tortell de reis",       "Tortell brioche amb fruita confitada");
+            Producte pr1 = new Producte(null, "Pa de pagès", "Pa rodó tradicional de massa mare");
+            Producte pr2 = new Producte(null, "Barra de pa", "Barra de pa blanc de 250g");
+            Producte pr3 = new Producte(null, "Croissant de mantega", "Croissant artesà de mantega fullejat");
+            Producte pr4 = new Producte(null, "Coca de recapte", "Coca amb escalivada i sardina");
+            Producte pr5 = new Producte(null, "Pastís de xocolata", "Pastís de xocolata negra 70% cacau");
+            Producte pr6 = new Producte(null, "Ensaïmada", "Ensaïmada de cabell d'àngel");
+            Producte pr7 = new Producte(null, "Galetes d'ametlla", "Galetes artesanes d'ametlla marcona");
+            Producte pr8 = new Producte(null, "Pa integral", "Pa integral de motlle amb llavors");
+            Producte pr9 = new Producte(null, "Magdalenes casolanes", "Magdalenes amb llimona i vainilla");
+            Producte pr10 = new Producte(null, "Tortell de reis", "Tortell brioche amb fruita confitada");
 
             producteRepo.saveAll(List.of(pr1, pr2, pr3, pr4, pr5, pr6, pr7, pr8, pr9, pr10));
 
@@ -129,17 +124,17 @@ public class DataInit {
             // ════════════════════════════════════════════
             String hashPass = passwordEncoder.encode("password123");
 
-            Usuari admin = new Usuari(null, "44556677R", "Rafa", "Morante",
+            Usuari admin = new Usuari(null, "46119545Z", "Rafa", "Morante",
                     "rafa.morante@easytraza.cat", hashPass,
                     "C/ dels Àngels 5, Barcelona", "933001122", null,
                     true, true);
 
-            Usuari op1 = new Usuari(null, "33445566M", "Jordi", "Vila Puig",
+            Usuari op1 = new Usuari(null, "87070279F", "Jordi", "Vila Puig",
                     "jordi.vila@easytraza.cat", hashPass,
                     "C/ de Sants 120, Barcelona", "933112233", null,
                     false, true);
 
-            Usuari op2 = new Usuari(null, "22334455L", "Laura", "Martí Soler",
+            Usuari op2 = new Usuari(null, "07330990Q", "Laura", "Martí Soler",
                     "laura.marti@easytraza.cat", hashPass,
                     "Av. Diagonal 300, Barcelona", "933445566", null,
                     false, true);
@@ -150,7 +145,6 @@ public class DataInit {
             // 6. ALBARANS DE PROVEÏDOR (5) amb mínim 3 línies
             //    Per cada línia cal crear un Lot associat.
             // ════════════════════════════════════════════
-
             // --- Albarà Proveïdor 1 (Harinas del Mediterráneo) - 3 línies ---
             AlbaraProveidor ap1 = new AlbaraProveidor(null, LocalDate.of(2026, 5, 1), p1);
             ap1 = albaraProvRepo.save(ap1);
@@ -194,9 +188,9 @@ public class DataInit {
             AlbaraProveidor ap3 = new AlbaraProveidor(null, LocalDate.of(2026, 5, 8), p3);
             ap3 = albaraProvRepo.save(ap3);
 
-            Lot lot8  = crearLot("LOT-MAN-001", EstatLot.OBERT, mp5, p3,
+            Lot lot8 = crearLot("LOT-MAN-001", EstatLot.OBERT, mp5, p3,
                     LocalDate.of(2026, 8, 8), LocalDate.of(2026, 5, 10), null);
-            Lot lot9  = crearLot("LOT-LLE-001", EstatLot.OBERT, mp9, p3,
+            Lot lot9 = crearLot("LOT-LLE-001", EstatLot.OBERT, mp9, p3,
                     LocalDate.of(2026, 6, 8), LocalDate.of(2026, 5, 9), null);
             Lot lot10 = crearLot("LOT-NAT-001", EstatLot.EN_ESTOC, mp10, p3,
                     LocalDate.of(2026, 6, 15), null, null);
@@ -256,7 +250,6 @@ public class DataInit {
             // ════════════════════════════════════════════
             // 7. ALBARANS DE CLIENT (5) amb mínim 5 línies
             // ════════════════════════════════════════════
-
             // --- Albarà Client 1 (Restaurant Can Pep) - 5 línies ---
             AlbaraClient ac1 = new AlbaraClient(null,
                     LocalDateTime.of(2026, 5, 20, 8, 30), c1, EstatAlbaraClient.PENDENT);
@@ -297,6 +290,10 @@ public class DataInit {
                     crearLiniaClient(pr10, op1, 1.0, ac3)
             ));
 
+            ac3.setLots(new HashSet<>(List.of(
+                    lot1, lot4, lot8, lot9, lot11, lot12, lot13, lot15, lot17)));
+            albaraClientRepo.save(ac3);
+
             // --- Albarà Client 4 (Restaurant Can Pep) - 5 línies ---
             AlbaraClient ac4 = new AlbaraClient(null,
                     LocalDateTime.of(2026, 5, 25, 9, 0), c1, EstatAlbaraClient.PENDENT);
@@ -325,6 +322,10 @@ public class DataInit {
                     crearLiniaClient(pr10, op1, 5.0, ac5)
             ));
 
+            ac5.setLots(new HashSet<>(List.of(
+                    lot1, lot4, lot8, lot9, lot11, lot12, lot13, lot15, lot17)));
+            albaraClientRepo.save(ac5);
+
             System.out.println("══════════════════════════════════════════════════════");
             System.out.println("  ✅  DADES INICIALS CARREGADES CORRECTAMENT");
             System.out.println("  - 6 proveïdors");
@@ -339,11 +340,10 @@ public class DataInit {
     }
 
     // ── Mètodes auxiliars ────────────────────────────────────────────
-
     private static Lot crearLot(String idLot, EstatLot estat,
-                                MateriaPrimera mp, Proveidor prov,
-                                LocalDate caducitat, LocalDate obertura,
-                                LocalDate acabament) {
+            MateriaPrimera mp, Proveidor prov,
+            LocalDate caducitat, LocalDate obertura,
+            LocalDate acabament) {
         Lot lot = new Lot();
         lot.setIdLot(idLot);
         lot.setEstat(estat);

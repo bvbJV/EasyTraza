@@ -215,3 +215,19 @@ body {
 .login-lang-switcher .lang-sep {
     color: #d6d3d1;
 }
+
+/* Validació - errors de camp */
+.error-msg {
+    font-size: 0.78rem;
+    color: #dc2626;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+input.is-invalid {
+    border-color: #ef4444 !important;
+}
+input.is-invalid:focus {
+    box-shadow: 0 0 0 3px rgba(239,68,68,0.12) !important;
+}

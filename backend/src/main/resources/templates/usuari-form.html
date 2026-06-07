@@ -400,7 +400,7 @@
                                      style="width:64px;height:64px;border-radius:50%;background:#78350f;
                                      display:flex;align-items:center;justify-content:center;
                                      color:#fff;font-size:1.5rem;font-weight:700">
-                                    <span th:text="${usuari.nom != null ? usuari.nom.substring(0,1).toUpperCase() : '?'}"></span>
+                                    <span th:text="${!#strings.isEmpty(usuari.nom) ? usuari.nom.substring(0,1).toUpperCase() : '?'}"></span>
                                 </div>
                                 <span style="font-size:0.8rem;color:#6b7280" th:text="#{hint.avatar_current}">Foto actual</span>
                                 <!-- Botó eliminar foto (només en edició i si en té) -->
